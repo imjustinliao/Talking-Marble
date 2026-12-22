@@ -1,6 +1,6 @@
 {
   "name": "talking-marble",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "An audio-reactive orb for voice AI apps: shows what your agent is doing and moves with its voice. A React component and a Web Component.",
   "license": "MIT",
   "author": "Justin Liao",
@@ -33,7 +33,9 @@
   "type": "module",
   "sideEffects": [
     "./dist/element.js",
-    "./src/element.ts"
+    "./src/element.ts",
+    "./dist/palantir-element.js",
+    "./src/palantir/element.ts"
   ],
   "exports": {
     ".": {
@@ -45,6 +47,16 @@
       "talking-marble-source": "./src/element.ts",
       "types": "./dist/element.d.ts",
       "default": "./dist/element.js"
+    },
+    "./palantir": {
+      "talking-marble-source": "./src/palantir/index.ts",
+      "types": "./dist/palantir.d.ts",
+      "default": "./dist/palantir.js"
+    },
+    "./palantir/element": {
+      "talking-marble-source": "./src/palantir/element.ts",
+      "types": "./dist/palantir-element.d.ts",
+      "default": "./dist/palantir-element.js"
     },
     "./package.json": "./package.json"
   },
@@ -89,6 +101,14 @@
       "./element": {
         "types": "./dist/element.d.ts",
         "default": "./dist/element.js"
+      },
+      "./palantir": {
+        "types": "./dist/palantir.d.ts",
+        "default": "./dist/palantir.js"
+      },
+      "./palantir/element": {
+        "types": "./dist/palantir-element.d.ts",
+        "default": "./dist/palantir-element.js"
       },
       "./package.json": "./package.json"
     }

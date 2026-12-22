@@ -56,6 +56,16 @@ export const { muted, happy, calm, excited, curious, surprised, concerned, sad }
 /** How far an emotion moves a state's values toward its own (packages/core/spec.md › Resolution). */
 export const EMOTION_WEIGHT = 0.65;
 
+/** What a marble's states resolve from: its parameters, their ranges and resting values, its states and emotions. */
+export interface StateTables {
+  keys: readonly string[];
+  ranges: Record<string, readonly [number, number]>;
+  base: OrbParams;
+  states: Record<string, OrbPreset>;
+  emotions: Record<string, OrbPreset>;
+}
+const marbleTables: StateTables = { keys: NUMERIC, ranges: paramRanges, base: baseParams, states, emotions };
+
 /** True for a state name the orb knows: a built-in state or one of `presets`. */
 export function isKnownState(name: string, presets?: Record<string, OrbPreset>): boolean {
   return Object.hasOwn(states, name) || (presets !== undefined && Object.hasOwn(presets, name));
@@ -66,14 +76,14 @@ export function isKnownEmotion(name: string, presets?: Record<string, OrbPreset>
 }
 
 /** A preset's valid values only: numbers finite and clamped to range, colors and label well formed. */
-export function sanitize(preset: unknown): OrbPreset {
-  const clean: OrbPreset = {};
+export function sanitize(preset: unknown, { keys, ranges }: Pick<StateTables, 'keys' | 'ranges'> = marbleTables): OrbPreset {
+  const clean: OrbPreset & Record<string, unknown> = {};
   if (!preset || typeof preset !== 'object') return clean;
   const p = preset as Record<string, unknown>;
-  for (const key of NUMERIC) {
+  for (const key of keys) {
     const value = p[key];
     if (typeof value === 'number' && Number.isFinite(value)) {
-      const [min, max] = paramRanges[key];
+      const [min, max] = ranges[key]!;
       clean[key] = Math.min(max, Math.max(min, value));
     }
   }
@@ -95,16 +105,16 @@ const own = (presets: Record<string, OrbPreset> | undefined, name: string) =>
  * (built-in, then the developer's of the same name) moves each value it sets 65 % of the way toward its own.
  * Unknown states are idle; unknown emotions are ignored.
  */
-export function resolveState(name: string, presets?: Record<string, OrbPreset>, emotion?: string | null): ResolvedPreset {
-  const builtIn = Object.hasOwn(states, name) ? states[name as BuiltInState] : undefined;
+export function resolveState(name: string, presets?: Record<string, OrbPreset>, emotion?: string | null, tables = marbleTables): ResolvedPreset {
+  const builtIn = Object.hasOwn(tables.states, name) ? tables.states[name] : undefined;
   const custom = own(presets, name);
-  const state = { ...(builtIn ?? (custom ? {} : states.idle)), ...sanitize(custom) };
-  const out = { ...baseParams, colors: null, label: null, ...state } as ResolvedPreset;
+  const state = { ...(builtIn ?? (custom ? {} : tables.states.idle)), ...sanitize(custom, tables) };
+  const out = { ...tables.base, colors: null, label: null, ...state } as ResolvedPreset & Record<string, number>;
   if (emotion) {
-    const e = { ...(Object.hasOwn(emotions, emotion) ? emotions[emotion as BuiltInEmotion] : {}), ...sanitize(own(presets, emotion)) };
-    for (const key of NUMERIC) {
+    const e = { ...(Object.hasOwn(tables.emotions, emotion) ? tables.emotions[emotion] : {}), ...sanitize(own(presets, emotion), tables) } as OrbPreset & Record<string, number | undefined>;
+    for (const key of tables.keys) {
       const target = e[key];
-      if (target !== undefined) out[key] += (target - out[key]) * EMOTION_WEIGHT;
+      if (target !== undefined) out[key]! += (target - out[key]!) * EMOTION_WEIGHT;
     }
     if (e.rippleDirection) out.rippleDirection = e.rippleDirection;
     if (e.colors) out.colors = e.colors as OrbColors;
@@ -118,9 +128,10 @@ export interface Eased {
   v: Record<NumericKey, number>;
 }
 
-export function easedFrom(params: OrbParams): Eased {
+/** The live values at rest on `params`; `keys` are the parameters that spring (an edition adds its own). */
+export function easedFrom(params: OrbParams, keys: readonly string[] = NUMERIC): Eased {
   const x = {} as Record<NumericKey, number>, v = {} as Record<NumericKey, number>;
-  for (const key of NUMERIC) { x[key] = params[key]; v[key] = 0; }
+  for (const key of keys as readonly NumericKey[]) { x[key] = params[key]; v[key] = 0; }
   return { x, v };
 }
 
@@ -146,12 +157,18 @@ export function spring(x: number, v: number, target: number, dt: number, respons
 
 /** Springs every parameter of `current` toward `target` by `dt` seconds. */
 export function easeToward(current: Eased, target: OrbParams, dt: number): void {
-  for (const key of NUMERIC) [current.x[key], current.v[key]] = spring(current.x[key], current.v[key], target[key], dt);
+  for (const key in current.x) step(current, target, key as NumericKey, dt);
+}
+function step(current: Eased, target: OrbParams, key: NumericKey, dt: number): void {
+  [current.x[key], current.v[key]] = spring(current.x[key], current.v[key], target[key], dt);
 }
 
 /** True when every parameter sits exactly on its target. */
 export function settled(current: Eased, target: OrbParams): boolean {
-  for (const key of NUMERIC) if (current.x[key] !== target[key] || current.v[key] !== 0) return false;
+  for (const name in current.x) {
+    const key = name as NumericKey;
+    if (current.x[key] !== target[key] || current.v[key] !== 0) return false;
+  }
   return true;
 }
 

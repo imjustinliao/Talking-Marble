@@ -112,6 +112,14 @@ Voice interfaces live everywhere, so the marble should too. Each step is a small
 - [ ] 4. Android Jetpack Compose
 - [ ] 5. Flutter
 
+### PAL-01: Palantir Marble, the special edition (owner, 2026-12-22, F-119; released at Christmas on X)
+A seeing-stone after The Lord of the Rings, as true to the films as a voice UI allows, that developers can use for their own agent.
+- [x] 3D, true to the stone: black crystal at rest, embers, a storm of fire, the Eye; every state and emotion has its own reaction
+- [x] Same props, states and emotions, as `<PalantirMarble>` and `<palantir-marble>`, in imports of their own; the marble is unchanged
+- [x] Its page, `/palantir/`, with a link in the intro
+- [ ] Checked on a real low-end phone (owner)
+- [ ] Released: merged to `main`, `talking-marble@0.2.0` on npm (owner)
+
 ### PKG-01: Publish to npm
 - [ ] Publish to npm, but only after the site runs on the real package
 - [ ] Package name: `talking-marble` (owner 2026-11-23; free on npm 2026-11-23, recheck before publishing)

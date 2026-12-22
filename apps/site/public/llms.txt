@@ -16,6 +16,7 @@ Key facts:
 - Accessibility: an image named for its state ("Assistant, listening"), or decorative; reduced motion gives a still frame; no flashing.
 - Performance: every orb on a page shares one WebGL2 context; at most 30 frames a second, only while on screen and the tab is visible; sharp from 20 px to full screen (up to 2× pixel density small, 1.5× large); under sustained load it lowers its drawing resolution in steps, down to half, and restores it with headroom; server-renders as a CSS picture of the orb.
 - Exports (`talking-marble/element` adds `TalkingMarbleElement` and `defineTalkingMarble`): `TalkingMarble`, `palettes`, `states`, `emotions`, each built-in emotion by name (`happy` … `muted`), `resolveState`, `resolvePalette`, and types `OrbState`, `BuiltInState`, `OrbEmotion`, `BuiltInEmotion`, `OrbPreset`, `OrbParams`, `ResolvedPreset`, `OrbPalette`, `OrbColors`, `PaletteName`, `OrbAudioSource`, `TalkingMarbleProps`.
+- Special edition, Palantir Marble: a 3D seeing-stone of black crystal with fire and an Eye, same props, states and emotions. React: `import { PalantirMarble } from 'talking-marble/palantir'`. Web Component: `import 'talking-marble/palantir/element'`, then `<palantir-marble state="idle">`. One extra prop, `watch`: the Eye follows the pointer (default false). A fan-made tribute, not affiliated with any rights holder.
 
 ## Docs
 
@@ -37,6 +38,7 @@ Key facts:
 - [Create your own](https://talking-marble.vercel.app/#create): name your marble, pick its colours, shape its motion, try it, then copy the code or export the preset
 - [Guide](https://talking-marble.vercel.app/#guide): install and usage with your marble, for React or the Web Component, and a prompt for your AI coding agent
 
+- [Palantir Marble](https://talking-marble.vercel.app/palantir/): the special edition; try its states and emotions, copy the code
 - [Launch film](https://cdn.jsdelivr.net/gh/imjustinliao/Talking-Marble@main/apps/site/public/film/launch.mp4): 35 s, with sound, the marble through all seven states
 
 ## Source

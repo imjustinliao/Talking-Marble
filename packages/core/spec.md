@@ -10,6 +10,7 @@ The platform-neutral contract. Every port (web, SwiftUI, React Native, Compose, 
 | `shader/orb.vert.glsl` | A full-screen quad: `vUv` from -1 to 1 across the orb's square. |
 | `presets/palettes.json` | Named palettes: four sRGB hex colors each, ground then three pigments. |
 | `presets/states.json` | `base` (every parameter's resting value: the reference orb) and the seven built-in `states`, each only the parameters it changes. |
+| `shader/palantir.frag.glsl`, `presets/palantir.json` | The special edition: its own shader, colors, states and emotions (see Palantir). |
 | `presets/emotions.json` | The eight built-in emotions (`muted`, `happy`, `calm`, `excited`, `curious`, `surprised`, `concerned`, `sad`), which layer on a state. |
 
 ## One material
@@ -118,3 +119,29 @@ Below 48 CSS pixels the marble gets its own tuning, by `k = clamp((48 − size) 
 - Transparent background, premultiplied alpha; the shader writes `color * coverage, coverage`.
 - Animate only while visible on screen; still otherwise.
 - Web: every marble on a page renders through one shared WebGL2 context and is copied into its own element's canvas.
+
+## Palantir
+
+The special edition (F-119): the same states, emotions, springs, audio level, sizes and rendering rules, with its own shader (`shader/palantir.frag.glsl`) and presets (`presets/palantir.json`: `colors`, `base`, `states`, `emotions`). It is an exception to *One material*: here a state may change what the stone shows.
+
+It is a solid ball of dark crystal, drawn in 3D: the view ray bends into the glass and marches front to back through a volume of fire and haze (12 to 32 steps, by the stone's size in device pixels), meeting the Eye on the way. All its noise comes from one 32³ repeating texture of random RGBA (`uNoise`, seeded xorshift 1234567, the same everywhere). Each 2 × 2 block of pixels starts its rays a quarter step apart and is averaged.
+
+It reads the shared `speed`, `spin`, `rippleDirection` (the way the fire streams), `size`, `beat`, `shake`, `reactivity`, `brightness` and `halo` (the light outside the glass), and adds:
+
+| Parameter | Range | Base | Meaning |
+|-----------|-------|------|---------|
+| `haze` | 0–1 | 0.22 | Pale veins drifting in the crystal |
+| `heart` | 0–1 | 0.05 | The ember in the middle; it takes the beat |
+| `fire` | 0–1 | 0 | How much of the volume burns |
+| `heat` | 0–2.5 | 0.2 | The fire's color: embers, flame, white heat |
+| `swirl` | 0–2 | 0.35 | How far the fire winds round the middle |
+| `eye` | 0–1 | 0 | The Eye: shut at 0.35 and under, fully open at 1 |
+| `pupil` | 0.2–1.6 | 1 | The slit's width |
+| `ragged` | 0–1 | 0.6 | How torn the slit's edge is |
+| `bolt` | 0–1 | 0 | Lightning from the slit |
+| `rove` | 0–1 | 0 | How far the Eye glances about |
+
+- The stone is rigid: it never stretches, bounces or swells with the voice. The voice raises the fire, its heat, the heart and the outer light instead.
+- The box holds the outer light too: the stone's radius is `1 / uFrame` of the half box, `uFrame` = 1.015 at 48 px and under, rising to 1.28 at 120 px.
+- The gaze jumps and holds, as an eye does (a critically damped spring at 17 rad/s, a new target every 0.55 to 1.65 s). `watch` turns it to the pointer.
+- Reduced motion: time, turn, stream and gaze stop. No light pulses faster than three times a second.

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { connectAudio, type AudioTap, type OrbAudioSource } from './audio/source';
 import { resolvePalette, type OrbPalette } from './colors';
+import type { Edition } from './edition';
 import { orbLabel } from './label';
 import { createOrb, type OrbController } from './render/orb';
 import type { OrbEmotion, OrbPreset, OrbState } from './state';
@@ -51,10 +52,19 @@ export function TalkingMarble({
   state = 'idle', emotion, audio, level, palette, size, presets, label, decorative = false, halo = true, paused = false,
   'aria-label': ariaLabel, className, style,
 }: TalkingMarbleProps) {
+  return useMarble({ state, emotion, audio, level, palette, size, presets, label, decorative, halo, paused, 'aria-label': ariaLabel, className, style });
+}
+
+/** Every marble component's body: the props with their defaults, and the edition it draws (none: the marble). */
+export function useMarble({
+  state = 'idle', emotion, audio, level, palette, size, presets, label, decorative = false, halo = true, paused = false,
+  'aria-label': ariaLabel, className, style,
+}: TalkingMarbleProps, edition?: Edition, watch = false) {
   const innerRef = useRef<HTMLSpanElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const haloRef = useRef<HTMLSpanElement>(null);
-  const haloStyle = haloStyles(haloStrengthOf(halo));
+  const strength = haloStrengthOf(halo);
+  const haloStyle = haloStyles(edition ? 0 : strength);
   const fallbackRef = useRef<HTMLSpanElement>(null);
   const orbRef = useRef<OrbController | null>(null);
   const tapRef = useRef<AudioTap | null>(null);
@@ -62,7 +72,7 @@ export function TalkingMarble({
   levelRef.current = level;
   const [ready, setReady] = useState(false);
 
-  const colors = resolvePalette(palette);
+  const colors = edition && palette == null ? edition.colors : resolvePalette(palette);
   const colorKey = colors.join();
   // Presets written inline are a new object every render: keyed by content, they re-resolve only on a change.
   const presetsKey = stableKey(presets);
@@ -70,7 +80,7 @@ export function TalkingMarble({
   useEffect(() => {
     const orb = createOrb(
       { host: innerRef.current!, canvas: canvasRef.current!, halo: haloRef.current, fallback: fallbackRef.current },
-      { state, emotion, colors, presets, onReady: setReady },
+      { state, emotion, colors, presets, edition, onReady: setReady },
     );
     // A given `level` wins over `audio`.
     orb.setLevelSource(() => levelRef.current ?? tapRef.current?.read() ?? 0);
@@ -90,6 +100,7 @@ export function TalkingMarble({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { orbRef.current?.setColors(colors); }, [colorKey]);
   useEffect(() => { orbRef.current?.setPaused(paused); }, [paused]);
+  useEffect(() => { orbRef.current?.setLook(strength, watch); }, [strength, watch]);
 
   useEffect(() => {
     if (!audio) return;
@@ -112,6 +123,7 @@ export function TalkingMarble({
       className={className}
       style={box}
       data-talking-marble=""
+      {...(edition ? { 'data-edition': edition.name } : {})}
       data-state={state}
       {...(emotion ? { 'data-emotion': emotion } : {})}
       data-ready={String(ready)}
@@ -132,7 +144,7 @@ export function TalkingMarble({
           data-fallback=""
           style={{
             position: 'absolute', inset: '0.75%', borderRadius: '50%', display: 'block',
-            background: fallbackFor(state, presets, emotion, colors), visibility: ready ? 'hidden' : 'visible',
+            background: fallbackFor(state, presets, emotion, colors, edition), visibility: ready ? 'hidden' : 'visible',
           }}
         />
         <canvas ref={canvasRef} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', opacity: ready ? 1 : 0 }} />

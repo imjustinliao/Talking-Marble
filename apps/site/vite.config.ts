@@ -27,12 +27,13 @@ export default defineConfig({
   // In the workspace, import the package's TypeScript source for instant reloads; releases use dist.
   resolve: { conditions: ['talking-marble-source'] },
   server: { port: 5173, strictPort: true, host: '127.0.0.1' },
-  // Two real HTML pages, so search engines and AI crawlers read each without JavaScript.
+  // Real HTML pages, so search engines and AI crawlers read each without JavaScript.
   build: {
     rollupOptions: {
       input: {
         home: fileURLToPath(new URL('index.html', import.meta.url)),
         docs: fileURLToPath(new URL('docs/index.html', import.meta.url)),
+        palantir: fileURLToPath(new URL('palantir/index.html', import.meta.url)),
       },
     },
   },

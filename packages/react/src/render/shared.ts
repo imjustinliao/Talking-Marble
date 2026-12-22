@@ -20,8 +20,6 @@ let transfer = false;
 let renderer: Renderer | null = null;
 let unavailable = false;
 const listeners = new Set<Listener>();
-/** The colors the context holds now (their key), so a marble in the same colors re-sends nothing. */
-let colorsKey = '';
 
 /** Each palette's linear colors and key, worked out once per colors array (a marble keeps its array until they change). */
 const linearCache = new WeakMap<OrbColors, { key: string; linear: Linear[] }>();
@@ -52,7 +50,6 @@ function create(): void {
     // Keep the right to restore it, and show every marble's fallback meanwhile.
     event.preventDefault();
     renderer = null;
-    colorsKey = '';
     notify();
   });
   target.addEventListener('webglcontextrestored', () => {
@@ -101,19 +98,18 @@ export const LARGE_FLOOR = 320;
 
 /**
  * Draws one frame into `target` (the marble's own canvas, already sized `side` × `side`; its context is
- * `bitmaprenderer` when frames are transferred, else `2d`). False when no context can draw.
+ * `bitmaprenderer` when frames are transferred, else `2d`). `fragment` is an edition's shader. False when it cannot draw.
  */
-export function renderInto(target: HTMLCanvasElement, side: number, colors: OrbColors, uniforms: Uniforms): boolean {
+export function renderInto(target: HTMLCanvasElement, side: number, colors: OrbColors, uniforms: Uniforms, fragment?: string): boolean {
   create();
   if (!renderer || !surface || renderer.lost()) return false;
   const { key, linear } = linearOf(colors);
-  if (key !== colorsKey) { renderer.setColors(linear); colorsKey = key; }
   if (transfer) {
     const ctx = target.getContext('bitmaprenderer');
     if (!ctx) return false;
     // Sized to this marble exactly (the loop draws marbles grouped by size: one resize per distinct size).
     if (surface.width !== side || surface.height !== side) renderer.resize(side, side);
-    renderer.draw(uniforms, side, side);
+    if (!renderer.draw(uniforms, linear, key, side, side, fragment)) return false;
     ctx.transferFromImageBitmap((surface as OffscreenCanvas).transferToImageBitmap());
     return true;
   }
@@ -121,7 +117,7 @@ export function renderInto(target: HTMLCanvasElement, side: number, colors: OrbC
   if (!ctx) return false;
   // The hidden canvas grows to the largest marble drawn; it is released when the last marble leaves.
   if (surface.width < side || surface.height < side) renderer.resize(Math.max(side, surface.width), Math.max(side, surface.height));
-  renderer.draw(uniforms, side, side);
+  if (!renderer.draw(uniforms, linear, key, side, side, fragment)) return false;
   ctx.clearRect(0, 0, side, side);
   // GL draws from the bottom-left: the frame is the canvas's bottom `side` rows.
   ctx.drawImage(surface, 0, surface.height - side, side, side, 0, 0, side, side);

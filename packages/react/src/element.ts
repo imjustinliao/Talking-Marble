@@ -1,5 +1,6 @@
 import { connectAudio, type AudioTap, type OrbAudioSource } from './audio/source';
 import { resolvePalette, type OrbPalette } from './colors';
+import type { Edition } from './edition';
 import { fallbackFor, haloStrengthOf, haloStyles, sizeOf, stableKey, warnUnknown } from './common';
 import { orbLabel } from './label';
 import { createOrb, type OrbController } from './render/orb';
@@ -68,7 +69,9 @@ const Base = (typeof HTMLElement === 'undefined' ? class {} : HTMLElement) as ty
  * `presets` and `palette` as objects and arrays.
  */
 export class TalkingMarbleElement extends Base {
-  static observedAttributes = [...ATTRIBUTES];
+  static observedAttributes: string[] = [...ATTRIBUTES];
+  /** Which marble this tag draws; none is the marble itself. An edition's own tag sets it. */
+  static edition: Edition | undefined;
 
   #orb: OrbController | null = null;
   #tap: AudioTap | null = null;
@@ -134,6 +137,10 @@ export class TalkingMarbleElement extends Base {
   get label(): string | undefined { return this.getAttribute('label') ?? undefined; }
   set label(v: string | undefined) { if (v === undefined) this.removeAttribute('label'); else this.setAttribute('label', v); }
 
+  get #edition(): Edition | undefined { return (this.constructor as typeof TalkingMarbleElement).edition; }
+  /** Its palette's colors; an edition's own where no palette is given. */
+  get #colors() { return this.#edition && this.palette === undefined ? this.#edition.colors : resolvePalette(this.palette); }
+
   #levelSource = () => this.level ?? this.#tap?.read() ?? 0;
 
   connectedCallback() {
@@ -143,10 +150,11 @@ export class TalkingMarbleElement extends Base {
       this.#shownKey = this.#colorKey = '';
       this.#orb = createOrb(
         { host: p.marble, canvas: p.canvas, halo: p.halo, fallback: p.fallback },
-        { state: this.state, emotion: this.emotion, colors: resolvePalette(this.palette), presets: this.presets, onReady: ready => this.setAttribute('data-ready', String(ready)) },
+        { state: this.state, emotion: this.emotion, colors: this.#colors, presets: this.presets, edition: this.#edition, onReady: ready => this.setAttribute('data-ready', String(ready)) },
       );
       this.#orb.setLevelSource(this.#levelSource);
       this.setAttribute('data-ready', String(this.#orb.ready));
+      if (this.#edition) this.setAttribute('data-edition', this.#edition.name);
     }
     if (this.#audio && !this.#tap) this.#tap = connectAudio(this.#audio);
     this.#sync();
@@ -169,7 +177,7 @@ export class TalkingMarbleElement extends Base {
   #sync() {
     if (!this.#parts || !this.isConnected) return;
     const { state, emotion, presets } = this;
-    const colors = resolvePalette(this.palette);
+    const colors = this.#colors;
     const p = this.#parts;
     const shownKey = JSON.stringify([state, emotion]) + stableKey(presets);
     if (shownKey !== this.#shownKey) {
@@ -187,11 +195,13 @@ export class TalkingMarbleElement extends Base {
     const size = this.size;
     if (size === undefined) this.style.removeProperty('--talking-marble-size');
     else this.style.setProperty('--talking-marble-size', `${size}px`);
-    const halo = haloStyles(haloStrengthOf(this.halo));
+    const strength = haloStrengthOf(this.halo);
+    const halo = haloStyles(this.#edition ? 0 : strength);
+    this.#orb?.setLook(strength, this.hasAttribute('watch'));
     p.haloStrength.style.opacity = halo.opacity;
     p.haloStrength.style.filter = halo.filter;
     p.halo.style.display = halo.display;
-    p.fallback.style.background = fallbackFor(state, presets, emotion, colors);
+    p.fallback.style.background = fallbackFor(state, presets, emotion, colors, this.#edition);
 
     this.setAttribute('data-state', state);
     if (emotion) this.setAttribute('data-emotion', emotion); else this.removeAttribute('data-emotion');

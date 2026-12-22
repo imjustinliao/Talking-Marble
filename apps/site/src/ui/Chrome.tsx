@@ -13,7 +13,7 @@ const base = import.meta.env.BASE_URL;
  * The top bar: the logo (a small live marble in the visitor's colours) and the name, centred. Nothing else: the
  * shot index is the navigation, Docs and GitHub are buttons in the page (F-30, F-31).
  */
-export function TopBar({ page }: { page: 'home' | 'docs' }) {
+export function TopBar({ page }: { page: 'home' | 'docs' | 'palantir' }) {
   const { palette } = usePick();
   return (
     <>
@@ -38,6 +38,8 @@ export function LinkButtons({ film = false }: { film?: boolean }) {
       {film && <FilmButton />}
       <a className="btn btn--link" href={`${base}docs/`}><BookIcon />Docs</a>
       <a className="btn btn--link" href={GITHUB}><GitHubIcon />GitHub</a>
+      {/* The special edition's door, in the intro only (F-119) */}
+      {film && <a className="btn btn--link btn--palantir" href={`${base}palantir/`}><span className="ember" aria-hidden="true" />Palantir</a>}
     </div>
   );
 }

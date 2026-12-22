@@ -86,11 +86,13 @@ export function uniformsOf(m: Motion, x: Record<NumericKey, number>, k: number, 
 }
 
 /** The whole marble's movement as a CSS transform on the inner layer (spec › Motion 5). */
-export function transformOf(m: Motion, x: Record<NumericKey, number>, k: number, still: boolean): string {
+export function transformOf(m: Motion, x: Record<NumericKey, number>, k: number, still: boolean, stone = false): string {
   const move = still ? 0 : 1 - k;
-  const L = m.level;
+  // Stone does not swell with a voice or a beat: only its fire does.
+  const L = stone ? 0 : m.level;
+  const pulse = stone ? 0 : m.pulse;
   const scale = x.size * (move
-    ? (1 - 0.03 * x.breath * move * (0.5 + 0.5 * Math.cos(m.breathPhase))) * (1 + 0.035 * m.pulse * move) * (1 + 0.12 * L * move)
+    ? (1 - 0.03 * x.breath * move * (0.5 + 0.5 * Math.cos(m.breathPhase))) * (1 + 0.035 * pulse * move) * (1 + 0.12 * L * move)
     : 1);
   const jelly = 0.06 * x.wobble * L * Math.sin(m.jellyPhase) * move;
   const tx = x.shake * (m.burst + 0.5 * m.pulse) * 0.025 * Math.sin(m.clock * 61) * Math.sin(m.clock * 23) * move;

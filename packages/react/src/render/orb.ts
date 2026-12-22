@@ -1,4 +1,5 @@
 import type { OrbColors } from '../colors';
+import type { Edition } from '../edition';
 import { easedFrom, resolveState, settled, type Eased, type OrbPreset, type ResolvedPreset } from '../state';
 import { fallbackShadow, haloShadow } from './css';
 import { createMotion, haloOpacityOf, smallness, stepMotion, transformOf, uniformsOf, type Motion } from './motion';
@@ -15,6 +16,8 @@ export interface OrbController {
   /** Where raw audio level (0–1) comes from each frame; null for none. */
   setLevelSource(source: (() => number) | null): void;
   setPaused(paused: boolean): void;
+  /** An edition's own light follows the `halo` strength (0–1.5), and it may follow the pointer. */
+  setLook(halo: number, watch: boolean): void;
   dispose(): void;
 }
 
@@ -34,6 +37,8 @@ export interface OrbOptions {
   emotion?: string | null;
   colors: OrbColors;
   presets?: Record<string, OrbPreset>;
+  /** Another marble on the same engine (edition.ts); fixed for the controller's life. */
+  edition?: Edition;
   /** Called whenever the shader starts or stops drawing (first frame, context lost, context restored). */
   onReady?: (ready: boolean) => void;
 }
@@ -84,8 +89,11 @@ function wakeLoop() { if (!loopId && typeof requestAnimationFrame === 'function'
 export function createOrb({ host, canvas, halo, fallback }: OrbElements, initial: OrbOptions): OrbController {
   let ready = false;
   let colors = initial.colors;
-  let target: ResolvedPreset = resolveState(initial.state, initial.presets, initial.emotion);
-  const eased: Eased = easedFrom(target);
+  const edition = initial.edition;
+  const look = edition?.createLook(host);
+  let haloStrength = 1;
+  let target: ResolvedPreset = resolveState(initial.state, initial.presets, initial.emotion, edition?.tables);
+  const eased: Eased = easedFrom(target, edition?.tables.keys);
   const motion: Motion = createMotion();
   const uniforms: Record<string, UniformValue> = {};
   let levelSource: (() => number) | null = null;
@@ -114,22 +122,28 @@ export function createOrb({ host, canvas, halo, fallback }: OrbElements, initial
     const still = reduced();
     const k = smallness(css);
     const x = eased.x;
-    const transform = transformOf(motion, x, k, still);
+    const transform = transformOf(motion, x, k, still, edition !== undefined);
     if (transform !== shownTransform) host.style.transform = shownTransform = transform;
-    if (halo) {
+    // An edition's light is part of its picture, not the halo behind it.
+    if (halo && !edition) {
       const opacity = haloOpacityOf(motion, x).toFixed(3);
       const visibility = k >= 1 ? 'hidden' : '';
       if (opacity !== shownOpacity) halo.style.opacity = shownOpacity = opacity;
       if (visibility !== shownVisibility) halo.style.visibility = shownVisibility = visibility;
     }
-    const drew = side > 0 && renderInto(canvas, side, drawColors(), uniformsOf(motion, x, k, still, uniforms));
+    const drew = side > 0 && renderInto(
+      canvas, side, drawColors(),
+      look ? look.uniforms(motion, x, { css, side, k, still, halo: haloStrength }, uniforms) : uniformsOf(motion, x, k, still, uniforms),
+      edition?.fragment,
+    );
     const filter = drew ? '' : `brightness(${x.brightness.toFixed(3)})`;
     if (fallback && filter !== shownFilter) fallback.style.filter = shownFilter = filter;
     setReady(drew);
     dirty = false;
   }
 
-  const running = () => !disposed && visible() && !paused;
+  // A paused marble still draws its first frame, which an edition may have to wait for (its shader is compiling).
+  const running = () => !disposed && visible() && (!paused || (edition !== undefined && !ready && rendererReady()));
 
   const orb: Live = {
     running,
@@ -143,7 +157,9 @@ export function createOrb({ host, canvas, halo, fallback }: OrbElements, initial
       const raw = levelSource && target.reactivity > 0 ? levelSource() : 0;
       const before = motion.level;
       stepMotion(motion, eased, target, raw, dt, still);
-      const isSettled = still && motion.level === before && settled(eased, target);
+      look?.step(motion, eased.x, dt, still, target.rippleDirection === 'in');
+      // Not settled until drawn: an edition's shader may still be compiling.
+      const isSettled = still && (ready || !edition) && motion.level === before && settled(eased, target);
       // A still orb that has settled (and drawn that exact frame) draws nothing new: skip the GPU and, unless
       // it listens to audio, stop asking for frames until something changes.
       if (isSettled && wasSettled && !dirty) {
@@ -177,7 +193,10 @@ export function createOrb({ host, canvas, halo, fallback }: OrbElements, initial
     // Hidden (0 × 0): nothing to draw until it is shown again, when the observer brings its size.
     if (!(css > 0)) { css = side = 0; return; }
     fit();
-    if (fallback) fallback.style.boxShadow = fallbackShadow(css);
+    if (fallback) {
+      if (edition) fallback.style.inset = `${(50 - 50 / edition.frame(css)).toFixed(2)}%`;
+      else fallback.style.boxShadow = fallbackShadow(css);
+    }
     applyColors();
     draw();
   }
@@ -216,7 +235,7 @@ export function createOrb({ host, canvas, halo, fallback }: OrbElements, initial
   const controller: OrbController = {
     get ready() { return ready; },
     setState(state, presets, emotion) {
-      target = resolveState(state, presets, emotion);
+      target = resolveState(state, presets, emotion, edition?.tables);
       wasSettled = false;
       applyColors();
       wake();
@@ -224,8 +243,14 @@ export function createOrb({ host, canvas, halo, fallback }: OrbElements, initial
     setColors(next) { colors = next; applyColors(); draw(); },
     setLevelSource(source) { levelSource = source; wake(); },
     setPaused(next) { paused = next; last = 0; wake(); },
+    setLook(strength, watch) {
+      haloStrength = strength;
+      look?.setWatch(watch);
+      if (edition) { wasSettled = false; dirty = true; wake(); }
+    },
     dispose() {
       disposed = true;
+      look?.dispose();
       live.delete(orb);
       stopWatching();
       resizeObserver.disconnect();

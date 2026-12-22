@@ -221,6 +221,25 @@ const presets = {
 
 Every setting, with its range, is listed under [Preset format](https://talking-marble.vercel.app/docs/#presets).
 
+## Special edition: Palantir Marble
+
+A seeing-stone of black crystal, drawn in 3D: dark at rest, fire when it listens and thinks, and an Eye that opens to search and to speak. Same props, states and emotions, in its own import, so the marble's bundle stays as small as it was.
+
+```tsx
+import { PalantirMarble } from 'talking-marble/palantir';
+
+<PalantirMarble state={state} audio={stream} size={320} watch />
+```
+
+```html
+<script type="module">import 'talking-marble/palantir/element';</script>
+<palantir-marble state="listening" size="320" watch></palantir-marble>
+```
+
+`watch` lets the Eye follow the pointer. Presets may also set the stone's own parameters (`haze`, `heart`, `fire`, `heat`, `swirl`, `eye`, `pupil`, `ragged`, `bolt`, `rove`), listed in the [core spec](https://github.com/imjustinliao/Talking-Marble/blob/main/packages/core/spec.md#palantir). [See it live](https://talking-marble.vercel.app/palantir/).
+
+A fan-made tribute, drawn from scratch in code. Not affiliated with or endorsed by the Tolkien Estate, Middle-earth Enterprises, Warner Bros. or Palantir Technologies.
+
 ## Props
 
 Every prop is optional.

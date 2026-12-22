@@ -4,6 +4,7 @@
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { TalkingMarble, emotions, palettes, states, type PaletteName } from 'talking-marble';
+import { PalantirMarble } from 'talking-marble/palantir';
 import './styles/base.css';
 
 const q = new URLSearchParams(location.search);
@@ -60,6 +61,19 @@ function Media() {
       </div>
     );
   }
+  if (mode === 'palantir') {
+    // The special edition's card (F-119): the same layout, the stone with its Eye open.
+    return (
+      <div id="frame" className="card">
+        <div className="card__text">
+          <p className="card__kicker">Special edition</p>
+          <p className="display card__title">Palantir<br />Marble</p>
+          <p className="card__line">A seeing-stone<br />for your voice agent.</p>
+        </div>
+        <div className="card__stone"><PalantirMarble size={560} state={state} level={level} decorative /></div>
+      </div>
+    );
+  }
   if (mode === 'card') {
     // The link-preview card, 1200 × 630, in the site's look (M12, F-16): the hero's words on the left, the marble on the
     // right on a plain black stage, lit only by itself (its halo, the pool of its light on the floor, its reflection).
@@ -100,6 +114,8 @@ style.textContent = `
   /* One left edge for every line (F-98): the command is text on that edge, set off by a short rule above it, not an indented pill */
   .card__install { margin: 6px 0 0; padding-top: 22px; font-size: 22px; color: #f5f5f7; border-top: 1px solid rgba(255,255,255,.22); min-width: 300px; }
   .card__install::before { content: "$ "; color: rgba(245,245,247,.45); }
+  .card__kicker { font: 600 18px/1 var(--display); letter-spacing: 0.16em; text-transform: uppercase; color: rgba(245,245,247,.6); }
+  .card__stone { justify-self: center; }
   .card__marble { position: relative; display: grid; place-items: center; height: 100%; padding-bottom: 40px; box-sizing: border-box; }
   .card__pool { position: absolute; left: 50%; top: calc(50% + 130px); width: 600px; height: 150px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--marble) 28%, transparent), color-mix(in srgb, var(--marble) 7%, transparent) 55%, transparent); }
   .card__orb { -webkit-box-reflect: below 4px radial-gradient(ellipse 46% 48% at 50% 100%, rgba(255,255,255,.3), transparent 100%); }

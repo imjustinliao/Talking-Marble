@@ -153,6 +153,12 @@ A props table, the palettes (the six built-ins as small live marbles you can cho
 
 The look (owner, F-46) comes from the home stage: the same black ground with slow veils of cloud fog, the marble's own light washed faintly over the top in its pigments, and a soft light following the pointer. A live marble speaks beside the title in the visitor's palette. Code blocks and tables are glass panels (a hairline, a top edge in the marble's pigments, the code inset and tinted with its pigments); the install command is a glass pill under the platform words.
 
+### `/palantir/`: the special edition (F-119)
+
+One stone on a near-black stage, nothing else lit: its fire warms the floor behind it, state by state. Until you choose, it tells its own story (idle to speaking, 5.2 s a state). Under it: the state's name, a line on what the stone is doing, the State and Emotion switches; below, the install command, the code for React or HTML, and the not-affiliated line. The Eye follows the pointer here.
+
+How the film's stone maps to a voice agent: untouched, black with faint veins (idle); a hand over it, an ember wakes (connecting); fire winding inward (listening); the whole globe storming, light licking past the glass (thinking); the Eye opens and looks about (searching); the Eye fixed on you, flames on the voice (speaking); the slit snaps thin, with lightning and a shudder (error). The ring of lights seen on prop photos is a studio reflection and is left out.
+
 ### States every screen handles
 
 Mic asked only on click; denied or missing → a one-line note and the simulated voice. WebGL2 missing → the package's fallback picture and a one-line note. Copy → "Copied" for a moment.

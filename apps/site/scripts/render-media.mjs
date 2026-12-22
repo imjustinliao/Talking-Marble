@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Renders the site's icons, link-preview image and link-preview video from the real <TalkingMarble>
 // component, into apps/site/public/. Re-run after the orb's look changes:  pnpm --filter site media
+// (only the special edition's card: add --palantir)
 //
 // Needs: the workspace installed (Vite, Playwright's Chromium) and ffmpeg on PATH (or FFMPEG=/path/to/ffmpeg).
 // How: starts Vite on apps/site/media.html (a dev-only page that lays the orb out), drives it with Playwright
@@ -62,8 +63,9 @@ const browser = await chromium.launch();
 const tmp = mkdtempSync(join(tmpdir(), 'talking-marble-media-'));
 
 /** Opens the media page and waits until the orb draws. With `clock`, time only moves when told to. */
-async function open(query, viewport, { clock = false } = {}) {
-  const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
+async function open(query, viewport, { clock = false, density = 1 } = {}) {
+  const page = await browser.newPage({ viewport, deviceScaleFactor: density });
+  await page.addInitScript(() => { window.__talkingMarbleAdaptive = false; }); // full resolution, however slow this machine
   if (clock) await page.clock.install({ time: 0 });
   await page.goto(`http://127.0.0.1:${port}/media.html?${query}`);
   await page.evaluate(() => document.fonts.ready);
@@ -73,6 +75,16 @@ async function open(query, viewport, { clock = false } = {}) {
 }
 
 try {
+  // 0. The special edition's link-preview image. On the real clock: its shader compiles in the background.
+  const stone = await open('mode=palantir', { width: 1200, height: 630 }, { density: 2 });
+  await stone.evaluate(() => window.media.set({ state: 'speaking', level: 0.35 }));
+  await stone.waitForTimeout(6000);
+  const stonePng = join(tmp, 'palantir.png');
+  await stone.locator('#frame').screenshot({ path: stonePng });
+  run(['-i', stonePng, '-vf', 'scale=1200:630:flags=lanczos', '-q:v', '2', join(out, 'og-palantir.jpg')]);
+  await stone.close();
+  if (process.argv.includes('--palantir')) process.exit(0); // only that one
+
   // 1. Icons. The orb alone, transparent, at the renderer's full resolution (512 px).
   const page = await open('mode=orb&size=512', { width: 512, height: 512 }, { clock: true });
   const master = join(tmp, 'orb-512.png');

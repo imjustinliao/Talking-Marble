@@ -12,7 +12,7 @@ const glsl = file => read(file)
   .map(line => line.replace(/\/\/.*$/, '').trim())
   .filter(Boolean)
   .join('\n');
-const out = join(dirname(fileURLToPath(import.meta.url)), '../src/generated/core.ts');
+const outDir = join(dirname(fileURLToPath(import.meta.url)), '../src/generated');
 
 const body = `// Generated from packages/core/ by scripts/gen-core.mjs. Do not edit.
 export const vertexSource = ${JSON.stringify(glsl('shader/orb.vert.glsl'))};
@@ -21,6 +21,14 @@ export const paletteData = ${read('presets/palettes.json').trim()} as const;
 export const stateData = ${read('presets/states.json').trim()} as const;
 export const emotionData = ${read('presets/emotions.json').trim()} as const;
 `;
-mkdirSync(dirname(out), { recursive: true });
+// An edition's data is its own module, so only its own entry point ships it.
+const palantir = `// Generated from packages/core/ by scripts/gen-core.mjs. Do not edit.
+export const palantirFragment = ${JSON.stringify(glsl('shader/palantir.frag.glsl'))};
+export const palantirData = ${read('presets/palantir.json').trim()} as const;
+`;
+mkdirSync(outDir, { recursive: true });
 // Only when it changed: a rewrite would reload every dev server (and test page) that imports it.
-if (!existsSync(out) || readFileSync(out, 'utf8') !== body) writeFileSync(out, body);
+for (const [name, text] of [['core.ts', body], ['palantir.ts', palantir]]) {
+  const out = join(outDir, name);
+  if (!existsSync(out) || readFileSync(out, 'utf8') !== text) writeFileSync(out, text);
+}

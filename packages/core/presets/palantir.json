@@ -1,0 +1,49 @@
+{
+  "colors": ["#060507", "#9c1203", "#ff5c08", "#ffd27a"],
+  "base": {
+    "speed": 0.5, "halo": 0, "haze": 0.22, "heart": 0.05, "fire": 0, "heat": 0.2, "swirl": 0.35,
+    "eye": 0, "pupil": 1, "ragged": 0.6, "bolt": 0, "rove": 0
+  },
+  "states": {
+    "idle": {},
+    "connecting": {
+      "speed": 0.8, "spin": 0.5, "rippleDirection": "in", "beat": 0.8, "halo": 0.12,
+      "haze": 0.42, "heart": 0.8, "fire": 0.25, "heat": 0.35, "swirl": 0.9
+    },
+    "listening": {
+      "speed": 0.8, "spin": 0.25, "rippleDirection": "in", "reactivity": 0.9, "halo": 0.25,
+      "haze": 0.18, "heart": 0.85, "fire": 0.66, "heat": 0.45, "swirl": 0.8
+    },
+    "thinking": {
+      "speed": 1.9, "spin": 1.5, "beat": 0.2, "halo": 0.85,
+      "haze": 0.2, "heart": 0.85, "fire": 0.9, "heat": 1.05, "swirl": 1.4
+    },
+    "searching": {
+      "speed": 1.1, "spin": 0.3, "rippleDirection": "in", "halo": 0.45,
+      "haze": 0.15, "heart": 0.3, "fire": 0.55, "heat": 0.6, "swirl": 0.7, "eye": 0.9, "pupil": 0.85, "rove": 1
+    },
+    "speaking": {
+      "speed": 1.2, "spin": 0.2, "reactivity": 1, "halo": 0.75,
+      "haze": 0, "heart": 0.3, "fire": 0.6, "heat": 0.85, "swirl": 0.5, "eye": 1, "bolt": 0.45, "rove": 0.1
+    },
+    "error": {
+      "speed": 2.4, "spin": -0.9, "beat": 1.1, "shake": 1, "brightness": 0.9, "halo": 0.45,
+      "haze": 0, "heart": 0.2, "fire": 0.4, "heat": 0.15, "swirl": 1, "eye": 0.85, "pupil": 0.3, "bolt": 1, "rove": 0.25
+    }
+  },
+  "emotions": {
+    "muted": {
+      "speed": 0.1, "spin": 0, "beat": 0, "reactivity": 0, "brightness": 0.55, "halo": 0,
+      "haze": 0.1, "heart": 0, "fire": 0, "heat": 0, "eye": 0, "bolt": 0, "rove": 0
+    },
+    "happy": { "speed": 1.5, "brightness": 1.15, "heat": 1.4, "heart": 0.8, "halo": 0.9, "bolt": 0, "ragged": 0.35 },
+    "calm": { "speed": 0.4, "spin": 0.1, "heat": 0.4, "swirl": 0.3, "halo": 0.3, "bolt": 0, "ragged": 0.25, "rove": 0 },
+    "excited": { "speed": 2.8, "spin": 1.2, "beat": 0.6, "brightness": 1.25, "fire": 0.85, "heat": 1.15, "halo": 1, "bolt": 1 },
+    "curious": { "speed": 1.2, "eye": 0.9, "pupil": 1.35, "rove": 0.8, "swirl": 0.9 },
+    "surprised": {
+      "speed": 2.6, "shake": 1, "brightness": 1.35, "heart": 1, "fire": 1, "heat": 2.2, "pupil": 0.45, "halo": 1, "bolt": 0.8
+    },
+    "concerned": { "speed": 0.55, "brightness": 0.85, "haze": 0.5, "heat": 0.25, "halo": 0.25, "pupil": 0.6, "bolt": 0 },
+    "sad": { "speed": 0.25, "brightness": 0.6, "haze": 0.45, "heart": 0.3, "fire": 0.15, "heat": 0, "halo": 0.05, "eye": 0.25, "bolt": 0 }
+  }
+}

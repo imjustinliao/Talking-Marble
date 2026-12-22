@@ -12,17 +12,22 @@ packages/core/             platform-neutral: the contract every port reuses (pri
   presets/palettes.json    the six palettes (ground + three pigments, sRGB hex)
   presets/states.json      the seven built-in states, as parameter values
   presets/emotions.json    the eight built-in emotions (muted, happy, calm, excited, curious, surprised, concerned, sad)
+  shader/palantir.frag.glsl, presets/palantir.json   the special edition's shader, colors, states and emotions
   spec.md                  how parameters map to uniforms, the easing rates, the audio-level math
 packages/react/            the npm package `talking-marble` (TypeScript, React)
   src/render/              WebGL2 renderer, framework-free (built from packages/core)
   src/audio/               audio source → smoothed 0–1 level (Web Audio)
   src/TalkingMarble.tsx    the React component
+  src/edition.ts           what an edition is: another shader, parameters and reactions on the same engine
+  src/palantir/            the Palantir edition, shipped only by `talking-marble/palantir` and `talking-marble/palantir/element`
 apps/site/                 the site: showcase, playground, install, docs (Vite + React), deployed on Vercel
 ```
 
 The renderer and audio code know nothing about React, so other entries are thin wrappers: the Web Component (`talking-marble/element`) already is one. Each later port (SwiftUI, React Native, Compose, Flutter) is a small renderer: it translates `orb.frag.glsl` to its shader language and reads the same JSON; `packages/core/spec.md` keeps the behavior identical.
 
 `packages/core/spec.md` is the one extra Markdown file allowed outside `docs/`: it ships with the core as its contract.
+
+**Editions** (F-119): `createOrb` takes an optional `Edition` (its fragment shader, preset tables, clocks and gaze, fallback). The shared context keeps one compiled program per shader; an edition's compiles on first use, in the background where the browser can (`KHR_parallel_shader_compile`), with the CSS picture shown until it is ready. Edition code and data sit in their own entry points, so the main ones never carry them (minified and gzipped: `index` 11.5 kB, `palantir` 16.0 kB including the shared engine).
 
 ## Stack
 

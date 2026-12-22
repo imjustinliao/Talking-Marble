@@ -83,6 +83,8 @@ html[data-tier="low"] :is(.install-pill::before, .word::after, .marble-text__wor
 /* Docs and GitHub, as buttons */
 .links { display: flex; flex-wrap: wrap; gap: 10px; }
 .btn--link svg { margin: 0; }
+/* The special edition's button wears a small Eye: a dark stone, its fire, the slit */
+.ember { flex: none; width: 17px; height: 17px; border-radius: 50%; background: radial-gradient(ellipse 11% 36% at 50% 50%, #060507 92%, transparent), radial-gradient(circle, #ffd27a 0%, #ff5c08 34%, #9c1203 62%, #120405 100%); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 

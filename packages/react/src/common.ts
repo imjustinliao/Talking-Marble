@@ -1,4 +1,5 @@
 import type { OrbColors } from './colors';
+import type { Edition } from './edition';
 import { fallbackBackground } from './render/css';
 import { isKnownEmotion, isKnownState, resolveState, type OrbPreset } from './state';
 
@@ -19,8 +20,9 @@ export function haloStyles(strength: number): { opacity: string; filter: string;
 }
 
 /** The fallback picture: a preset's own colors win over the palette (the only way a preset changes color). */
-export function fallbackFor(state: string, presets: Record<string, OrbPreset> | undefined, emotion: string | null | undefined, colors: OrbColors): string {
-  return fallbackBackground(resolveState(state, presets, emotion).colors ?? colors);
+export function fallbackFor(state: string, presets: Record<string, OrbPreset> | undefined, emotion: string | null | undefined, colors: OrbColors, edition?: Edition): string {
+  const shown = resolveState(state, presets, emotion, edition?.tables);
+  return edition ? edition.fallback(shown.colors ?? colors, shown) : fallbackBackground(shown.colors ?? colors);
 }
 
 /** A `size` in CSS px, or undefined (fill the container) when it is not a finite number above 0. */

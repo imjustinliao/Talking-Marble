@@ -8,7 +8,7 @@ The handoff note for the next session, agent or account. Keep it short; newest e
 - **Phase**: Building <!-- Setup · Building · Shipping · Live · Paused -->
 - **Milestone**: M13 Experience v2 in owner review. 0.17.0 (2026-11-24): the final pass the owner asked for: edge-case tests for every parameter, prop and device (iPhone, Pixel, iPad by touch), the package hardened (odd palettes, sizes, presets, late audio tracks) and its frame loop made allocation-free, every surface made consistent (code, site, docs, README, llms.txt, prompts, metadata), dead code removed, deployed
 - **Next action**: owner review of the live site. `talking-marble@0.1.0` is on npm (published by the owner 2026-11-24, PKG-01); later releases: bump the version in packages/react/package.json, then `pnpm publish --access public` from packages/react (needs npm 2FA). Then PLAT-01 step 2
-- **In flight**: nothing; preview: main site 5173. Kept after the tidy pass (their commits exist nowhere else): `milestone/site` (`ffcbb19`, the earlier experience), `milestone/site-sections`, and `milestone/orb-spec` and `milestone/camera` in the finished Site and Package sessions' worktrees
+- **In flight**: branch `edition/palantir` (F-119, the Palantir Marble special edition), local only: pushing `main` deploys, so it waits for the owner's Christmas release. To release: merge into `main`, push, then the owner publishes `talking-marble@0.2.0`; preview: main site 5173. Kept after the tidy pass (their commits exist nowhere else): `milestone/site` (`ffcbb19`, the earlier experience), `milestone/site-sections`, and `milestone/orb-spec` and `milestone/camera` in the finished Site and Package sessions' worktrees
 
 ## Milestones
 
@@ -35,6 +35,7 @@ Statuses: proposed · approved · in progress · in review · done
 
 | ID | Owner's request (short) | Status | Commit |
 |----|-------------------------|--------|--------|
+| F-119 | Special edition "Palantir Marble": a 3D seeing-stone after The Lord of the Rings, reactions true to the film, for voice agents, fast on every device; no ring of lights (a reflection) | built 0.20.0 on `edition/palantir`, not pushed: own shader, states, emotions, imports and page | |
 | F-118 | The side index's travel is a bit too fast; optimise performance again for all devices and systems | built 0.19.6: calmer travel (1.5 s a view, at most 3.6 s); the demo reads the page far less (layout reads while scrolling 384 → 103 ms per test run); on low-power devices the fog and the logo marble hold still while scrolling. At a 4× slowed CPU: intro 60 fps, walk at rest 58, trips 40–51, scrolling 35 | |
 | F-117 | No black cut: one flow from view 1 to 5; going back from 3 to 2 lands at the walk's end, not its start; clicks travel smoothly backward or forward | built 0.19.5: index clicks travel the path (eased, 0.7–2.6 s), arriving at the near end of a view | |
 | F-116 | Moving between views is not smooth back and forth (Guide back up, all six back to the walk) | built 0.19.2: the whole scene follows one gliding position (camera, fades, gathering, panels); (a fade-through for far jumps was tried and removed, F-117); marbles walked past show only as they near their place in the rows. Largest single-frame move scrolling from all six back: 995 → 277 px; the index jump Guide → top: 8 panel switches → 1 | |
@@ -160,6 +161,7 @@ Statuses: open · in progress · done · won't do (why). Remove done rows once t
 ## Decisions
 
 <!-- - **YYYY-MM-DD** (owner): Decision. Why. Rejected: alternatives. Keep the ~15 most recent. -->
+- **2026-12-22** (agent, for the owner to confirm): the Palantir is an edition with its own imports, not a palette or a prop of the marble, so nobody who skips it downloads it. The name is easy to change until release: "Palantir" is a trademark of others (Middle-earth Enterprises; Palantir Technologies, for software), so the page and READMEs say it is a fan-made, unaffiliated tribute.
 - **2026-11-23** (Main, owner asked Main to manage the sessions' questions): the hero's state cycle stops at the happy path (idle → speaking); `error` is shown where states are chosen. M7's derived motion rates (wave angle, ripple and beat rates) stay derived, not preset fields: fewer knobs, add later if developers ask. A moving marble is not hard-clipped to its box (that would crop the halo); the docs give the 20% edge-room note instead.
 - **2026-11-23** (owner, F-54): The stage is plain black with a 2D fluid-simulated fog (pointer = moving air), not a 3D raymarched atmosphere: the 3D version was laggy on the owner's laptop. Considered: WebGL2 raymarching (built, too heavy), three.js (same shader plus weight), pre-rendered Blender video (can't follow the camera or the pointer), WebGPU (support still uneven). Performance tiers decide frame rates and resolutions; marbles render at most 2×.
 - **2026-11-23** (owner): The site's flow is rebuilt as Intro → Palettes (try and talk) → Pick → Create your own → Guide (F-22). In context lives inside Talk; Talk uses the mic plus a simulated reply until a real voice model (backend, later); Create your own runs in steps; M10 merged first. Rejected: keeping States, In context and Playground as their own shots.
@@ -173,10 +175,14 @@ Statuses: open · in progress · done · won't do (why). Remove done rows once t
 
 ## Blockers and waiting on the owner
 
+- `e2e/site-path.spec.ts:145` (keyboard) can run out of its 5 s wait when the machine is overloaded: the same on 0.19.6 and 0.20.0, side by side (2026-12-22, load ~290). Rerun it on a quiet machine before the release.
+- F-119: open `/palantir/` on a real low-end phone (only tested on this Mac and emulated phones): the stone should move smoothly in every state. Decide on the name (trademark, see Decisions) before the release.
+
 
 ## Session log
 
 <!-- - **YYYY-MM-DD** (agent, tool): one line. Keep the last ~10. -->
+- **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Built the Palantir Marble edition (F-119) on `edition/palantir`, 0.20.0; not pushed.
 - **2026-11-24** (Claude Opus 5.5, Claude Code desktop): Picked up from "Repository review - v0" after the owner's Vercel deploy; checked the live site. Built F-83 to F-93 (0.14.0 to 0.17.0): searching, eight emotions, Name step, docs, README, the switch-bar loop, then a full test, consistency, refactor and deploy pass.
 - **2026-11-23** (owner): Second push: 0.11.0 to 0.13.1 published as one clean commit on top of 0.8.5, because one local commit mentioned another project; the local archive branches of the step-by-step history were deleted 2026-11-24 at the owner's request (never pushed, not needed). Hosting moved to Vercel (F-81).
 - **2026-11-23** (Claude Opus 5.5, Claude Code desktop): Took over after the other account stopped (Main `7c9abdb5` hit its limit; `17dfe1c4` merged M12 and launched M10, which never ran). Restarted M10 in a new Site session. Built M13 (new flow, Talk, Create your own, minimal Guide, ink floor, marble-themed chrome; F-22 to F-32) and F-18–F-21 on main (fixed layouts, pick prompt + See all, unpainted Yours, small marbles wear the pick); full e2e green after two fixes.
