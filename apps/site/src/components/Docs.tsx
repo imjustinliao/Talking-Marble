@@ -41,7 +41,6 @@ const ELEMENT_ATTRS: [string, string, string][] = [
   ['label', 'label', 'Who the marble is, for assistive technology: it reads "Assistant, speaking".'],
   ['decorative', 'decorative', 'Hidden from assistive technology, when its state is shown elsewhere.'],
   ['paused', 'paused', 'Stop animating without removing it.'],
-  ['—', 'backdrop', 'What is behind the marble, for its glass to bend: a canvas, an image or a video element. Without one it is clear glass over your page.'],
   ['—', 'audio', 'Audio to react to: a MediaStream, an audio or video element, or a Web Audio node. Never stops your tracks.'],
 ];
 

@@ -64,6 +64,31 @@ test('the nav travels to each part, and any scroll of the visitor’s own takes 
   expect(Math.abs((await page.evaluate(() => scrollY)) - stopped)).toBeLessThan(60);
 });
 
+test('a fast scroll (F-122): the words never move, one shot’s at a time, none while flying past, then those of the place it lands', async ({ page }) => {
+  await page.goto('/');
+  await ready(page);
+  const seen = await page.evaluate(async () => {
+    const panes = [...document.querySelectorAll<HTMLElement>('.pane--front')], log: { tops: number[]; ids: string[]; far: boolean }[] = [];
+    const end = document.documentElement.scrollHeight - innerHeight, from = performance.now();
+    await new Promise<void>(done => {
+      const frame = () => {
+        const t = Math.min(1, (performance.now() - from) / 900); // the whole page in under a second
+        scrollTo(0, end * t);
+        const up = panes.filter(p => getComputedStyle(p).visibility === 'visible' && Number(p.style.opacity) > 0.05);
+        log.push({ tops: up.map(p => Math.round(p.getBoundingClientRect().top)), ids: up.map(p => p.parentElement!.id), far: t > 0.45 && t < 1 });
+        if (t < 1) requestAnimationFrame(frame); else done();
+      };
+      requestAnimationFrame(frame);
+    });
+    return log;
+  });
+  expect(seen.flatMap(s => s.tops).every(top => top === 0), 'words stand still').toBe(true);
+  expect(Math.max(...seen.map(s => s.ids.length)), 'one shot at a time').toBeLessThanOrEqual(1);
+  expect(seen.filter(s => s.far).flatMap(s => s.ids), 'no words on the way').toEqual([]);
+  await expect(page.locator('html')).toHaveAttribute('data-shot', 'guide');
+  await expect(page.locator('#guide .pane--front')).toHaveCSS('opacity', '1');
+});
+
 test('speak: scrolling tells the four states, and the marble does each', async ({ page }) => {
   await page.goto('/');
   await ready(page);

@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/media/demo.webp" alt="A pastel marble on a black background moving through idle, listening, thinking, searching and speaking, its pigment flowing and pulsing with a voice" width="640" />
+  <img src="docs/media/demo.webp" alt="A marble on pale stone moving through idle, listening, thinking, searching and speaking, its colours flowing and pulsing with a voice" width="640" />
 </p>
 
 <h1 align="center">Talking Marble</h1>
 
 <p align="center">
-  An audio-reactive orb for voice AI apps.<br />
+  A living marble for voice AI apps.<br />
   It shows what your agent is doing, and moves with its voice.
 </p>
 
@@ -28,7 +28,7 @@
 
 ## What it is
 
-Talking Marble is a small, living marble of flowing pigment that you put in your voice AI app. When your agent listens, thinks, looks something up or speaks, the marble changes how it moves, and while the agent talks it swells and ripples with the sound of its voice.
+Talking Marble is a small, living marble of flowing colour that you put in your voice AI app. When your agent listens, thinks, looks something up or speaks, the marble changes how it moves, and while the agent talks it swells and ripples with the sound of its voice.
 
 It is only the visual. You bring your own voice AI (OpenAI Realtime, ElevenLabs, LiveKit or anything else) and pass the marble two things: **what the agent is doing**, and, if you have it, **the agent's audio**. Everything else is handled for you.
 
@@ -42,14 +42,13 @@ It is only the visual. You bring your own voice AI (OpenAI Realtime, ElevenLabs,
 
 <p align="center"><a href="https://cdn.jsdelivr.net/gh/imjustinliao/Talking-Marble@main/apps/site/public/film/launch.mp4"><img src="apps/site/public/film/launch-poster.jpg" alt="The launch film's title: the words Talking Marble over misty mountains at night" width="640" /></a></p>
 
-35 seconds, with sound: the marble through all seven states. Also on the [website](https://talking-marble.vercel.app/) (Watch the film).
+35 seconds, with sound: the marble through all seven states.
 
 ## Install
 
 ```bash
 npm install talking-marble
 ```
-
 
 ## Quick start
 
@@ -204,9 +203,9 @@ Complete, tested recipes for ElevenLabs and LiveKit are in the [docs](https://ta
 
 ## Make it your own
 
-<p align="center"><img src="docs/media/site.png" alt="The Talking Marble website: a marble on a dark stage, with switch bars to try its states and emotions" /></p>
+<p align="center"><img src="docs/media/site.png" alt="The Talking Marble website: a marble on a sunlit stone floor, between the words Talking and Marble" /></p>
 
-The [website](https://talking-marble.vercel.app/) lets you try every state, emotion and palette, see it in a chatbox or a call, and design your own: name it, pick its colours, shape how it moves, then copy the code.
+The [website](https://talking-marble.vercel.app/) lets you hear it speak, choose from six styles, and make your own: pick its colours, shape how it moves, then copy the code.
 
 In code, a state or emotion of your own is plain data. Give any subset of the settings; the rest stay at their resting values:
 
@@ -256,7 +255,6 @@ Every prop is optional.
 | `label` | string | `'Assistant'` | Who it is; screen readers say "Assistant, speaking" |
 | `decorative` | boolean | `false` | Hide it from screen readers when the state is shown elsewhere |
 | `halo` | boolean, or a strength from 0 to 1.5 | `true` | The soft light around it |
-| `backdrop` | a canvas, an image or a video element, or a ref to one | none | What is behind the marble, for its glass to bend. Without one it is clear glass over your page |
 | `paused` | boolean | `false` | Stop animating without unmounting |
 
 Also exported: `palettes`, `states`, `emotions` and each emotion by name, `resolveState`, `resolvePalette`, and the TypeScript types `OrbState`, `OrbEmotion`, `OrbPreset`, `OrbPalette` and `TalkingMarbleProps`.

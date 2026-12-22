@@ -23,8 +23,8 @@ const port = Number(process.env.MEDIA_PORT ?? 5176);
 const ffmpeg = process.env.FFMPEG ?? 'ffmpeg';
 const { chromium } = createRequire(join(repo, 'package.json'))('@playwright/test');
 
-/** The site's stage colour (apps/site/src/styles/base.css). */
-const DARK = '#000000';
+/** The site's stone (apps/site/src/styles/base.css). */
+const STONE = '#e6e3df';
 
 // Video: a seamless loop through the agent lifecycle (docs/architecture.md › Link previews).
 const VIDEO = { width: 1200, height: 630, fps: 30, seconds: 6, fade: 0.5 };
@@ -59,7 +59,7 @@ function writeIco(dest, pngs) {
 execFileSync('pnpm', ['--filter', 'talking-marble', 'gen'], { cwd: repo, stdio: 'inherit' });
 const server = await createServer({ root: site, configFile: join(site, 'vite.config.ts'), server: { port, strictPort: true, host: '127.0.0.1' }, logLevel: 'warn' });
 await server.listen();
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: process.platform === 'darwin' ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] : [] });
 const tmp = mkdtempSync(join(tmpdir(), 'talking-marble-media-'));
 
 /** Opens the media page and waits until the orb draws. With `clock`, time only moves when told to. */
@@ -107,16 +107,23 @@ try {
 
   // Opaque tiles: Apple touch icon (iOS rounds the corners itself) and the maskable icon (orb inside the 80% safe zone).
   for (const [name, size, scale] of [['apple-touch-icon.png', 180, 0.78], ['icon-maskable-512.png', 512, 0.66]]) {
-    const tile = await open(`mode=tile&size=${size}&scale=${scale}&bg=${encodeURIComponent(DARK)}`, { width: size, height: size }, { clock: true });
+    const tile = await open(`mode=tile&size=${size}&scale=${scale}&bg=${encodeURIComponent(STONE)}`, { width: size, height: size }, { clock: true });
     await tile.locator('#frame').screenshot({ path: join(out, name) });
     await tile.close();
   }
 
-  // 2. Link-preview image, 1200 × 630 JPEG (small enough for every platform's limit).
-  const card = await open('mode=card', { width: 1200, height: 630 }, { clock: true });
+  // 2. Link-preview image, 1200 × 630 JPEG (small enough for every platform's limit): the home page as it opens.
+  const home = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 });
+  await home.goto(`http://127.0.0.1:${port}/`);
+  await home.locator('html[data-world="on"]').waitFor();
+  await home.addStyleTag({ content: '.nav, .still, .intro .row { display: none !important } .intro { justify-content: center; text-align: center; bottom: 34px } .lede { max-width: none; font-size: 25px } .title { padding-bottom: 9vh }' });
+  await home.evaluate(() => dispatchEvent(new Event('resize')));
+  await home.waitForTimeout(3500);
   const cardPng = join(tmp, 'card.png');
-  await card.locator('#frame').screenshot({ path: cardPng });
-  run(['-i', cardPng, '-q:v', '3', join(out, 'og-image.jpg')]);
+  await home.screenshot({ path: cardPng });
+  await home.close();
+  run(['-i', cardPng, '-vf', 'scale=1200:630:flags=lanczos', '-q:v', '3', join(out, 'og-image.jpg')]);
+  const card = await open('mode=card', { width: 1200, height: 630 }, { clock: true });
 
   // 3. Link-preview video: frames on a fake clock, then a crossfade of the tail into the head for a seamless loop.
   const { fps, seconds, fade } = VIDEO;

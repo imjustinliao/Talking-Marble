@@ -5,6 +5,7 @@ import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { TalkingMarble, emotions, palettes, states, type PaletteName } from 'talking-marble';
 import { PalantirMarble } from 'talking-marble/palantir';
+import { Slab } from './ui/Frame';
 import './styles/base.css';
 
 const q = new URLSearchParams(location.search);
@@ -75,20 +76,12 @@ function Media() {
     );
   }
   if (mode === 'card') {
-    // The link-preview card, 1200 × 630, in the site's look (M12, F-16): the hero's words on the left, the marble on the
-    // right on a plain black stage, lit only by itself (its halo, the pool of its light on the floor, its reflection).
+    // The link-preview video, 1200 × 630, as the home page opens: the marble on stone between the two words.
     return (
-      <div id="frame" className="card">
-        <span className="card__grain" aria-hidden="true" />
-        <div className="card__text">
-          <p className="display card__title">Talking Marble</p>
-          <p className="card__line">An audio-reactive orb for voice AI apps. React, open source.</p>
-          <p className="mono card__install">npm i talking-marble</p>
-        </div>
-        <div className="card__marble" style={{ ['--marble' as string]: palettes[palette][1] }}>
-          <span className="card__pool" aria-hidden="true" />
-          <TalkingMarble size={300} state={state} level={level} palette={palette} decorative className="card__orb" />
-        </div>
+      <div id="frame" className="day">
+        <p className="day__title"><span>Talking</span><span>Marble</span></p>
+        <div className="day__marble"><TalkingMarble size={290} state={state} level={level} palette={palette} decorative /></div>
+        <p className="day__line">A living marble for anything you build that talks.</p>
       </div>
     );
   }
@@ -100,25 +93,24 @@ style.textContent = `
   /* Transparent renders (icons, gallery stills): nothing behind the marble, not even the stage's black */
   html, body { margin: 0; background: ${mode === 'orb' ? 'transparent' : bg} !important; }
   
-  .grid { display: grid; grid-template-columns: repeat(var(--cols), auto); justify-content: center; gap: 36px 28px; padding: 56px 64px 52px; background: #000; color: #f5f5f7; width: max-content; }
+  .grid { display: grid; grid-template-columns: repeat(var(--cols), auto); justify-content: center; gap: 36px 28px; padding: 56px 64px 52px; position: relative; color: #1b2229; width: max-content; }
   .grid[data-set="states"] { --cols: 7; } .grid[data-set="emotions"] { --cols: 4; } .grid[data-set="palettes"] { --cols: 6; }
   .grid__cell { margin: 0; display: grid; justify-items: center; gap: 14px; }
-  .grid__cell figcaption { font: 500 15px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.02em; color: rgba(245,245,247,.78); }
-  .hero { width: 800px; height: 450px; background: #000; display: grid; place-items: center; align-content: center; gap: 30px; }
-  .hero__caption { margin: 0; font: 500 18px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(245,245,247,.7); }
+  .grid__cell figcaption { font: 500 15px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.02em; color: #3d4650; }
+  .hero { position: relative; width: 800px; height: 450px; display: grid; place-items: center; align-content: center; gap: 30px; }
+  .hero__caption { margin: 0; font: 400 30px/1 Marcellus, serif; letter-spacing: -0.02em; color: #1b2229; }
+  .hero__caption::first-letter { text-transform: uppercase; }
+  .day { position: relative; width: 1200px; height: 630px; color: #1b2229; }
+  .day__title { position: absolute; inset: 0 0 60px; margin: 0; display: grid; grid-template-columns: 1fr 1fr; align-items: center; column-gap: 232px; font: 400 142px/1 Marcellus, serif; letter-spacing: -0.045em; }
+  .day__title span:first-child { justify-self: end; }
+  .day__marble { position: absolute; left: 455px; top: 140px; }
+  .day__line { position: absolute; inset: auto 0 44px; margin: 0; text-align: center; font-size: 25px; }
   .card { position: relative; width: 1200px; height: 630px; background: #000; color: #f5f5f7; display: grid; grid-template-columns: 1fr 460px; align-items: center; padding: 0 70px 0 96px; box-sizing: border-box; overflow: hidden; }
-  .card__grain { position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E"); background-size: 200px; opacity: 0.05; pointer-events: none; }
   .card__text { position: relative; display: grid; gap: 22px; justify-items: start; }
   .card__title { font-weight: 600; font-size: 84px; letter-spacing: -0.035em; line-height: 1.02; margin-left: -4px; /* the T's side bearing, so it lines up with the text below */ }
   .card__line { font-size: 28px; line-height: 1.3; color: rgba(245,245,247,.72); max-width: 22ch; }
-  /* One left edge for every line (F-98): the command is text on that edge, set off by a short rule above it, not an indented pill */
-  .card__install { margin: 6px 0 0; padding-top: 22px; font-size: 22px; color: #f5f5f7; border-top: 1px solid rgba(255,255,255,.22); min-width: 300px; }
-  .card__install::before { content: "$ "; color: rgba(245,245,247,.45); }
   .card__kicker { font: 600 18px/1 var(--display); letter-spacing: 0.16em; text-transform: uppercase; color: rgba(245,245,247,.6); }
   .card__stone { justify-self: center; }
-  .card__marble { position: relative; display: grid; place-items: center; height: 100%; padding-bottom: 40px; box-sizing: border-box; }
-  .card__pool { position: absolute; left: 50%; top: calc(50% + 130px); width: 600px; height: 150px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--marble) 28%, transparent), color-mix(in srgb, var(--marble) 7%, transparent) 55%, transparent); }
-  .card__orb { -webkit-box-reflect: below 4px radial-gradient(ellipse 46% 48% at 50% 100%, rgba(255,255,255,.3), transparent 100%); }
 `;
 document.head.append(style);
-createRoot(document.getElementById('root')!).render(<StrictMode><Media /></StrictMode>);
+createRoot(document.getElementById('root')!).render(<StrictMode>{(mode === 'grid' || mode === 'hero' || mode === 'card') && <Slab />}<Media /></StrictMode>);

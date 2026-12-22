@@ -6,18 +6,19 @@ Two things are designed here: **the orb** (the product, what developers ship) an
 
 ## Feel
 
-- **Orb**: alive, tactile, calm. A globe of clear glass with pigment folded inside it (F-121) that never visibly loops or jumps. It reacts to voice without twitching. Never: a jittery audio visualiser, a neon "AI" glow, bars or waveforms.
+- **Orb**: alive, tactile, calm. A lit sphere of flowing pigment that never visibly loops or jumps. It reacts to voice without twitching. Never: a jittery audio visualiser, a neon "AI" glow, bars or waveforms.
 - **Site** (F-120): an experience, not a brochure. Glass, living marble and daylight; big quiet words cut like stone; one scroll. Never: pure black, flat colour, a generic AI landing page.
 
 ## The orb
 
-The marble is a globe (F-121, owner 2026-12-22: "a globe rather than circle only, maybe liquid glass (react to real textures)"). Each view ray bends as it enters the glass (IOR 1.36), passes through sheets of pigment folded in 3D, and leaves by the far side. Given a `backdrop` (a canvas, image or video) it bends that real picture, upside down and split into colour at the rim, as a glass ball does; without one its clear parts are translucent over the page. A tall window, a strip of sky and gathered light sit on its surface. Every marble is poured differently: its colours seed its pattern. Reference frames at rest live in `e2e/fixtures/fidelity/`, re-recorded with F-121.
+Source of truth for the look: the original orb from the owner's earlier, private work (its WebGL2 shader), with the voice `level` and swirl from its native version. Reference frames of its look at rest live in `e2e/fixtures/fidelity/`. Ported faithfully: domain-warped fBm pigment on an analytic sphere, key light, softbox and ribbon highlights, rim and back light, ACES, sRGB, film grain, dithering.
 
 ### Anatomy
 
-- **Globe**: the shader, drawn in a WebGL2 canvas. Four colors: ground and three pigments, inside clear glass.
+- **Sphere**: the shader, drawn in a WebGL2 canvas. Four colors: ground and three pigments.
 - **Halo**: a soft radial light behind the sphere in pigments 1 and 2 (CSS, as the original orb's halo). Grows with level and activity. On by default, `halo={false}` turns it off.
 - **Fallback**: a CSS radial-gradient picture of the orb in its own colors, shown until the shader is ready and when WebGL2 is unavailable.
+- **Glass shell** (from the SwiftUI version): not in web v1; Apple Liquid Glass belongs to the SwiftUI port (Later).
 
 ### States and emotions (2026-11-23 spec)
 
@@ -71,7 +72,7 @@ The six existing palettes, each ground plus three pigments: Pearl (default), Emb
 
 Rebuilt from nothing on 2026-12-22 (F-120, owner: "ignore all previous old design think from scratch… my theme should be about liquid glass, marble nature, and luminosity… a website that's about experience… for builders"). It replaces the dark stage, the walk, Create's steps and the Franklin Gothic. Pages: `/`, `/docs/`, `/palantir/`.
 
-**The idea**: a glass marble resting on a floor of living stone. When it speaks, its colours run through the stone's veins. Three materials carry everything: glass (the marbles, the controls), marble (the ground) and light (the day).
+**The idea**: a marble resting on a floor of living stone. When it speaks, its colours run through the stone's veins. Three materials carry everything: glass (the controls), marble (the ground) and light (the day).
 
 ### Language
 
@@ -94,7 +95,7 @@ Rebuilt from nothing on 2026-12-22 (F-120, owner: "ignore all previous old desig
 | `palantir` | night | The special edition: the Eye, its fire in the veins, a door to its own page |
 | `guide` | dawn | Your marble's code: a prompt for an AI first, then React, then any website; Docs, GitHub |
 
-The camera and the light move between stops tied to the scroll (`src/world/views.ts`); words are ordinary HTML that fades in and out with its shot. The nav travels the same path at a calm pace, and any scroll of the visitor's own takes over. The pause button stops all motion.
+The camera and the light move between stops tied to the scroll (`src/world/views.ts`); words are ordinary HTML that fades in and out with its shot. **Words never move** (F-122): they stand still on the screen while the camera travels, only one shot's at a time, and none while the page is scrolled fast: you see the journey, then the words of the place you land. In `speak` a word and its line change together. The nav travels the same path at a calm pace, and any scroll of the visitor's own takes over. The pause button stops all motion.
 
 ### `/docs/`
 

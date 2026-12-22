@@ -1,7 +1,7 @@
 {
   "name": "talking-marble",
   "version": "0.2.0",
-  "description": "An audio-reactive orb for voice AI apps: shows what your agent is doing and moves with its voice. A React component and a Web Component.",
+  "description": "A living marble for voice AI apps, an audio-reactive orb: shows what your agent is doing and moves with its voice. A React component and a Web Component.",
   "license": "MIT",
   "author": "Justin Liao",
   "repository": {

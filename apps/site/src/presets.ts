@@ -25,8 +25,3 @@ export const STATES: StateInfo[] = [
  */
 export const STATE_PICKS = ['idle', 'listening', 'thinking', 'searching', 'speaking', 'connecting', 'error'];
 export const EMOTION_PICKS: (string | null)[] = [null, ...STATES.filter(s => s.kind === 'emotion').map(s => s.name)];
-
-/** The props that show a state or an emotion: an emotion is shown on `speaking`, so its effect on a voice is visible. */
-export function orbFor(info: StateInfo): { state: string; emotion?: string } {
-  return info.kind === 'emotion' ? { state: 'speaking', emotion: info.name } : { state: info.name };
-}

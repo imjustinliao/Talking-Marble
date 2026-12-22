@@ -6,9 +6,9 @@ The handoff note for the next session, agent or account. Keep it short; newest e
 ## Now
 
 - **Phase**: Building <!-- Setup · Building · Shipping · Live · Paused -->
-- **Milestone**: 0.21.0, the redesign (F-120, F-121), in owner review. Live site: still 0.19.6, the dark one. npm: `talking-marble@0.1.0`
-- **Next action**: owner reviews the redesign (`redesign/light`, local) at http://localhost:5173. Then: retire the old design's files and specs (list under Blockers), remake the launch film and the link-preview video, merge to `main` and push (deploys), and the owner publishes `talking-marble@0.2.0` (`pnpm publish --access public` from packages/react, npm 2FA). Then PLAT-01 step 2
-- **In flight**: branch `redesign/light` (F-120 the new site, F-121 the glass globe), on top of `edition/palantir` (F-119); local only, because pushing `main` deploys. To release: merge into `main`, push, then the owner publishes `talking-marble@0.2.0`; preview: main site 5173. Kept after the tidy pass (their commits exist nowhere else): `milestone/site` (`ffcbb19`, the earlier experience), `milestone/site-sections`, and `milestone/orb-spec` and `milestone/camera` in the finished Site and Package sessions' worktrees
+- **Milestone**: 0.22.0, the redesign (F-120) with the flat marble back (F-121) and calmer words (F-122), in owner review. Live site: still 0.19.6, the dark one. npm: `talking-marble@0.1.0`
+- **Next action**: owner looks at http://localhost:5173 and says release. Then: merge `redesign/light` into `main` and push (deploys; the owner asked for this, then paused it for F-121 and F-122), and the owner publishes `talking-marble@0.2.0` (the Palantir) from `packages/react`: `pnpm publish --access public`, npm 2FA
+- **In flight**: branch `redesign/light`, on top of `edition/palantir`; local only
 
 ## Milestones
 
@@ -35,9 +35,10 @@ Statuses: proposed · approved · in progress · in review · done
 
 | ID | Owner's request (short) | Status | Commit |
 |----|-------------------------|--------|--------|
-| F-121 | Upgrade the marble itself to a globe, not a circle: liquid glass that reacts to real textures | built 0.21.0 on `redesign/light`, not pushed: refracting glass globe, `backdrop` | |
-| F-120 | Redesign the site from scratch: no pure black, textures; liquid glass, marble, luminosity; an experience for builders, one-page scroll, Palantir inside it as the special edition | built 0.21.0 on `redesign/light`, not pushed | |
-| F-119 | Special edition "Palantir Marble": a 3D seeing-stone after The Lord of the Rings, reactions true to the film, for voice agents, fast on every device; no ring of lights (a reflection) | built 0.20.0 on `edition/palantir`, not pushed: own shader, states, emotions, imports and page | |
+| F-122 | Scrolling fast is glitchy: the text shows in a weird way | built 0.22.0: words stand still, one shot at a time, none while flying past | |
+| F-121 | Upgrade the marble to a glass globe; then, having seen it: "I like the previous one, flat; 3D looks a bit weird" | built 0.21.0, taken out 0.22.0: the package's marble is the published one again; the Palantir stays 3D | |
+| F-120 | Redesign the site from scratch: no pure black, textures; liquid glass, marble, luminosity; an experience for builders, one-page scroll, Palantir inside it as the special edition | built 0.22.0 on `redesign/light`, not pushed | |
+| F-119 | Special edition "Palantir Marble": a 3D seeing-stone after The Lord of the Rings, reactions true to the film, for voice agents, fast on every device; no ring of lights (a reflection) | built 0.20.0, not pushed: own shader, states, emotions, imports and page | |
 | F-118 | The side index's travel is a bit too fast; optimise performance again for all devices and systems | built 0.19.6: calmer travel (1.5 s a view, at most 3.6 s); the demo reads the page far less (layout reads while scrolling 384 → 103 ms per test run); on low-power devices the fog and the logo marble hold still while scrolling. At a 4× slowed CPU: intro 60 fps, walk at rest 58, trips 40–51, scrolling 35 | |
 | F-117 | No black cut: one flow from view 1 to 5; going back from 3 to 2 lands at the walk's end, not its start; clicks travel smoothly backward or forward | built 0.19.5: index clicks travel the path (eased, 0.7–2.6 s), arriving at the near end of a view | |
 | F-116 | Moving between views is not smooth back and forth (Guide back up, all six back to the walk) | built 0.19.2: the whole scene follows one gliding position (camera, fades, gathering, panels); (a fade-through for far jumps was tried and removed, F-117); marbles walked past show only as they near their place in the rows. Largest single-frame move scrolling from all six back: 995 → 277 px; the index jump Guide → top: 8 panel switches → 1 | |
@@ -163,6 +164,7 @@ Statuses: open · in progress · done · won't do (why). Remove done rows once t
 ## Decisions
 
 <!-- - **YYYY-MM-DD** (owner): Decision. Why. Rejected: alternatives. Keep the ~15 most recent. -->
+- **2026-12-22** (owner, F-121): The marble stays the flat, painted one; the refracting glass globe (0.21.0, in git at `2561d02`) looked weird in 3D. Glass is for the controls only.
 - **2026-12-22** (owner, F-120): The site is rebuilt from scratch around glass, marble and light, for builders. This replaces dark only (F-77), the Franklin Gothic (F-73), the walk and Create's steps. Agent's choices to confirm: Marcellus as the display face; the night kept for the Palantir only; raw WebGL2, no new dependency.
 - **2026-12-22** (owner): The name stays "Palantir Marble", the stone's name in the films, knowing the trademark risk. Rejected: Seeing Stone, Farseer Marble, Ember Eye.
 - **2026-12-22** (agent, for the owner to confirm): the Palantir is an edition with its own imports, not a palette or a prop of the marble, so nobody who skips it downloads it. "Palantir" is a trademark of others (Middle-earth Enterprises; Palantir Technologies, for software), so the page and READMEs say it is a fan-made, unaffiliated tribute.
@@ -179,17 +181,15 @@ Statuses: open · in progress · done · won't do (why). Remove done rows once t
 
 ## Blockers and waiting on the owner
 
-- **Retire the old design** (waiting for the owner's yes; git keeps it). Unused by any page: `apps/site/src/home/{Hero,Palettes,Create,Guide}.tsx`, `src/scene/*` except `pick.ts` and `store.ts`, `src/ui/{Chrome,Demo,Controls,MarbleText,Film,Caption}.tsx`, `src/docs/Backdrop.tsx`, `src/create/model.ts`, `src/styles/old-home.css`. Their specs test pages that no longer exist, so they fail: `e2e/site-{create,guide,page,path,walk}.spec.ts` the home tests in `site-devices.spec.ts`, and `render.spec.ts` (it drives Create); `site-meta.spec.ts` still expects the dark theme colour. `e2e/site-home.spec.ts` covers the new page.
-- The launch film (`public/film`) and `og-video.mp4` still show the old look. The film is no longer linked from the page; the video still is, in link previews.
-- F-121: `backdrop` and the new look reach other people's apps only with `talking-marble@0.2.0`; the guide's code needs it for `backdrop`.
-- F-120, F-121: try the home page on a real phone (only tested on this Mac and emulated devices).
+- The launch film (`public/film`) still shows the first version's look; only the README links to it, and says so.
+- F-120: try the home page on a real phone (only tested on this Mac and emulated devices).
 - F-119: open `/palantir/` on a real low-end phone (only tested on this Mac and emulated phones): the stone should move smoothly in every state.
 
 
 ## Session log
 
 <!-- - **YYYY-MM-DD** (agent, tool): one line. Keep the last ~10. -->
-- **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Rebuilt the site from scratch and made the marble a glass globe (F-120, F-121) on `redesign/light`, 0.21.0; not pushed.
+- **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Rebuilt the site from scratch and made the marble a glass globe (F-120, F-121), 0.21.0; removed the old design and its specs, took the globe back out and steadied the words while scrolling (0.22.0); not pushed.
 - **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Built the Palantir Marble edition (F-119) on `edition/palantir`, 0.20.0; not pushed.
 - **2026-11-24** (Claude Opus 5.5, Claude Code desktop): Picked up from "Repository review - v0" after the owner's Vercel deploy; checked the live site. Built F-83 to F-93 (0.14.0 to 0.17.0): searching, eight emotions, Name step, docs, README, the switch-bar loop, then a full test, consistency, refactor and deploy pass.
 - **2026-11-23** (owner): Second push: 0.11.0 to 0.13.1 published as one clean commit on top of 0.8.5, because one local commit mentioned another project; the local archive branches of the step-by-step history were deleted 2026-11-24 at the owner's request (never pushed, not needed). Hosting moved to Vercel (F-81).

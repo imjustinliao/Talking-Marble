@@ -2,8 +2,7 @@
    Ink on stone by day; pale on the dark for the Palantir's night. The marbles bring every other colour.
    Layers: the world (0), words behind the marble (1), marbles (2), words and controls in front (3), the nav (5). */
 /* The world */
-.world, .mirror { position: fixed; inset: 0; width: 100%; height: 100%; height: 100lvh; z-index: 0; }
-.mirror { visibility: hidden; }
+.world { position: fixed; inset: 0; width: 100%; height: 100%; height: 100lvh; z-index: 0; }
 html[data-world="off"] .world { display: none; }
 .world { transition: opacity 0.9s ease; }
 html[data-world="loading"] .world { opacity: 0; }
@@ -13,15 +12,17 @@ html[data-world="loading"] .world { opacity: 0; }
 .ball--palantir { pointer-events: none; }
 .ball:focus-visible { outline-width: 3px; outline-offset: 6px; }
 
-/* Shots: tall sections whose panes hold still while the camera works */
-.shot { position: relative; display: grid; }
+/* Shots: tall sections that only give the scroll its length. Their panes stand still on the screen; the engine brings
+   one shot's words up at a time (world/engine.ts), and until it does only the first is there. */
+.shot { position: relative; }
 .shot--top { height: 150svh; }
 .shot--speak { height: 420svh; }
 .shot--styles { height: 190svh; }
 .shot--make { height: 190svh; }
 .shot--palantir { height: 200svh; }
 .shot--guide { height: 130svh; }
-.pane { grid-area: 1 / 1; position: sticky; top: 0; align-self: start; height: 100svh; pointer-events: none; }
+.pane { position: fixed; inset: 0 0 auto; height: 100svh; pointer-events: none; }
+.shot:not(.shot--top) .pane { visibility: hidden; }
 .pane--back { z-index: 1; }
 .pane--front { z-index: 3; }
 .pane--front :is(a, button, input, pre, .panel, .pick, .cpick) { pointer-events: auto; }
@@ -51,11 +52,13 @@ html:not([data-world="on"]) [data-glass] { background: rgba(255, 255, 255, 0.55)
 
 /* Speak: one great word, its tail passing behind the glass */
 .words { position: absolute; left: var(--gutter); top: 50%; font-size: min(13.6vw, 29vh); line-height: 1; letter-spacing: -0.045em; }
-.words span { position: absolute; left: 0; top: 0; transform: translateY(-56%); opacity: 0; transition: opacity 0.45s ease; white-space: nowrap; }
-.words span[data-on] { opacity: 1; transition-delay: 0.12s; }
+.words span { position: absolute; left: 0; top: 0; transform: translateY(-56%); opacity: 0; transition: opacity 0.16s ease; white-space: nowrap; }
+.words span[data-on] { opacity: 1; transition: opacity 0.4s ease 0.14s; }
 .speak { position: absolute; left: var(--gutter); right: var(--gutter); top: 0; bottom: 0; }
 .speak__title { position: absolute; top: calc(50% - min(13.6vw, 29vh) * 0.5 - 84px); font-size: clamp(22px, 2vw, 30px); letter-spacing: -0.015em; }
-.speak__line { position: absolute; top: calc(50% + min(13.6vw, 29vh) * 0.5 + 20px); font-size: clamp(18px, 1.5vw, 22px); line-height: 1.4; max-width: 22em; }
+.speak__lines p { opacity: 0; transition: opacity 0.16s ease; grid-area: 1 / 1; }
+.speak__lines p[data-on] { opacity: 1; transition: opacity 0.4s ease 0.14s; }
+.speak__lines { display: grid; position: absolute; top: calc(50% + min(13.6vw, 29vh) * 0.5 + 20px); font-size: clamp(18px, 1.5vw, 22px); line-height: 1.4; max-width: 22em; }
 .speak .pick { position: absolute; left: 0; bottom: max(5.5vh, 32px); }
 
 /* Styles: seen from above */
@@ -128,7 +131,7 @@ html:not([data-world="on"]) [data-glass] { background: rgba(255, 255, 255, 0.55)
   .intro .row { justify-content: center; }
   .words { font-size: 21vw; top: 62%; }
   .speak__title { top: 74px; right: 60px; }
-  .speak__line { top: calc(62% + 13vw); }
+  .speak__lines { top: calc(62% + 13vw); }
   .speak .pick { bottom: 88px; left: 50%; transform: translateX(-50%); }
   .pick button { padding: 0 10px; }
   .styles { flex-direction: column; align-items: start; gap: 8px; top: 66px; right: 60px; }

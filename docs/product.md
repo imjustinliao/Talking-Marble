@@ -6,7 +6,7 @@
 
 ## Pitch
 
-Talking Marble is an open-source (MIT, © Justin Liao) audio-reactive glass marble for voice AI apps, similar to the orb ChatGPT shows in voice mode. Builders, with or without code (F-120), drop it into their own apps, commercial or not. It is only the visual component and never includes the voice AI itself: developers pass in a state and an audio source.
+Talking Marble is an open-source (MIT, © Justin Liao) audio-reactive marble for voice AI apps, similar to the orb ChatGPT shows in voice mode. Builders, with or without code (F-120), drop it into their own apps, commercial or not. It is only the visual component and never includes the voice AI itself: developers pass in a state and an audio source.
 
 The model to follow is libraries.dev/orbs (thinking-orbs), but for voice. Take its structure and quality bar, not its look or its states.
 
@@ -119,12 +119,6 @@ A seeing-stone after The Lord of the Rings, as true to the films as a voice UI a
 - [x] Its page, `/palantir/`, with a link in the intro
 - [ ] Checked on a real low-end phone (owner)
 - [ ] Released: merged to `main`, `talking-marble@0.2.0` on npm (owner)
-
-### GLASS-01: The marble is a glass globe (owner, 2026-12-22, F-121)
-- [x] A 3D globe: pigment folded inside clear glass, in every state, emotion and palette, with the same props
-- [x] `backdrop`: it bends a real canvas, image or video behind it (React prop and element property)
-- [x] As fast as before on a graphics chip; fewer samples when small, under load, or with no graphics chip
-- [ ] Checked on a real low-end phone (owner)
 
 ### PKG-01: Publish to npm
 - [ ] Publish to npm, but only after the site runs on the real package

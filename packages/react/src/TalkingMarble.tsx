@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { connectAudio, type AudioTap, type OrbAudioSource } from './audio/source';
 import { resolvePalette, type OrbPalette } from './colors';
 import type { Edition } from './edition';
 import { orbLabel } from './label';
 import { createOrb, type OrbController } from './render/orb';
-import type { BackdropSource } from './render/renderer';
 import type { OrbEmotion, OrbPreset, OrbState } from './state';
 import { fallbackFor, haloStrengthOf, haloStyles, sizeOf, stableKey, warnUnknown } from './common';
 
@@ -38,11 +37,6 @@ export interface TalkingMarbleProps {
    * the standard. Default true. It never changes layout.
    */
   halo?: boolean | number;
-  /**
-   * What the glass bends: an image, a canvas or a video on the page behind the marble, or a ref to one. Without it the
-   * page itself shows through the clear parts of the glass, unbent. Another site's picture needs `crossorigin`.
-   */
-  backdrop?: BackdropSource | RefObject<BackdropSource | null> | null;
   /** Stop animating without unmounting. */
   paused?: boolean;
   /** Replaces the whole accessible name (`label` and the state). */
@@ -55,15 +49,15 @@ export interface TalkingMarbleProps {
 
 /** An audio-reactive orb for voice AI apps. */
 export function TalkingMarble({
-  state = 'idle', emotion, audio, level, palette, size, presets, label, decorative = false, halo = true, backdrop, paused = false,
+  state = 'idle', emotion, audio, level, palette, size, presets, label, decorative = false, halo = true, paused = false,
   'aria-label': ariaLabel, className, style,
 }: TalkingMarbleProps) {
-  return useMarble({ state, emotion, audio, level, palette, size, presets, label, decorative, halo, backdrop, paused, 'aria-label': ariaLabel, className, style });
+  return useMarble({ state, emotion, audio, level, palette, size, presets, label, decorative, halo, paused, 'aria-label': ariaLabel, className, style });
 }
 
 /** Every marble component's body: the props with their defaults, and the edition it draws (none: the marble). */
 export function useMarble({
-  state = 'idle', emotion, audio, level, palette, size, presets, label, decorative = false, halo = true, backdrop, paused = false,
+  state = 'idle', emotion, audio, level, palette, size, presets, label, decorative = false, halo = true, paused = false,
   'aria-label': ariaLabel, className, style,
 }: TalkingMarbleProps, edition?: Edition, watch = false) {
   const innerRef = useRef<HTMLSpanElement>(null);
@@ -106,8 +100,6 @@ export function useMarble({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { orbRef.current?.setColors(colors); }, [colorKey]);
   useEffect(() => { orbRef.current?.setPaused(paused); }, [paused]);
-  // Every render: a ref fills in without telling anyone, and the same source is a no-op.
-  useEffect(() => { orbRef.current?.setBackdrop((backdrop && 'current' in backdrop ? backdrop.current : backdrop) ?? null); });
   useEffect(() => { orbRef.current?.setLook(strength, watch); }, [strength, watch]);
 
   useEffect(() => {

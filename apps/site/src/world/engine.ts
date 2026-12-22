@@ -18,10 +18,9 @@ const clamp = (n: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
 const smooth = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 const step = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
-export function startEngine(refs: { world: HTMLCanvasElement; mirror: HTMLCanvasElement; balls: HTMLElement[]; palantir: HTMLElement }, onScene: (s: Scene) => void) {
-  const { world: canvas, mirror } = refs;
+export function startEngine(refs: { world: HTMLCanvasElement; balls: HTMLElement[]; palantir: HTMLElement }, onScene: (s: Scene) => void) {
+  const { world: canvas } = refs;
   const world = createWorld(canvas);
-  const ink = mirror.getContext('2d', { alpha: false })!;
   const root = document.documentElement;
   root.dataset.world = world ? 'loading' : 'off';
   const low = deviceTier() === 'low';
@@ -31,10 +30,11 @@ export function startEngine(refs: { world: HTMLCanvasElement; mirror: HTMLCanvas
   let inks: Ball['inks'][] = [], palInks: Ball['inks'] = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
   let W = 0, H = 0, tall = false, base = 0, small = 0, palBase = 0, quality = low ? 0.7 : 1;
   let stops: { y: number; view: View }[] = [];
-  let shots: { id: ShotId; top: number; hold: number; panes: HTMLElement[]; texts: HTMLElement[] }[] = [];
+  let shots: { id: ShotId; top: number; hold: number; panes: HTMLElement[] }[] = [];
+  const shown = new Map<ShotId, number>(); // how far each shot's words have come up, 0 to 1
   let glass: { el: HTMLElement; r: number; pane: HTMLElement | null }[] = [];
   let scene: Scene | null = null, camera: Camera | null = null;
-  let y = -1, time = 0, last = 0, drawn = 0, spent = 0, raf = 0, dirty = 4, weak = false;
+  let y = -1, lead = 0, time = 0, last = 0, drawn = 0, spent = 0, raf = 0, dirty = 4, weak = false, rising = false, flying = false;
   let paces: number[] = [];
   const wave = new Float32Array(WAVE);
   let level = 0, waveClock = 0, touch: [number, number, number] = [0, 0, 99];
@@ -46,7 +46,7 @@ export function startEngine(refs: { world: HTMLCanvasElement; mirror: HTMLCanvas
     const path = stopsFor(tall);
     shots = SHOTS.map(id => {
       const el = document.getElementById(id)!, box = el.getBoundingClientRect();
-      return { id, top: box.top + scrollY, hold: Math.max(1, box.height - H), panes: [...el.querySelectorAll<HTMLElement>('.pane')], texts: [...el.querySelectorAll<HTMLElement>('[data-refract]')] };
+      return { id, top: box.top + scrollY, hold: Math.max(1, box.height - H), panes: [...el.querySelectorAll<HTMLElement>('.pane')] };
     });
     stops = path.map(s => { const shot = shots.find(x => x.id === s.shot)!; return { y: shot.top + shot.hold * s.at, view: s.view }; });
     glass = [...document.querySelectorAll<HTMLElement>('[data-glass]')].map(el => ({ el, r: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, pane: el.closest('.pane') }));
@@ -57,8 +57,6 @@ export function startEngine(refs: { world: HTMLCanvasElement; mirror: HTMLCanvas
     sizeBalls();
     refs.palantir.style.width = refs.palantir.style.height = `${palBase}px`;
     fit();
-    const mw = Math.min(low ? 420 : 720, W);
-    mirror.width = Math.round(mw); mirror.height = Math.round((mw * H) / W);
     dirty = 4;
   }
   function sizeBalls() {
@@ -79,27 +77,6 @@ export function startEngine(refs: { world: HTMLCanvasElement; mirror: HTMLCanvas
     return b ? between(a.view, b.view, smooth(clamp((at - a.y) / Math.max(1, b.y - a.y)))) : a.view;
   }
 
-  function drawMirror(live: Set<HTMLElement>) {
-    const k = mirror.width / W;
-    ink.globalAlpha = 1;
-    if (world && !world.failed) ink.drawImage(canvas, 0, 0, mirror.width, mirror.height);
-    else { ink.fillStyle = '#dfe2e5'; ink.fillRect(0, 0, mirror.width, mirror.height); }
-    // The large words behind the marble are in the picture it bends.
-    for (const s of shots) for (const el of s.texts) {
-      const pane = el.closest<HTMLElement>('.pane')!;
-      if (!live.has(pane)) continue;
-      const css = getComputedStyle(el), box = el.getBoundingClientRect(), size = parseFloat(css.fontSize);
-      if (!box.width || css.visibility === 'hidden') continue;
-      ink.globalAlpha = Number(pane.style.opacity || 1) * Number(css.opacity);
-      ink.font = `${css.fontWeight} ${size * k}px ${css.fontFamily}`;
-      if ('letterSpacing' in ink) ink.letterSpacing = `${(parseFloat(css.letterSpacing) || 0) * k}px`;
-      ink.fillStyle = css.color; ink.textBaseline = 'alphabetic';
-      const m = ink.measureText(el.textContent!), up = m.fontBoundingBoxAscent, down = m.fontBoundingBoxDescent;
-      ink.fillText(el.textContent!, box.left * k, box.top * k + (box.height * k - up - down) / 2 + up);
-    }
-    ink.globalAlpha = 1;
-  }
-
   const place = (el: HTMLElement, q: ReturnType<typeof project>, size: number, seen: number, grow = 1) => {
     const on = q !== null && seen > 0.01 && q.r > 0.5 && q.x + q.r * 1.4 > 0 && q.x - q.r * 1.4 < W && q.y + q.r * 1.4 > 0 && q.y - q.r * 1.4 < H;
     // Its own fallback picture sets `visibility`, so an unseen marble is also made clear.
@@ -114,11 +91,12 @@ export function startEngine(refs: { world: HTMLCanvasElement; mirror: HTMLCanvas
     raf = requestAnimationFrame(frame);
     const gap = last ? now - last : 16;
     const target = scrollY, still = reduce.matches;
-    // A wheel's notches become one glide; a finger is followed closely.
-    const before = y;
-    y = y < 0 || still || Math.abs(target - y) < 0.4 ? target : y + (target - y) * (1 - Math.exp(-gap / 85));
+    // A wheel's notches become one glide: smoothed twice, so the camera's speed never jumps either.
+    const before = y, follow = 1 - Math.exp(-Math.min(gap, 100) / 70);
+    if (y < 0 || still || Math.abs(target - y) + Math.abs(target - lead) < 0.6) y = lead = target;
+    else { lead += (target - lead) * follow; y += (lead - y) * follow; }
     ex += (px - ex) * (1 - Math.exp(-gap / 260)); ey += (py - ey) * (1 - Math.exp(-gap / 260));
-    const moving = Math.abs(y - before) > 0.05 || Math.abs(px - ex) + Math.abs(py - ey) > 0.004;
+    const moving = Math.abs(y - before) > 0.05 || Math.abs(px - ex) + Math.abs(py - ey) > 0.004 || rising;
     last = now;
     if ((still || cast.paused) && !moving && dirty <= 0) return;
     // At rest the light drifts at 30 frames a second; a journey gets every frame.
@@ -140,15 +118,23 @@ export function startEngine(refs: { world: HTMLCanvasElement; mirror: HTMLCanvas
     if (run && !tall) v = { ...v, eye: [v.eye[0] + ex * 0.45, v.eye[1] - ey * 0.22 * Math.min(1, v.eye[1]), v.eye[2]] };
     const c = (camera = cameraOf(v, W, H));
 
-    // The words of each shot come and go with it.
+    // The words stand still on the screen; only their light comes and goes. A shot's words come up once the camera is
+    // arriving there, never while it is flying past, so a fast scroll shows the journey and then one set of words.
+    // (Flying ends well below the speed it starts at, so an uneven flick never flashes a word.)
+    flying = Math.abs(target - y) / H > (flying ? 0.08 : 0.3);
     const live = new Set<HTMLElement>();
+    rising = false;
     for (const s of shots) {
       const into = (y - s.top) / H, out = (y - s.top - s.hold) / H;
-      const o = Math.min(s.id === 'top' ? 1 : step(-0.5, -0.12, into), s.id === 'guide' ? 1 : 1 - step(0.06, 0.42, out));
+      const near = Math.min(s.id === 'top' ? 1 : step(-0.5, -0.12, into), s.id === 'guide' ? 1 : 1 - step(0.06, 0.42, out));
+      const goal = still ? Number(near > 0.5) : flying ? 0 : near, was = shown.get(s.id) ?? goal;
+      let o = still ? goal : was + (goal - was) * (1 - Math.exp(-Math.min(gap, 100) / (goal < was ? 60 : 130)));
+      if (Math.abs(goal - o) < 0.004) o = goal; else rising = true;
+      shown.set(s.id, o);
       for (const p of s.panes) {
-        const text = still ? (o > 0.5 ? '' : '0') : o > 0.995 ? '' : o.toFixed(3);
+        const text = o.toFixed(3), seen = o < 0.004 ? 'hidden' : 'visible';
         if (p.style.opacity !== text) p.style.opacity = text;
-        p.style.visibility = o < 0.004 ? 'hidden' : '';
+        if (p.style.visibility !== seen) p.style.visibility = seen;
         if (o >= 0.004) live.add(p);
       }
     }
@@ -179,14 +165,14 @@ export function startEngine(refs: { world: HTMLCanvasElement; mirror: HTMLCanvas
 
     const next: Scene = { shot: shotAt.id, step: 0, six, home, palantir, live: world !== null && !world.failed };
     const speak = shots.find(x => x.id === 'speak')!;
-    next.step = clamp(Math.floor(((y - speak.top) / speak.hold) * 4 + 0.02), 0, 3);
+    // Its four words change one at a time, not while flying past them.
+    next.step = flying && scene && !still ? scene.step : clamp(Math.floor(((y - speak.top) / speak.hold) * 4 + 0.02), 0, 3);
 
     if (world) {
       const ok = world.draw({ view: v, width: W, height: H, time, balls, panes, wave, touch }, stoneSide);
       if (ok && root.dataset.world !== 'on') root.dataset.world = 'on';
       if (!ok) { if (world.failed) root.dataset.world = 'off'; else dirty = 4; }
     }
-    drawMirror(live);
     if (!scene || (Object.keys(next) as (keyof Scene)[]).some(k => scene![k] !== next[k])) { scene = next; onScene(next); }
   }
 

@@ -26,7 +26,7 @@ export function htmlCode(m: Made): string {
 }
 export function promptText(m: Made): string {
   return [
-    'Add Talking Marble to my app: a living glass marble that shows what my voice agent is doing and moves with its voice.',
+    'Add Talking Marble to my app: a living marble that shows what my voice agent is doing and moves with its voice.',
     '',
     `Install it with: ${INSTALL}`,
     '',
@@ -37,7 +37,6 @@ export function promptText(m: Made): string {
     '',
     "Set `state` from my voice agent's events: idle, connecting, listening, thinking, searching (while it looks something up), speaking or error.",
     "Pass the agent's voice as `audio` (a MediaStream, an audio element or a Web Audio node), or a `level` from 0 to 1.",
-    'To let the glass bend a picture, canvas or video behind it, pass that element as `backdrop`.',
     `The full guide: ${DOCS}`,
   ].join('\n');
 }

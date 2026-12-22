@@ -5,7 +5,7 @@
 // Needs: the workspace installed (Vite, Playwright's Chromium) and ffmpeg with libwebp on PATH (or FFMPEG=...).
 // How: as scripts/render-media.mjs: Vite serves media.html, Playwright drives it on a fake clock (exact frames),
 // ffmpeg encodes. Writes: demo.webp (animated, plays in the README), demo.mp4 (the same clip), states.png,
-// emotions.png, palettes.png and site.png (the website's palettes walk).
+// emotions.png, palettes.png and site.png (the website, as it opens).
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -37,7 +37,7 @@ execFileSync('pnpm', ['--filter', 'talking-marble', 'gen'], { cwd: repo, stdio: 
 mkdirSync(out, { recursive: true });
 const server = await createServer({ root: site, configFile: join(site, 'vite.config.ts'), server: { port, strictPort: true, host: '127.0.0.1' }, logLevel: 'warn' });
 await server.listen();
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: process.platform === 'darwin' ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] : [] });
 const tmp = mkdtempSync(join(tmpdir(), 'talking-marble-readme-'));
 
 /** Opens a media page on a fake clock and waits until every orb draws. */
@@ -90,10 +90,11 @@ try {
   run([...frames, '-filter_complex', `${loop},format=yuv420p[v]`, '-map', '[v]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-movflags', '+faststart', '-an', join(out, 'demo.mp4')]);
   run([...frames, '-filter_complex', `${loop},scale=640:-1:flags=lanczos,format=yuv420p[v]`, '-map', '[v]', '-c:v', 'libwebp_anim', '-quality', '72', '-loop', '0', '-an', join(out, 'demo.webp')]);
 
-  // 3. The website: the palettes walk, where you try every state and emotion.
+  // 3. The website, as it opens.
   const web = await browser.newPage({ viewport: { width: 1280, height: 760 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
-  await web.goto(`http://127.0.0.1:${port}/#palettes`);
-  await web.waitForTimeout(3500);
+  await web.goto(`http://127.0.0.1:${port}/`);
+  await web.locator('html[data-world="on"]').waitFor();
+  await web.waitForTimeout(2500);
   await web.screenshot({ path: join(out, 'site.png') });
   await web.close();
 

@@ -57,9 +57,6 @@ export function stepMotion(m: Motion, eased: Eased, target: OrbParams, rawLevel:
 export function uniformsOf(m: Motion, x: Record<NumericKey, number>, k: number, still: boolean, out: Record<string, UniformValue> = {}) {
   const scale = 1.2 * Math.pow(2, 1 - 2 * x.veins) * (1 - 0.3 * k);
   const level = still ? 0 : m.level;
-  out.uSteps = 14;
-  // Set by the orb itself: how finely it samples, which marble it is, and what lies behind it.
-  out.uSeed ??= 0; out.uSee ??= 0; out.uBackX ??= 0.5; out.uBackY ??= 0.5; out.uBackWide ??= 0.5; out.uBackTall ??= 0.5;
   out.uTime = m.time;
   out.uSwirl = m.swirl;
   out.uSpin = m.spin;
@@ -73,8 +70,7 @@ export function uniformsOf(m: Motion, x: Record<NumericKey, number>, k: number, 
   out.uGrain = 1 - k;
   out.uContrast = 1 + 0.12 * k;
   out.uGlow = x.glow * (1 + 1.5 * m.pulse);
-  // Too small to show the search's ping of light, the whole marble carries it: a slow lamp.
-  out.uBrightness = x.brightness * (1 + 0.1 * m.pulse) * (1 - 0.09 * k * x.scan * (1 - Math.cos(m.scanPhase * 0.42 * 2 * Math.PI)));
+  out.uBrightness = x.brightness * (1 + 0.1 * m.pulse);
   out.uWaveAmp = 0.1 * x.waves;
   out.uWaveFreq = (2.2 * scale) / 1.2;
   out.uWaveTime = m.waveTime;

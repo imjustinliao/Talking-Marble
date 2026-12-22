@@ -23,7 +23,7 @@ const DOING = [
   { state: 'listening', word: 'Listening', line: 'You talk, and it leans in. Long, slow swells follow your voice.' },
   { state: 'thinking', word: 'Thinking', line: 'The colours wind up and fold faster while it works something out.' },
   { state: 'searching', word: 'Searching', line: 'It looks outward, ring after ring, until it finds the answer.' },
-  { state: 'speaking', word: 'Speaking', line: 'Its voice leaves the glass and runs through the stone.' },
+  { state: 'speaking', word: 'Speaking', line: 'Its voice leaves the marble and runs through the stone.' },
 ];
 const FEELINGS = ['happy', 'calm', 'excited', 'curious', 'sad'];
 /** The four dials: plain names for the parameters that change a marble the most. */
@@ -54,7 +54,7 @@ function Pick<T extends string>({ label, options, value, onPick, className = '' 
   );
 }
 
-/** A shot: words behind the marble (`back`, which the glass bends), and everything in front of it. */
+/** A shot: words behind the marble (`back`), and everything in front of it. */
 function Shot({ id, back, children, label }: { id: ShotId; back?: ReactNode; children: ReactNode; label: string }) {
   return (
     <section id={id} className={`shot shot--${id}`} aria-label={label}>
@@ -119,9 +119,9 @@ function Home() {
       <button type="button" className="still" data-glass="" onClick={() => setPaused(p => !p)} aria-label={paused ? 'Play the motion' : 'Pause the motion'}>{paused ? <PlayIcon /> : <PauseIcon />}</button>
 
       <main id="main" tabIndex={-1}>
-        <Shot id="top" label="Talking Marble" back={<h1 className="title"><span data-refract="">Talking</span> <span data-refract="">Marble</span></h1>}>
+        <Shot id="top" label="Talking Marble" back={<h1 className="title"><span>Talking</span> <span>Marble</span></h1>}>
           <div className="intro">
-            <p className="lede">A living glass marble for anything you build that talks.</p>
+            <p className="lede">A living marble for anything you build that talks.</p>
             <div className="row">
               <a className="btn btn--solid" href="#guide" onClick={go}>Put it in your app</a>
               <a className="btn" data-glass="" href="#styles" onClick={go}>See the six</a>
@@ -130,11 +130,12 @@ function Home() {
         </Shot>
 
         <Shot id="speak" label="It shows what your agent is doing" back={
-          <div className="words" aria-hidden="true">{DOING.map((d, i) => <span key={d.state} data-refract="" data-on={i === step || undefined}>{d.word}</span>)}</div>
+          <div className="words" aria-hidden="true">{DOING.map((d, i) => <span key={d.state} data-on={i === step || undefined}>{d.word}</span>)}</div>
         }>
           <div className="speak">
             <h2 className="speak__title">You always know what it’s doing.</h2>
-            <p className="speak__line" aria-live="polite"><span className="sr-only">{DOING[step]!.word}. </span>{DOING[step]!.line}</p>
+            <p aria-live="polite"><span className="sr-only">{DOING[step]!.word}. {DOING[step]!.line}</span></p>
+            <div className="speak__lines" aria-hidden="true">{DOING.map((d, i) => <p key={d.state} data-on={i === step || undefined}>{d.line}</p>)}</div>
             <Pick label="What the marble is doing" options={DOING.map(d => ({ id: d.state, label: d.word }))} value={DOING[step]!.state}
               onPick={s => { const el = document.getElementById('speak')!, hold = el.offsetHeight / innerHeight - 1; travel('speak', hold * (DOING.findIndex(d => d.state === s) * 0.25 + 0.13)); }} />
           </div>
@@ -177,7 +178,7 @@ function Home() {
           </div>
         </Shot>
 
-        <Shot id="palantir" label="Palantir, a special edition" back={<p className="palantir__word" aria-hidden="true"><span data-refract="">Palantir</span></p>}>
+        <Shot id="palantir" label="Palantir, a special edition" back={<p className="palantir__word" aria-hidden="true"><span>Palantir</span></p>}>
           <div className="palantir">
             <h2><span className="sr-only">Palantir: </span>A seeing-stone, with a fire at its heart.</h2>
             <p>The special edition. Black crystal, real flame, and an Eye that turns to follow you.</p>

@@ -4,7 +4,6 @@ import type { Edition } from './edition';
 import { fallbackFor, haloStrengthOf, haloStyles, sizeOf, stableKey, warnUnknown } from './common';
 import { orbLabel } from './label';
 import { createOrb, type OrbController } from './render/orb';
-import type { BackdropSource } from './render/renderer';
 import type { OrbPreset } from './state';
 
 export type { OrbAudioSource };
@@ -66,8 +65,7 @@ const Base = (typeof HTMLElement === 'undefined' ? class {} : HTMLElement) as ty
  *
  * Attributes: `state`, `emotion`, `palette` (a name, or hex colours separated by commas), `size` (CSS px),
  * `label`, `decorative`, `halo` (true, false or a strength 0–1.5), `paused`, `level` (0–1), `presets` (JSON).
- * Properties: the same, plus `audio` (a MediaStream, an audio or video element, or a Web Audio node),
- * `backdrop` (a canvas, image or video for its glass to bend), and
+ * Properties: the same, plus `audio` (a MediaStream, an audio or video element, or a Web Audio node), and
  * `presets` and `palette` as objects and arrays.
  */
 export class TalkingMarbleElement extends Base {
@@ -81,7 +79,6 @@ export class TalkingMarbleElement extends Base {
   #presets: Record<string, OrbPreset> | undefined;
   #palette: OrbPalette | undefined;
   #level: number | undefined;
-  #backdrop: BackdropSource | null = null;
   #internals: ElementInternals | null = null;
   #parts: { marble: HTMLElement; haloStrength: HTMLElement; halo: HTMLElement; fallback: HTMLElement; canvas: HTMLCanvasElement } | null = null;
   #shownKey = '';
@@ -124,9 +121,6 @@ export class TalkingMarbleElement extends Base {
     this.#tap?.dispose();
     this.#tap = v && this.isConnected ? connectAudio(v) : null;
   }
-  /** What is behind the marble, for its glass to bend: a canvas, an image or a video element. */
-  get backdrop(): BackdropSource | null { return this.#backdrop; }
-  set backdrop(v: BackdropSource | null) { this.#backdrop = v; this.#orb?.setBackdrop(v); }
   /** Audio level 0–1; overrides `audio` when set. */
   get level(): number | undefined { return this.#level ?? numberFromAttribute(this.getAttribute('level')); }
   set level(v: number | undefined) { this.#level = v; this.#orb?.setLevelSource(this.#levelSource); }
@@ -159,7 +153,6 @@ export class TalkingMarbleElement extends Base {
         { state: this.state, emotion: this.emotion, colors: this.#colors, presets: this.presets, edition: this.#edition, onReady: ready => this.setAttribute('data-ready', String(ready)) },
       );
       this.#orb.setLevelSource(this.#levelSource);
-      this.#orb.setBackdrop(this.#backdrop);
       this.setAttribute('data-ready', String(this.#orb.ready));
       if (this.#edition) this.setAttribute('data-edition', this.#edition.name);
     }

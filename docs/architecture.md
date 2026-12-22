@@ -30,7 +30,7 @@ The renderer and audio code know nothing about React, so other entries are thin 
 
 `packages/core/spec.md` is the one extra Markdown file allowed outside `docs/`: it ships with the core as its contract.
 
-**The site's world** (F-120): one opaque canvas behind the page draws stone, light, the marbles' coloured light and the glass boxes (`[data-glass]`); the marbles in it are real `<TalkingMarble>` elements placed by projecting the scene. A hidden 2D canvas, the mirror, holds the world plus the big words and is their `backdrop`. A slow device draws the world smaller (to 0.3 at worst) and, if still far behind, only while the page moves.
+**The site's world** (F-120): one opaque canvas behind the page draws stone, light, the marbles' coloured light and the glass boxes (`[data-glass]`); the marbles in it are real `<TalkingMarble>` elements placed by projecting the scene. A slow device draws the world smaller (to 0.3 at worst) and, if still far behind, only while the page moves.
 
 **Editions** (F-119): `createOrb` takes an optional `Edition` (its fragment shader, preset tables, clocks and gaze, fallback). The shared context keeps one compiled program per shader; an edition's compiles on first use, in the background where the browser can (`KHR_parallel_shader_compile`), with the CSS picture shown until it is ready. Edition code and data sit in their own entry points, so the main ones never carry them (minified and gzipped: `index` 11.5 kB, `palantir` 16.0 kB including the shared engine).
 
@@ -137,10 +137,10 @@ In the workspace, the site imports the package's TypeScript source through the `
 ### Link previews, SEO and AI-SEO (SITE-08)
 
 - All tags are static in `apps/site/index.html` (unfurlers don't run JS), absolute from `https://talking-marble.vercel.app/`: Open Graph with `og-image.jpg` (1200×630) and `og-video.mp4` (1200×630, H.264, faststart, no audio, a 6 s seamless loop idle → listening → thinking → searching → speaking), X `summary_large_image`, a canonical, JSON-LD `WebSite` + `SoftwareSourceCode`, `sitemap.xml`, and `llms.txt` (llmstxt.org) linked as `rel="alternate"`. `apps/site/scripts/render-media.mjs` renders the icons, card and video from the live orb.
-- The launch film (F-114) is `apps/site/public/film/launch.mp4` (1080p60 H.264, faststart, about 11 MB) with `launch-poster.jpg`. The page streams it from jsDelivr (`cdn.jsdelivr.net/gh/imjustinliao/Talking-Marble@main/...`, free for public GitHub repositories, files up to 20 MB) and falls back to the site's own copy on Vercel. A new film: re-encode with `ffmpeg -crf 22 -movflags +faststart`, keep it under 20 MB.
+- The launch film (F-114) is `apps/site/public/film/launch.mp4` (1080p60 H.264, faststart, about 11 MB) with `launch-poster.jpg`. No page links to it since F-120 (it shows the first version); the README does, from jsDelivr (`cdn.jsdelivr.net/gh/imjustinliao/Talking-Marble@main/...`, free for public GitHub repositories, files up to 20 MB) and falls back to the site's own copy on Vercel. A new film: re-encode with `ffmpeg -crf 22 -movflags +faststart`, keep it under 20 MB.
 - The README's pictures live in `docs/media/` (an animated WebP that plays on GitHub, the same clip as MP4, stills of the states, emotions and palettes, and a shot of the site), rendered from the live orb by `apps/site/scripts/render-readme.mjs` (`pnpm --filter site readme-media`); re-run it when the look, states or emotions change.
 - File names are stable; platforms cache by URL, so a re-render that must show in cached previews needs new names or each platform's re-scrape tool.
-- `robots.txt` and `sitemap.xml` sit at the Vercel host's root; submit the sitemap in Google Search Console once. No page links to npm until `talking-marble` is published (PKG-01).
+- `robots.txt` and `sitemap.xml` sit at the Vercel host's root; submit the sitemap in Google Search Console once.
 
 ### Voice SDK recipes (docs › Recipes)
 
@@ -155,4 +155,4 @@ Checked on 2026-11-23 against each SDK's latest package types and official docs,
 | Battery on phones | 30 fps cap, pause off screen and in hidden tabs, `paused` prop, `powerPreference: 'low-power'` |
 | Port drift between platforms | `packages/core/` holds the one shader and the preset values; ports are checked against screenshots of the web orb |
 | Smoothness on every device (F-106, F-108) | Only marbles on screen draw; a marble hidden behind the demo pauses; large marbles at 1.5× density; the stage marble at its on-screen size; while the page scrolls only the side marbles sliding past hold their frame (the one in front keeps moving, F-112); the renderer lowers its resolution in steps under sustained load and restores it with headroom; low-power devices (few cores, little memory, data saver, phones, or slow frames once settled) get the light effects only |
-| Bundle size | Budget: about 15 kB gzipped for the React entry (measured 14.6 kB at 0.21.0, minified; not yet enforced in CI) |
+| Bundle size | Budget: about 15 kB gzipped for the React entry (measured 14.4 kB at 0.15.0; not yet enforced in CI) |
