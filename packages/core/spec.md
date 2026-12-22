@@ -39,7 +39,7 @@ A preset is plain data: any subset of these, plus optional `colors` (four hex co
 | `rippleDirection` | `"out"` or `"in"` | `"out"` | Which way the rings (and a voice's rings) travel |
 | `whirl` | 0–3 | 0 | A whirlpool twisting the pattern toward the centre |
 | `chop` | 0–1 | 0 | Short crossing waves |
-| `scan` | 0–1 | 0 | Searching: a lens magnifies the centre, the pattern streams out of it, and a ping of light travels outward |
+| `scan` | 0–1 | 0 | Searching: a lens magnifies the centre, the pattern streams out of it, and a ping of light travels outward; at small sizes the whole marble dims and brightens with it: `× (1 − 0.09 × k × scan × (1 − cos(2π × 0.42 × scanPhase)))` |
 | `glow` | 0–1 | 0 | Light from within |
 | `brightness` | 0.5–1.5 | 1 | Overall light |
 | `halo` | 0–1 | 0.5 | The halo's opacity at rest |
@@ -66,6 +66,10 @@ Each frame derives the shader's uniforms from the eased parameters (`k` is the s
 
 | Uniform | Value | At base |
 |---------|-------|---------|
+| `uSteps` | samples through the globe (Rendering) | 14 |
+| `uSeed` | 0–32, from the palette the marble was made with: no two are poured alike; it stays when the colors change | |
+| `uSee` | 1 with a backdrop, else 0 | 0 |
+| `uBackX`, `uBackY`, `uBackWide`, `uBackTall` | the marble's centre on the backdrop, and half its box, as shares of the backdrop's width and height | |
 | `uTime`, `uSwirl`, `uSpin`, `uWaveTime`, `uRipplePhase`, `uScanPhase` | the clocks (Motion) | |
 | `uLevel` | `level` (0 with reduced motion) | 0 |
 | `uWarp` | `1 + 2.4 × turbulence` | 2.2 |
@@ -114,6 +118,9 @@ Below 48 CSS pixels the marble gets its own tuning, by `k = clamp((48 − size) 
 
 ## Rendering
 
+- The marble is a globe of clear glass: the view ray refracts in (IOR 1.36), marches front to back through pigment, and refracts out. Noise is the 32³ repeating RGBA texture the Palantir uses (`uNoise`, below).
+- `uSteps = max(7, round((14 + 6 × clamp((css − 160) / 240, 0, 1)) × (0.4 + 0.6 × scale)))`, with `scale` the adaptive resolution; × 0.4 before rounding where no graphics chip draws it.
+- **Backdrop** (optional): a texture (`uBackdrop`, mipmapped, mirrored repeat) of what lies behind. The ray leaving the globe samples it, red and blue slightly apart toward the rim. Without one the clear glass is translucent.
 - Render size: `min(css × dpr, max(css × 1.5, 320))` device pixels, with `dpr` the device pixel ratio at most 2× (past that the eye gains nothing and the GPU pays). So a small marble gets the full ratio and a large one 1.5×, never under 320 px: its soft pigment looks the same and the GPU shades 44 % fewer pixels (F-106). Within 16.7 million pixels (4096²) per marble and the GPU's limits.
 - Adaptive resolution: under sustained load the renderer lowers its drawing resolution in steps down to half (1 → 0.8 → 0.65 → 0.5 of the render size, a backing of 96 px or less untouched), and restores it one step at a time when there is headroom. Load is the shared loop's own drawn-frame intervals and draw time: down when the last 45 frames have a median over 45 ms, over 20 % over 60 ms, or a median draw over 25 ms; up after 8 s with a median under 42 ms, at most 1 % over 60 ms and a draw under 12 ms; never twice within 2 s, and a step up undone within 10 s doubles the wait next time (to 64 s). Layout and CSS size never change. `window.__talkingMarbleAdaptive = false` pins full resolution (tests that check exact sizes).
 - Transparent background, premultiplied alpha; the shader writes `color * coverage, coverage`.

@@ -41,6 +41,7 @@ const ELEMENT_ATTRS: [string, string, string][] = [
   ['label', 'label', 'Who the marble is, for assistive technology: it reads "Assistant, speaking".'],
   ['decorative', 'decorative', 'Hidden from assistive technology, when its state is shown elsewhere.'],
   ['paused', 'paused', 'Stop animating without removing it.'],
+  ['—', 'backdrop', 'What is behind the marble, for its glass to bend: a canvas, an image or a video element. Without one it is clear glass over your page.'],
   ['—', 'audio', 'Audio to react to: a MediaStream, an audio or video element, or a Web Audio node. Never stops your tracks.'],
 ];
 
@@ -245,7 +246,7 @@ export function Docs() {
           <p>
             A palette is four colours: a ground and three pigments that swirl through it. Six are built in; try one here and
             the page follows it. Or pass your own four, or make one on the home page with{' '}
-            <a href={`${base}#create`}>Create your own</a>, which writes the code for you.
+            <a href={`${base}#make`}>Make it yours</a>, which writes the code for you.
           </p>
           <PaletteChooser />
           <Code title="Palettes and halo" lang="tsx" code={PALETTES} />
@@ -296,8 +297,8 @@ export function Docs() {
           />
           <p>
             How a state resolves: the resting values, then the built-in state, then your preset of the same name (so a preset named{' '}
-            <code>thinking</code> adjusts the built-in one). Unknown names show <code>idle</code>. Create your own on the home page
-            exports exactly this object.
+            <code>thinking</code> adjusts the built-in one). Unknown names show <code>idle</code>. The dials on the home page
+            write exactly this object.
           </p>
           <Code title="Resting values" lang="ts" code={BASE} />
 

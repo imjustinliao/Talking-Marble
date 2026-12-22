@@ -14,6 +14,8 @@ export interface Renderer {
   resize(width: number, height: number): void;
   /** The context's largest drawable side in pixels. */
   readonly maxSide: number;
+  /** Drawn by the processor, with no graphics chip behind it (a virtual machine, a blocked driver). */
+  readonly software: boolean;
   /** True once the context is lost (even if no lost event arrived). */
   lost(): boolean;
   /**
@@ -22,7 +24,15 @@ export interface Renderer {
    * marble. False while an edition's shader is still compiling, or cannot.
    */
   draw(uniforms: Uniforms, colors: readonly Linear[], key: string, width: number, height: number, fragment?: string): boolean;
+  /**
+   * What the next draws see through their glass (`uBackdrop`). A picture is sent once; a canvas or a video again for
+   * each new `stamp` (the frame's time), so marbles sharing one send it once a frame. False when it cannot be read.
+   */
+  setBackdrop(source: BackdropSource, stamp: number): boolean;
 }
+
+/** Something on the page a marble can refract. */
+export type BackdropSource = HTMLCanvasElement | HTMLImageElement | HTMLVideoElement;
 
 /** One compiled shader, its uniform locations and the values it holds. */
 interface Program { handle: WebGLProgram; ready: boolean; failed: boolean; colorsKey: string; set(name: string, value: UniformValue): void }
@@ -40,6 +50,7 @@ export function createRenderer(canvas: HTMLCanvasElement | OffscreenCanvas): Ren
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
+  let current: Program | null = null;
   // An edition's shader compiles in the background where the browser can, so the page never waits for it.
   const parallel = gl.getExtension('KHR_parallel_shader_compile') as { COMPLETION_STATUS_KHR: number } | null;
   const attach = (program: WebGLProgram, type: number, source: string) => {
@@ -82,20 +93,34 @@ export function createRenderer(canvas: HTMLCanvasElement | OffscreenCanvas): Ren
   function settle(program: Program, wait: boolean): boolean {
     if (program.ready || program.failed) return program.ready;
     if (!wait && parallel && !gl!.getProgramParameter(program.handle, parallel.COMPLETION_STATUS_KHR)) return false;
-    if (gl!.getProgramParameter(program.handle, gl!.LINK_STATUS)) program.ready = true;
+    if (gl!.getProgramParameter(program.handle, gl!.LINK_STATUS)) {
+      program.ready = true;
+      // The noise is on unit 0 (every sampler's default), the backdrop on unit 1.
+      const backdrop = gl!.getUniformLocation(program.handle, 'uBackdrop');
+      if (backdrop) { gl!.useProgram(program.handle); gl!.uniform1i(backdrop, 1); current = program; }
+    }
     else if (!gl!.isContextLost()) { program.failed = true; gl!.deleteProgram(program.handle); }
     return program.ready;
   }
 
+  bindNoise(gl);
+  // The backdrops, on texture unit 1: one texture per source, let go with it.
+  const backdrops = new Map<BackdropSource, { texture: WebGLTexture | null; stamp: number }>();
+  gl.activeTexture(gl.TEXTURE1);
+  const blank = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, blank);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
+
   const marble = build(fragmentSource);
   if (!marble || !settle(marble, true)) return null;
   const editions = new Map<string, Program | null>();
-  let current: Program | null = null;
 
   const dims = gl.getParameter(gl.MAX_VIEWPORT_DIMS) as Int32Array | null;
   const maxSide = Math.min(dims?.[0] ?? 4096, dims?.[1] ?? 4096, (gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) as number) || 4096);
+  const named = gl.getExtension('WEBGL_debug_renderer_info');
+  const software = /swiftshader|llvmpipe|softpipe|basic render|software/i.test(String(gl.getParameter(named ? named.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
   return {
-    maxSide,
+    maxSide, software,
     lost: () => gl.isContextLost(),
     resize(width, height) {
       const w = Math.max(1, Math.round(width));
@@ -110,7 +135,6 @@ export function createRenderer(canvas: HTMLCanvasElement | OffscreenCanvas): Ren
       if (fragment !== undefined) {
         program = editions.get(fragment);
         if (program === undefined) {
-          if (!editions.size) bindNoise(gl);
           editions.set(fragment, (program = build(fragment)));
         }
         if (!program || !settle(program, false)) return false;
@@ -127,12 +151,34 @@ export function createRenderer(canvas: HTMLCanvasElement | OffscreenCanvas): Ren
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       return true;
     },
+    setBackdrop(source, stamp) {
+      const picture = source instanceof HTMLImageElement;
+      if (picture ? !source.complete || !source.naturalWidth : source instanceof HTMLVideoElement ? source.readyState < 2 : !source.width || !source.height) return false;
+      let held = backdrops.get(source);
+      if (!held) {
+        // A page swaps its backdrops rarely: a handful are kept, the oldest let go.
+        if (backdrops.size >= 4) for (const [old, { texture }] of backdrops) { gl.deleteTexture(texture); backdrops.delete(old); break; }
+        backdrops.set(source, (held = { texture: gl.createTexture(), stamp: NaN }));
+      }
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, held.texture);
+      if (held.stamp === stamp || (picture && held.stamp === held.stamp)) return true;
+      try {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, source);
+      } catch { return false; } // another site's picture, without permission to read it
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
+      held.stamp = stamp;
+      return true;
+    },
   };
 }
 
 const COLORS = ['uBase', 'uColor1', 'uColor2', 'uColor3'] as const;
 
-/** `uNoise` for editions, on texture unit 0: 32³ random RGBA, repeating, the same on every device (a fixed seed). */
+/** `uNoise`, on texture unit 0: 32³ random RGBA, repeating, the same on every device (a fixed seed). */
 function bindNoise(gl: WebGL2RenderingContext): void {
   const size = 32;
   const data = new Uint8Array(size ** 3 * 4);

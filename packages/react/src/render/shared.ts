@@ -7,7 +7,7 @@
 // Framework-free; nothing runs until the first marble asks for it.
 import { hexToLinear, type Linear, type OrbColors } from '../colors';
 import { renderScale, SCALES } from './adaptive';
-import { createRenderer, type Renderer, type Uniforms } from './renderer';
+import { createRenderer, type BackdropSource, type Renderer, type Uniforms } from './renderer';
 
 /** Per marble: at most 4096² device pixels (a full-screen hero on a 4K display), and the GPU's limits. */
 export const PIXEL_BUDGET = 4096 * 4096;
@@ -75,6 +75,15 @@ export function rendererReady(): boolean {
 }
 
 /**
+ * Samples through the globe (`uSteps`): more for a large marble, where the depth is seen; fewer as the resolution
+ * steps down under load, and where no graphics chip draws it (spec › Rendering).
+ */
+export function glassSteps(cssSize: number, scale = renderScale()): number {
+  const full = 14 + 6 * Math.min(1, Math.max(0, (cssSize - 160) / 240));
+  return Math.max(7, Math.round(full * (0.4 + 0.6 * scale) * (renderer?.software ? 0.4 : 1)));
+}
+
+/**
  * The backing size in device pixels for a marble `cssSize` CSS pixels wide (spec › Rendering): CSS size × device
  * pixel ratio, at most 2×; a large marble at most 1.5× but never under 320 px (F-106). Past 2× the eye gains nothing
  * a marble's soft pigment can show (F-54), and a big one looks the same at 1.5× while the GPU shades 44 % fewer pixels.
@@ -122,6 +131,11 @@ export function renderInto(target: HTMLCanvasElement, side: number, colors: OrbC
   // GL draws from the bottom-left: the frame is the canvas's bottom `side` rows.
   ctx.drawImage(surface, 0, surface.height - side, side, side, 0, 0, side, side);
   return true;
+}
+
+/** Puts `source` behind the next marble drawn (see Renderer.setBackdrop). */
+export function setBackdrop(source: BackdropSource, stamp: number): boolean {
+  return renderer !== null && !renderer.lost() && renderer.setBackdrop(source, stamp);
 }
 
 /** For tests: the hidden surface holding the shared context. */

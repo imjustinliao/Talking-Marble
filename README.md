@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://talking-marble.vercel.app/"><strong>Website</strong></a> ·
   <a href="https://talking-marble.vercel.app/docs/"><strong>Docs</strong></a> ·
-  <a href="https://talking-marble.vercel.app/#create"><strong>Make your own</strong></a> ·
+  <a href="https://talking-marble.vercel.app/#make"><strong>Make your own</strong></a> ·
   <a href="https://cdn.jsdelivr.net/gh/imjustinliao/Talking-Marble@main/apps/site/public/film/launch.mp4"><strong>Launch film</strong></a>
 </p>
 
@@ -256,6 +256,7 @@ Every prop is optional.
 | `label` | string | `'Assistant'` | Who it is; screen readers say "Assistant, speaking" |
 | `decorative` | boolean | `false` | Hide it from screen readers when the state is shown elsewhere |
 | `halo` | boolean, or a strength from 0 to 1.5 | `true` | The soft light around it |
+| `backdrop` | a canvas, an image or a video element, or a ref to one | none | What is behind the marble, for its glass to bend. Without one it is clear glass over your page |
 | `paused` | boolean | `false` | Stop animating without unmounting |
 
 Also exported: `palettes`, `states`, `emotions` and each emotion by name, `resolveState`, `resolvePalette`, and the TypeScript types `OrbState`, `OrbEmotion`, `OrbPreset`, `OrbPalette` and `TalkingMarbleProps`.

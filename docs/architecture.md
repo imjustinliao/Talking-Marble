@@ -21,11 +21,16 @@ packages/react/            the npm package `talking-marble` (TypeScript, React)
   src/edition.ts           what an edition is: another shader, parameters and reactions on the same engine
   src/palantir/            the Palantir edition, shipped only by `talking-marble/palantir` and `talking-marble/palantir/element`
 apps/site/                 the site: showcase, playground, install, docs (Vite + React), deployed on Vercel
+  src/world/               the home page's stone world (F-120): `views.ts` camera and light per stop, `shaders.ts` + `draw.ts`
+                           one WebGL2 pass, `engine.ts` ties scroll, words, glass boxes and marbles together, `World.tsx`
+  src/ui/Frame.tsx         what every other page shares: the stone slab, the bar, the footer
 ```
 
 The renderer and audio code know nothing about React, so other entries are thin wrappers: the Web Component (`talking-marble/element`) already is one. Each later port (SwiftUI, React Native, Compose, Flutter) is a small renderer: it translates `orb.frag.glsl` to its shader language and reads the same JSON; `packages/core/spec.md` keeps the behavior identical.
 
 `packages/core/spec.md` is the one extra Markdown file allowed outside `docs/`: it ships with the core as its contract.
+
+**The site's world** (F-120): one opaque canvas behind the page draws stone, light, the marbles' coloured light and the glass boxes (`[data-glass]`); the marbles in it are real `<TalkingMarble>` elements placed by projecting the scene. A hidden 2D canvas, the mirror, holds the world plus the big words and is their `backdrop`. A slow device draws the world smaller (to 0.3 at worst) and, if still far behind, only while the page moves.
 
 **Editions** (F-119): `createOrb` takes an optional `Edition` (its fragment shader, preset tables, clocks and gaze, fallback). The shared context keeps one compiled program per shader; an edition's compiles on first use, in the background where the browser can (`KHR_parallel_shader_compile`), with the CSS picture shown until it is ready. Edition code and data sit in their own entry points, so the main ones never carry them (minified and gzipped: `index` 11.5 kB, `palantir` 16.0 kB including the shared engine).
 
@@ -150,4 +155,4 @@ Checked on 2026-11-23 against each SDK's latest package types and official docs,
 | Battery on phones | 30 fps cap, pause off screen and in hidden tabs, `paused` prop, `powerPreference: 'low-power'` |
 | Port drift between platforms | `packages/core/` holds the one shader and the preset values; ports are checked against screenshots of the web orb |
 | Smoothness on every device (F-106, F-108) | Only marbles on screen draw; a marble hidden behind the demo pauses; large marbles at 1.5× density; the stage marble at its on-screen size; while the page scrolls only the side marbles sliding past hold their frame (the one in front keeps moving, F-112); the renderer lowers its resolution in steps under sustained load and restores it with headroom; low-power devices (few cores, little memory, data saver, phones, or slow frames once settled) get the light effects only |
-| Bundle size | Budget: about 15 kB gzipped for the React entry (measured 14.4 kB at 0.15.0; not yet enforced in CI) |
+| Bundle size | Budget: about 15 kB gzipped for the React entry (measured 14.6 kB at 0.21.0, minified; not yet enforced in CI) |

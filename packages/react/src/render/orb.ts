@@ -3,9 +3,12 @@ import type { Edition } from '../edition';
 import { easedFrom, resolveState, settled, type Eased, type OrbPreset, type ResolvedPreset } from '../state';
 import { fallbackShadow, haloShadow } from './css';
 import { createMotion, haloOpacityOf, smallness, stepMotion, transformOf, uniformsOf, type Motion } from './motion';
-import type { UniformValue } from './renderer';
+import type { BackdropSource, UniformValue } from './renderer';
 import { observeFrame, renderScale } from './adaptive';
-import { backingSize, renderInto, rendererReady, watchRenderer } from './shared';
+import { backingSize, glassSteps, renderInto, rendererReady, setBackdrop, watchRenderer } from './shared';
+
+/** 0–32, the same for the same colors. */
+const seedOf = (colors: OrbColors) => ([...colors.join()].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 3200) / 100;
 
 /** One orb's live controller: springs, the clocks, visibility and drawing. Framework-free. */
 export interface OrbController {
@@ -18,6 +21,8 @@ export interface OrbController {
   setPaused(paused: boolean): void;
   /** An edition's own light follows the `halo` strength (0–1.5), and it may follow the pointer. */
   setLook(halo: number, watch: boolean): void;
+  /** What the glass refracts: something on the page behind the marble; null for the page itself, seen through. */
+  setBackdrop(source: BackdropSource | null): void;
   dispose(): void;
 }
 
@@ -96,6 +101,9 @@ export function createOrb({ host, canvas, halo, fallback }: OrbElements, initial
   const eased: Eased = easedFrom(target, edition?.tables.keys);
   const motion: Motion = createMotion();
   const uniforms: Record<string, UniformValue> = {};
+  let backdrop: BackdropSource | null = null;
+  // Its own pattern, from the colors it was made with; it keeps it when they change.
+  uniforms.uSeed = seedOf(initial.colors);
   let levelSource: (() => number) | null = null;
   let css = 0, side = 0, last = 0, dirty = true, scaleSeen = renderScale();
   let paused = false, onScreen = true, disposed = false, wasSettled = false;
@@ -116,6 +124,18 @@ export function createOrb({ host, canvas, halo, fallback }: OrbElements, initial
     initial.onReady?.(ready);
   }
 
+  /** Where the globe stands in front of its backdrop, for the shader's lens. */
+  function placeBackdrop() {
+    const at = backdrop && side > 0 ? backdrop.getBoundingClientRect() : null;
+    if (!at || !(at.width > 0 && at.height > 0) || !setBackdrop(backdrop!, last)) { uniforms.uSee = 0; return; }
+    const me = canvas.getBoundingClientRect();
+    uniforms.uSee = 1;
+    uniforms.uBackX = (me.left + me.width / 2 - at.left) / at.width;
+    uniforms.uBackY = (me.top + me.height / 2 - at.top) / at.height;
+    uniforms.uBackWide = me.width / 2 / at.width;
+    uniforms.uBackTall = me.height / 2 / at.height;
+  }
+
   /** Draws the current values: canvas (or the fallback's dimming), halo and the whole marble's transform. */
   function draw() {
     if (disposed) return;
@@ -131,11 +151,9 @@ export function createOrb({ host, canvas, halo, fallback }: OrbElements, initial
       if (opacity !== shownOpacity) halo.style.opacity = shownOpacity = opacity;
       if (visibility !== shownVisibility) halo.style.visibility = shownVisibility = visibility;
     }
-    const drew = side > 0 && renderInto(
-      canvas, side, drawColors(),
-      look ? look.uniforms(motion, x, { css, side, k, still, halo: haloStrength }, uniforms) : uniformsOf(motion, x, k, still, uniforms),
-      edition?.fragment,
-    );
+    if (look) look.uniforms(motion, x, { css, side, k, still, halo: haloStrength }, uniforms);
+    else { uniformsOf(motion, x, k, still, uniforms); uniforms.uSteps = glassSteps(css); placeBackdrop(); }
+    const drew = side > 0 && renderInto(canvas, side, drawColors(), uniforms, edition?.fragment);
     const filter = drew ? '' : `brightness(${x.brightness.toFixed(3)})`;
     if (fallback && filter !== shownFilter) fallback.style.filter = shownFilter = filter;
     setReady(drew);
@@ -158,8 +176,8 @@ export function createOrb({ host, canvas, halo, fallback }: OrbElements, initial
       const before = motion.level;
       stepMotion(motion, eased, target, raw, dt, still);
       look?.step(motion, eased.x, dt, still, target.rippleDirection === 'in');
-      // Not settled until drawn: an edition's shader may still be compiling.
-      const isSettled = still && (ready || !edition) && motion.level === before && settled(eased, target);
+      // Never settled in front of a backdrop: it, or the marble before it, may move. Not settled until drawn: an edition's shader may still be compiling.
+      const isSettled = still && !backdrop && (ready || !edition) && motion.level === before && settled(eased, target);
       // A still orb that has settled (and drawn that exact frame) draws nothing new: skip the GPU and, unless
       // it listens to audio, stop asking for frames until something changes.
       if (isSettled && wasSettled && !dirty) {
@@ -247,6 +265,11 @@ export function createOrb({ host, canvas, halo, fallback }: OrbElements, initial
       haloStrength = strength;
       look?.setWatch(watch);
       if (edition) { wasSettled = false; dirty = true; wake(); }
+    },
+    setBackdrop(next) {
+      if (next === backdrop) return;
+      backdrop = next;
+      wasSettled = false; dirty = true; wake();
     },
     dispose() {
       disposed = true;

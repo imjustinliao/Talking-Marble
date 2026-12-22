@@ -4,3 +4,4 @@ export {
   calm, concerned, curious, emotions, excited, happy, muted, resolveState, sad, states, surprised,
   type BuiltInEmotion, type BuiltInState, type OrbEmotion, type OrbParams, type OrbPreset, type OrbState, type ResolvedPreset,
 } from './state';
+export type { BackdropSource } from './render/renderer';

@@ -12,6 +12,7 @@ export const ResetIcon = () => <Icon d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.6h4.6" />;
 export const LeftIcon = () => <Icon d="M15 5l-7 7 7 7" />;
 export const RightIcon = () => <Icon d="M9 5l7 7-7 7" />;
 export const PhoneOffIcon = () => <Icon d="M3 12.2c5-4.6 13-4.6 18 0l-2.2 2.7-3.4-1.7v-2.6a11 11 0 0 0-6.8 0v2.6l-3.4 1.7z" />;
+export const ArrowIcon = () => <Icon d="M5 12h14M13 6l6 6-6 6" />;
 export const PlusIcon = () => <Icon d="M12 5v14M5 12h14" />;
 export const BookIcon = () => <Icon d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z" />;
 

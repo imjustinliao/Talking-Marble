@@ -1,34 +1,42 @@
-/* The special edition's page (/palantir/): one stone on a black stage, its controls under it, then the code.
-   The stone is the only light: the floor under it warms with its fire. */
-.palantir { --m0: #060507; --m1: #c22a08; --m2: #ff7a2a; --m3: #ffd27a; --fire: 0; min-height: 100vh; background: #050506; }
+/* The special edition's page: the home page's night, closer. One stone on dark slate; the floor warms with its fire. */
+.palantir { --fire: 0; }
 .palantir[data-state="connecting"] { --fire: 0.18; }
 .palantir[data-state="listening"] { --fire: 0.45; }
 .palantir[data-state="thinking"] { --fire: 0.9; }
 .palantir[data-state="searching"] { --fire: 0.6; }
 .palantir[data-state="speaking"] { --fire: 1; }
 .palantir[data-state="error"] { --fire: 0.5; }
-.palantir .topbar { position: absolute; left: 0; right: 0; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.palantir__stage { position: relative; display: grid; justify-items: center; align-content: space-between; gap: 14px; min-height: 100vh; min-height: 100svh; padding: 92px var(--gutter) 34px; text-align: center; overflow: clip; }
-/* Its light on the floor behind and below it */
-.palantir__stage::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(1100px, 140vw); aspect-ratio: 1.7; translate: -50% -42%; background: radial-gradient(closest-side, rgba(255, 92, 20, 0.17), rgba(150, 20, 4, 0.08) 52%, transparent); opacity: var(--fire); transition: opacity 1.4s ease; pointer-events: none; }
-.palantir__stage > * { position: relative; }
-.palantir__words { display: grid; justify-items: center; gap: 10px; }
-.palantir__title { font-family: var(--display); font-size: clamp(34px, 5vw, 60px); font-weight: 300; letter-spacing: -0.035em; line-height: 1.05; }
-.palantir__line { color: var(--text-2); font-size: 16px; }
-.palantir__stone { width: min(47svh, 78vw, 560px); margin: -10px 0; }
-.palantir__now { display: grid; justify-items: center; gap: 12px; min-height: 62px; }
-.palantir__now .stage-caption { position: relative; top: auto; left: auto; right: auto; font-size: 17px; letter-spacing: 0.24em; }
-.palantir__does { color: var(--text-2); font-size: 14.5px; min-height: 1.6em; }
-.palantir__try { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px 56px; }
-.palantir__try .try__row { display: grid; justify-items: center; gap: 12px; }
-.palantir__use { display: grid; justify-items: center; gap: 22px; max-width: 620px; margin: 0 auto; padding: 96px var(--gutter) 110px; text-align: center; }
-.palantir__h2 { font-family: var(--display); font-size: clamp(26px, 3.4vw, 38px); font-weight: 300; letter-spacing: -0.03em; line-height: 1.1; }
-.palantir__use .block { width: 100%; text-align: left; }
-.palantir__use .links { justify-content: center; }
-.palantir__fine { max-width: 520px; line-height: 1.6; }
-@media (max-width: 720px) {
-  .palantir__stage { padding: 92px 16px 26px; gap: 12px; }
-  .palantir__stone { width: min(40svh, 86vw); }
-  .palantir__try { gap: 14px; }
-  .palantir__does { font-size: 13.5px; }
+.palantir main { position: relative; z-index: 1; }
+.palantir__stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: center; gap: 24px; min-height: 100vh; min-height: 100svh; padding: 88px var(--gutter) 40px; overflow: clip; }
+.palantir__stone { order: 2; position: relative; justify-self: center; width: min(82svh, 48vw, 820px); }
+.palantir__stone::before { content: ""; position: absolute; inset: -46%; background: radial-gradient(closest-side, rgba(255, 96, 24, 0.24), rgba(170, 34, 6, 0.1) 52%, transparent); opacity: var(--fire); transition: opacity 1.4s ease; pointer-events: none; }
+.palantir__words { position: relative; display: grid; gap: 18px; justify-items: start; }
+.palantir__kind { color: var(--ink-2); font-size: 17px; }
+.palantir__title { font-size: min(8.4vw, 17vh); line-height: 0.96; letter-spacing: -0.045em; margin-left: -0.04em; }
+.palantir__does { font-size: clamp(18px, 1.5vw, 22px); line-height: 1.4; max-width: 24em; min-height: 2.8em; }
+.choices { display: grid; gap: 8px; max-width: 100%; min-width: 0; }
+.choices__label { font-size: 14px; color: var(--ink-2); }
+.choices__row { display: flex; flex-wrap: wrap; gap: 8px; }
+.choices .chip, .palantir__code .chip { text-transform: capitalize; }
+.palantir__use { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 40px 72px; align-items: start; max-width: 1200px; margin: 0 auto; padding: 88px var(--gutter) 72px; }
+.palantir__say { display: grid; gap: 20px; justify-items: start; }
+.palantir__say p { color: var(--ink-2); max-width: 24em; font-size: 18px; }
+.palantir__use .btn:not(.btn--solid) { background: var(--well); }
+.palantir__code { display: grid; gap: 14px; }
+.block { border-radius: 24px; background: rgba(12, 14, 19, 0.42); box-shadow: inset 0 0 0 1px var(--hair); }
+.block__label { padding: 14px 20px 0; font-size: 14px; color: var(--ink-2); }
+.block__code { position: relative; }
+.block__code pre { overflow: auto; padding: 12px 60px 22px 20px; font-size: 14px; line-height: 1.7; }
+.block__code .icon-btn { position: absolute; right: 8px; top: -30px; }
+.palantir__fine { grid-column: 1 / -1; max-width: 46em; }
+@media (max-aspect-ratio: 9/10), (max-width: 760px) {
+  .palantir__stage { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; padding-top: 74px; padding-bottom: 24px; }
+  .palantir__stone { order: 0; width: min(40svh, 84vw); }
+  .palantir__words { gap: 10px; }
+  .palantir__title { font-size: min(12.6vw, 84px); }
+  .palantir__does { font-size: 17px; }
+  .choices__row { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--gutter)); padding: 2px var(--gutter); scrollbar-width: none; }
+  .choices { width: 100%; }
+  .choices .chip { flex: none; }
+  .palantir__use { grid-template-columns: minmax(0, 1fr); padding-top: 56px; }
 }
