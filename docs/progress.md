@@ -161,7 +161,8 @@ Statuses: open · in progress · done · won't do (why). Remove done rows once t
 ## Decisions
 
 <!-- - **YYYY-MM-DD** (owner): Decision. Why. Rejected: alternatives. Keep the ~15 most recent. -->
-- **2026-12-22** (agent, for the owner to confirm): the Palantir is an edition with its own imports, not a palette or a prop of the marble, so nobody who skips it downloads it. The name is easy to change until release: "Palantir" is a trademark of others (Middle-earth Enterprises; Palantir Technologies, for software), so the page and READMEs say it is a fan-made, unaffiliated tribute.
+- **2026-12-22** (owner): The name stays "Palantir Marble", the stone's name in the films, knowing the trademark risk. Rejected: Seeing Stone, Farseer Marble, Ember Eye.
+- **2026-12-22** (agent, for the owner to confirm): the Palantir is an edition with its own imports, not a palette or a prop of the marble, so nobody who skips it downloads it. "Palantir" is a trademark of others (Middle-earth Enterprises; Palantir Technologies, for software), so the page and READMEs say it is a fan-made, unaffiliated tribute.
 - **2026-11-23** (Main, owner asked Main to manage the sessions' questions): the hero's state cycle stops at the happy path (idle → speaking); `error` is shown where states are chosen. M7's derived motion rates (wave angle, ripple and beat rates) stay derived, not preset fields: fewer knobs, add later if developers ask. A moving marble is not hard-clipped to its box (that would crop the halo); the docs give the 20% edge-room note instead.
 - **2026-11-23** (owner, F-54): The stage is plain black with a 2D fluid-simulated fog (pointer = moving air), not a 3D raymarched atmosphere: the 3D version was laggy on the owner's laptop. Considered: WebGL2 raymarching (built, too heavy), three.js (same shader plus weight), pre-rendered Blender video (can't follow the camera or the pointer), WebGPU (support still uneven). Performance tiers decide frame rates and resolutions; marbles render at most 2×.
 - **2026-11-23** (owner): The site's flow is rebuilt as Intro → Palettes (try and talk) → Pick → Create your own → Guide (F-22). In context lives inside Talk; Talk uses the mic plus a simulated reply until a real voice model (backend, later); Create your own runs in steps; M10 merged first. Rejected: keeping States, In context and Playground as their own shots.
@@ -176,7 +177,7 @@ Statuses: open · in progress · done · won't do (why). Remove done rows once t
 ## Blockers and waiting on the owner
 
 - `e2e/site-path.spec.ts:145` (keyboard) can run out of its 5 s wait when the machine is overloaded: the same on 0.19.6 and 0.20.0, side by side (2026-12-22, load ~290). Rerun it on a quiet machine before the release.
-- F-119: open `/palantir/` on a real low-end phone (only tested on this Mac and emulated phones): the stone should move smoothly in every state. Decide on the name (trademark, see Decisions) before the release.
+- F-119: open `/palantir/` on a real low-end phone (only tested on this Mac and emulated phones): the stone should move smoothly in every state.
 
 
 ## Session log
