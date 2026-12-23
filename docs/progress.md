@@ -6,9 +6,9 @@ The handoff note for the next session, agent or account. Keep it short; newest e
 ## Now
 
 - **Phase**: Building <!-- Setup · Building · Shipping · Live · Paused -->
-- **Milestone**: 0.26.2, the website rebuilt from nothing (F-132), and the Palantir (F-119), in owner review. Live site: still 0.19.6, the dark one. npm: `talking-marble@0.1.0`
-- **Next action**: the owner looks at http://localhost:5173, then says go live: merge `redesign/light` into `main` and push. Then the owner publishes `talking-marble@0.2.0` (adds the Palantir) from `packages/react`: `pnpm publish --access public`, npm 2FA
-- **In flight**: branch `redesign/light`, local only
+- **Milestone**: the website redesigned again (F-133), as a prototype beside the old pages, in owner review. The Palantir (F-119) is done. Live site: still 0.19.6, the dark one. npm: `talking-marble@0.1.0`
+- **Next action**: the owner judges http://localhost:5173/next.html (and `/next.html?parts`, the components alone). On a yes: move `src/next` over the old home, redo Docs and the Palantir page in the same parts, delete the old site code, rewrite its tests, update design.md, architecture.md, README and pictures. Then, when the owner says go live: merge `redesign/light` into `main` and push; the owner publishes `talking-marble@0.2.0` from `packages/react`: `pnpm publish --access public`, npm 2FA
+- **In flight**: branch `redesign/light`, local only; `apps/site/next.html` and `src/next/` (dev only, not in the build); the preview on port 5173
 
 ## Milestones
 
@@ -35,6 +35,7 @@ Statuses: proposed · approved · in progress · in review · done
 
 | ID | Owner's request (short) | Status | Commit |
 |----|-------------------------|--------|--------|
+| F-133 | The 0.26 site rejected: pills, dots, puffy letters, cheap glass, everything condensed, a marble like dirty teeth. Again from scratch, components first; sharp corners, lines, shapes, real photographs; Greek, minimal, nature | prototype built: `/next.html`, `/next.html?parts`; waiting for the owner | |
 | F-132 | Check every UI bug; Customize was clearer on the live site; buttons look cheap and do not match; no design system; not a whole 3D space; from scratch, wow, study Dr Anderson and Awwwards | built 0.26.0: all site code deleted and rewritten (the package untouched): the page is the marble's own pigment, one rule for every control, Customize with labelled switches | |
 | F-131 | Never too condensed, never awkward empty space: study the theory (RISD, Apple) and apply it | built 0.25.0: rules in design.md › Composition; every scene recomposed, the guide cut to half its parts | |
 | F-130 | Choosing a marble should go straight to it; scrolling too fast still goes past; rethink from scratch, not from the old code | built 0.25.0: `world/pager.ts`, `gestures.ts`, `stage.ts` written new, the old engine deleted; six scenes instead of nine | |

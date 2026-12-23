@@ -22,7 +22,7 @@ export function listen(pager: Pager, count: number) {
   let finger: { x: number; y: number; ours: boolean | null } | null = null, speed = 0, was = { y: 0, at: 0 };
   const reach = () => innerHeight * 0.62; // a swipe this long is a whole scene
   const onTouch = (e: TouchEvent) => {
-    const a = e.touches[0]!, off = e.touches.length > 1 || (e.target as Element).closest?.('input, .switch--wheel');
+    const a = e.touches[0]!, off = e.touches.length > 1 || (e.target as Element).closest?.('input, .switch--wheel, [data-own]');
     if (off && finger?.ours) pager.release(0);
     finger = off ? null : { x: a.clientX, y: a.clientY, ours: null };
     was = { y: a.clientY, at: e.timeStamp }; speed = 0;

@@ -126,6 +126,23 @@ How the film's stone maps to a voice agent: untouched, black with faint veins (i
 
 No WebGL2: a still colour, the browser's own glass, the marbles their CSS pictures; every word and control stays. Reduced motion: each scene is simply there, and then holds still. A slow device draws the liquid coarser; it is soft, so it hardly shows. Copy → a check for a moment. Every scene fits with nothing cut or covered from 360 × 640 up, a phone on its side included.
 
+### Next (F-133, a prototype: not the site yet)
+
+`/next.html`, and `/next.html?parts` for the components alone. The site is drawn with a compass and a straightedge, after Greek geometry, over real nature. Everything is one of these, and nothing else:
+
+- **Point**: a small marble. It rolls to whatever is chosen; no other mark ever means "chosen".
+- **Line**: words on a hairline (two to four choices), or a rule whose ticks rise around the point (a value).
+- **Circle**: a dial round the marble for its state or emotion. On a phone the dial turns and the choice comes to its foot.
+- **Slab**: cut stone, the one thing to do on a screen. Under a hand, the marble's colours run through its veins.
+- **Frame**: four corner marks, the other thing to do. Under a hand, the lines meet.
+- **Flute**: ribbed glass, like a column. Copy panels are made of it, and one place turns into the next through it.
+
+Square corners, one-pixel lines, one ink per place. Titles in Italiana, words in Ysabeau Office, labels in 13 px capitals. Margins 48 px (32 on a tablet, 24 on a phone). Each marble has a place of its own. On the first screen a line leaves the statue's lips and reaches the marble; it is the marble's voice.
+
+#### Photographs
+
+From Unsplash, free to use under its licence; two small specks were retouched (home, pearl). In `public/places/`: [home](https://unsplash.com/photos/gKueoYuUvs8) (statue), [pearl](https://unsplash.com/photos/cvQ6wD3bPYE) (sea at dusk), [lagoon](https://unsplash.com/photos/BVC32LJaSVU) (open water), [ink](https://unsplash.com/photos/K979sCwzIq8) (peak over clouds), [rose](https://unsplash.com/photos/RsRTIofe0HE) (pale dunes), [aurora](https://unsplash.com/photos/128bVLkKo7o) (northern lights), [water](https://unsplash.com/photos/Z0mwx0RgyKQ) (light through shallow water), [columns](https://unsplash.com/photos/pXqZs5TG2HU) (a stoa), [palantir](https://unsplash.com/photos/XoLnZ2EzAHI) (a crater at night), [slab](https://unsplash.com/photos/ZVMlab81PFY) (white marble), and `ember` (dunes at sunset, `images.unsplash.com/photo-1548272475-4a32d90e4f91`).
+
 ## Requirements
 
 ### DES-01: Faithful port
