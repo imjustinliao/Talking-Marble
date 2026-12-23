@@ -5,10 +5,10 @@ The handoff note for the next session, agent or account. Keep it short; newest e
 
 ## Now
 
-- **Phase**: Building <!-- Setup · Building · Shipping · Live · Paused -->
-- **Milestone**: the new website (F-133), a finer marble (F-135) and a more real Palantir (F-136), all built and tested on this branch, with new pictures, cards, README and docs. Live site: still 0.19.6, the dark one. npm: `talking-marble@0.1.0`
-- **Next action**: the owner looks at it and says go live. Then: fast-forward `main` to `redesign/light` and push (Vercel deploys), check CI and the live site; the owner publishes `talking-marble@0.2.0` (`cd packages/react && pnpm publish --access public`)
-- **In flight**: branch `redesign/light`, local only; the preview on port 5173
+- **Phase**: Live <!-- Setup · Building · Shipping · Live · Paused -->
+- **Milestone**: the new website (F-133), a finer marble (F-135) and a more real Palantir (F-136) are live since 2026-12-22 (0.30.1, https://talking-marble.vercel.app/), checked there on a laptop and a phone size. npm is still `talking-marble@0.1.0`, which has no Palantir and the old marble
+- **Next action**: the owner publishes `talking-marble@0.2.0` (`cd packages/react && pnpm publish --access public`, 2FA); the packed tarball was installed in a clean project, rendered on a server, and passed publint and arethetypeswrong. Until then the Palantir code the site offers does not install
+- **In flight**: nothing; work is on `main`
 
 ## Milestones
 
@@ -101,7 +101,7 @@ F-13 to F-109 (done, about earlier versions of the site) are in git: `git show 5
 ## Session log
 
 <!-- - **YYYY-MM-DD** (agent, tool): one line. Keep the last ~10. -->
-- **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Built the owner's approved prototype into the whole site (F-133, F-134, F-137; 0.28.0), a new marble material (F-135, 0.29.0), a more real Palantir (F-136, 0.30.0), then every picture, card, the README and docs (0.30.1). Not pushed.
+- **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Built the owner's approved prototype into the whole site (F-133, F-134, F-137; 0.28.0), a new marble material (F-135, 0.29.0), a more real Palantir (F-136, 0.30.0), then every picture, card, the README and docs (0.30.1). The owner said go live: pushed to `main`, CI and Vercel green, live site checked.
 - **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Rewrote the whole website (F-132), 0.26.0; new specs for `/`, incl. every word's contrast on the real pixels, pills under their words, nothing covered at 8 sizes. Not pushed.
 - **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Rebuilt the site from scratch and made the marble a glass globe (F-120, F-121), 0.21.0; removed the old design and its specs, took the globe back out and steadied the words while scrolling (0.22.0); one flat pill, short buttons, a film camera (0.23.1); one gesture, one scene (0.24.0); not pushed.
 - **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Built the Palantir Marble edition (F-119) on `edition/palantir`, 0.20.0; not pushed.
