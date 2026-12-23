@@ -6,9 +6,9 @@ The handoff note for the next session, agent or account. Keep it short; newest e
 ## Now
 
 - **Phase**: Live <!-- Setup · Building · Shipping · Live · Paused -->
-- **Milestone**: the new website (F-133), a finer marble (F-135) and a more real Palantir (F-136) are live since 2026-12-22 (0.30.1, https://talking-marble.vercel.app/), checked there on a laptop and a phone size. npm is still `talking-marble@0.1.0`, which has no Palantir and the old marble
-- **Next action**: the owner looks at 0.31.0 (F-138 to F-141) and says whether it goes live (push `main`); and publishes `talking-marble@0.2.0` (`cd packages/react && pnpm publish --access public`, 2FA; the package is unchanged since 0.30.3, tried in new React, Next.js and HTML apps). Until then the Palantir code the site offers does not install
-- **In flight**: 0.31.0 is committed, not pushed. 0.30.3 is live
+- **Milestone**: the ways to use it up front, the sheet and the two-handed clock (F-138 to F-141) are live since 2026-12-22 (0.31.0, https://talking-marble.vercel.app/), checked there on a laptop and a phone size: the pair holds, all three ways copy, no errors. npm is still `talking-marble@0.1.0`, which has every state, emotion and palette but no Palantir and the old marble
+- **Next action**: the owner publishes `talking-marble@0.2.0`: `npm login` first (the saved login expired, which npm reports as a 404), then `cd packages/react && pnpm publish --access public`. After it, install it from npm and try the Palantir code the site offers, which does not work until then
+- **In flight**: nothing
 
 ## Milestones
 
