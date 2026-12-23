@@ -1,5 +1,6 @@
-// The films (F-142): one pop-up with both, opened from beside the name of what each is about.
+// The films (F-142): one pop-up with both (one of them until the Palantir is out, F-145), opened from beside the name of what each is about.
 import { expect, test, type Page } from '@playwright/test';
+import { PALANTIR_OUT } from '../apps/site/src/release';
 import { axe, open, resting, scene, trackErrors } from './site-helpers';
 
 const films = (page: Page) => page.getByRole('dialog', { name: 'Films' }), reel = (page: Page, chosen = true) => films(page).locator(chosen ? 'video[data-chosen]' : 'video:not([data-chosen])');
@@ -9,15 +10,17 @@ async function watch(page: Page, where: string, title: string) {
   await expect(reel(page)).toHaveAttribute('aria-label', title); await expect.poll(() => at(page), { timeout: 15_000 }).toBeGreaterThan(0.3);
 }
 
-test('the films: it plays, the other is one press away in the same player, and closing gives the page back', async ({ page }) => {
+test('the films: it plays, the other, once it is out, is one press away in the same player, and closing gives the page back', async ({ page }) => {
   test.setTimeout(60_000); const errors = trackErrors(page); await open(page, '/', 'Home');
   expect(await page.locator('.cinema video[src]').count(), 'nothing is fetched before it is wanted').toBe(0);
   await watch(page, 'Home', 'Marble Weather');
   await expect(page.locator('html')).toHaveAttribute('data-film', 'still'); await expect(page.locator('.marble > *').first()).toBeHidden(); await axe(page, 'player');
   await films(page).getByRole('button', { name: 'Pause' }).click(); await expect.poll(() => still(page)).toBe(true); const left = await at(page);
+  if (!PALANTIR_OUT) { await expect(films(page).locator('video')).toHaveCount(1); await expect(films(page).getByRole('radio')).toHaveCount(0); await expect(films(page).getByText('Marble Weather')).toBeVisible(); } else {
   await films(page).getByRole('radio', { name: 'Palantir' }).click(); await expect(reel(page)).toHaveAttribute('aria-label', 'Palantir Awakens');
   await expect.poll(() => at(page), { timeout: 15_000 }).toBeGreaterThan(0.3); expect(await still(page, false), 'never two at once').toBe(true);
   await films(page).getByRole('radio', { name: 'Marble' }).click(); await expect.poll(() => still(page, false)).toBe(true); expect(await at(page), 'it waited where it was').toBeGreaterThanOrEqual(left);
+  }
   await films(page).getByRole('button', { name: 'Close' }).click(); await expect(films(page)).toBeHidden(); await expect(page.locator('html')).not.toHaveAttribute('data-film');
   await expect(page.locator('.marble > *').first()).toBeVisible(); await expect(page.getByRole('button', { name: 'Watch the film' }).first()).toBeFocused();
   await expect.poll(() => page.locator('.cinema video').evaluateAll(all => all.every(v => (v as HTMLVideoElement).paused))).toBe(true); await resting(page, 'Home'); expect(errors).toEqual([]);
@@ -35,6 +38,7 @@ test('the line under the film: press it, drag it or use the arrows; Space stops 
 });
 
 test('beside the Palantir it opens on its own film, on both pages, and a press outside closes it', async ({ page }) => {
+  test.skip(!PALANTIR_OUT, 'hidden until its launch (F-145)');
   test.setTimeout(60_000);
   for (const path of ['/#palantir', '/palantir/']) { await open(page, path, 'Palantir'); await watch(page, 'Palantir', 'Palantir Awakens'); await page.waitForTimeout(700); await page.mouse.click(8, 450); await expect(films(page)).toBeHidden(); }
 });

@@ -11,6 +11,7 @@ import { Clock } from '../parts/Clock';
 import { Disc, Frame, Index, Rule, Slab, useSmall, Words } from '../parts/parts';
 import { calm } from '../parts/tick';
 import { PlayButton, Player, useFilm } from '../parts/Player';
+import { PALANTIR_OUT } from '../release';
 import { useWays, WayPanel, WayRows, WaySheet } from '../parts/Ways';
 import { useSimulatedLevel } from '../simulated';
 import { Speech } from './Speech';
@@ -19,7 +20,7 @@ import '../parts/parts.css';
 import '../parts/scenes.css';
 import './home.css';
 
-const Palantir = lazy(() => import('talking-marble/palantir').then(m => ({ default: m.PalantirMarble })));
+const Palantir = /* @__PURE__ */ lazy(() => import('talking-marble/palantir').then(m => ({ default: m.PalantirMarble })));
 const HERO = [['listening', 4200], ['thinking', 3000], ['speaking', 6000]] as const;
 
 /** The colours it wears, on their way from the last ones to these: pigment, not a switch. */
@@ -70,7 +71,7 @@ function Page() {
     <canvas ref={sky} className="sky" aria-hidden="true" />
     <div ref={root} className="root">
       <div className="plan" />
-      <One /><Globe />
+      <One />{PALANTIR_OUT && <Globe />}
       <Nav at={['', 'marbles', 'create', 'install', 'palantir'][s.scene]!} onGo={go} />
       <main>
         <section className="scene home" data-scene aria-label="Home">
@@ -94,10 +95,10 @@ function Page() {
           <i className="slot" data-slot="get" /><div className="foot"><h2 data-in="0">Install</h2></div>
           <WayRows use={use} />
         </section>
-        <section className="scene palantir" data-scene aria-label="Palantir">
+        {PALANTIR_OUT && <section className="scene palantir" data-scene aria-label="Palantir">
           <div className="centre" data-in="0"><Clock slot="palantir" state={s.night} emotion={s.nightEmotion} set={v => ui.set({ ...(v.state && { night: v.state }), ...(v.emotion && { nightEmotion: v.emotion }) })} sweeps={s.scene === PALANTIR} turns={small} /></div>
           <div className="foot"><div className="name"><h2 data-in="1">Palantir</h2><div data-in="2"><PlayButton film={film} id="palantir" /></div></div><div data-in="3"><Slab href="/palantir/">See it</Slab></div></div>
-        </section>
+        </section>}
       </main>
     </div>
     <WaySheet use={use} /><Player film={film} />

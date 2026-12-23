@@ -1,11 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
+import { PALANTIR_OUT } from '../apps/site/src/release';
 
 // The production build, served from a temp folder on a free port from the root, as Vercel serves it (F-81).
 const SITE = 'https://talking-marble.vercel.app/';
@@ -162,6 +163,11 @@ test('every referenced file resolves, with sizes that match the tags and platfor
   expect(llms).toContain('npm i talking-marble');
   expect(await (await get(`${origin}/sitemap.xml`)).text()).toContain(`<loc>${SITE}docs/</loc>`);
   expect(llms).toContain(`${SITE}docs/#props`);
+  // The Palantir is all there, or not at all (F-145): its page, its film, its pictures, and what crawlers read.
+  const files = readdirSync(dist, { recursive: true, encoding: 'utf8' }), says = (file: string) => /palant[ií]r/i.test(readFileSync(join(dist, file), 'utf8'));
+  for (const file of ['palantir/index.html', 'film/palantir.mp4', 'og-palantir.jpg']) expect(files.includes(file), file).toBe(PALANTIR_OUT);
+  for (const file of ['sitemap.xml', 'llms.txt']) expect(says(file), file).toBe(PALANTIR_OUT);
+  if (!PALANTIR_OUT) { expect(files.filter(f => /palantir/i.test(f))).toEqual([]); expect(files.filter(f => /\.(html|txt|xml|webmanifest)$/.test(f) && says(f))).toEqual([]); }
   // The dev-only pages are not shipped.
   for (const dev of ['media.html', 'parts.html']) expect((await request.get(`${origin}/${dev}`)).status(), dev).toBe(404);
   expect(statSync(join(dist, 'index.html')).size).toBeGreaterThan(0);

@@ -4,6 +4,7 @@ import { colorsOf, type Colors } from '../palettes';
 import { createFilm, slotIn, type Spot } from '../parts/film';
 import type { PlaceName } from '../parts/places';
 import { createStore } from '../parts/store';
+import { PALANTIR_OUT } from '../release';
 
 export const HOME = 0, MARBLES = 1, CREATE = 2, GET = 3, PALANTIR = 4;
 const SLOTS = ['home', 'marbles', 'create', 'get'];
@@ -21,10 +22,10 @@ export function createStage(root: HTMLElement, canvas: HTMLCanvasElement) {
   let last: Spot | null = null, when = 0;
   const settle = (to: Spot): Spot => { const t = performance.now(), k = 1 - Math.exp((when - t) / 130), from = last && t - when < 200 ? last : to; when = t; return (last = { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, size: from.size + (to.size - from.size) * k, alpha: 1 }); };
   const film = createFilm(root, canvas, {
-    hash: ['', 'marbles', 'create', 'install', 'palantir'], place, soon: ['pearl', 'water', 'columns'],
+    hash: ['', 'marbles', 'create', 'install', ...(PALANTIR_OUT ? ['palantir'] : [])], place, soon: ['pearl', 'water', 'columns'],
     marbles: {
       one: n => { if (n === CREATE) return settle(slotIn(root, 'create')); if (n !== PALANTIR) return slotIn(root, SLOTS[n]!); const s = slotIn(root, 'palantir'); return { ...s, size: s.size * 0.4, alpha: 0 }; },
-      palantir: n => { const s = slotIn(root, 'palantir'); return n === PALANTIR ? s : { ...s, y: s.y + innerHeight * 0.4, size: s.size * 0.7, alpha: 0 }; },
+      ...(PALANTIR_OUT && { palantir: (n: number) => { const s = slotIn(root, 'palantir'); return n === PALANTIR ? s : { ...s, y: s.y + innerHeight * 0.4, size: s.size * 0.7, alpha: 0 }; } }),
     },
     lamp: n => (n === PALANTIR ? { id: 'palantir', colors: ['#ff5a1e', '#ff2a08'] } : { id: 'one', colors: [worn(1), worn(2)] }),
     state: n => { const s = ui.get(); return n === HOME ? s.hero : n === MARBLES ? s.state : n === PALANTIR ? s.night : n === CREATE ? s.pose : 'listening'; },

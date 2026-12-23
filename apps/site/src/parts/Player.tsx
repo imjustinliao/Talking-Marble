@@ -1,16 +1,18 @@
 // The films: one pop-up with both, and the button that opens it. While one plays the page behind is held still, so the
 // film has the whole machine, and what is on the screen falls on the room around it.
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { PALANTIR_OUT } from '../release';
 import { Icon } from './Icon';
 import { Track, Words } from './parts';
 import { calm, hold, onTick } from './tick';
 import './player.css';
 
-const FILMS = [
+const ALL = [
   { id: 'marble', name: 'Marble', title: 'Marble Weather', src: '/film/launch.mp4', poster: '/film/launch-first.jpg' },
   { id: 'palantir', name: 'Palantir', title: 'Palantir Awakens', src: '/film/palantir.mp4', poster: '/film/palantir-first.jpg' },
 ] as const;
-type Id = (typeof FILMS)[number]['id'];
+type Id = (typeof ALL)[number]['id'];
+const FILMS = ALL.filter(f => PALANTIR_OUT || f.id !== 'palantir');
 /** Which film, what the player came out of, and whether anyone has come near enough to start fetching. */
 export function useFilm() {
   const [at, pick] = useState<Id>('marble'), [from, setFrom] = useState<Element | null>(null), [near, setNear] = useState(false);
@@ -54,7 +56,7 @@ export function Player({ film }: { film: Film }) {
   };
   return <dialog ref={box} className="cinema" aria-label="Films" onKeyDown={key} onCancel={e => { e.preventDefault(); film.close(); }} onClick={e => { if (e.target === e.currentTarget || e.target === sheet.current) film.close(); }}>
     <div ref={sheet} className="cinema__box" data-ink="light" tabIndex={-1}>
-      <header><Words label="Film" options={FILMS.map(f => ({ value: f.id, label: f.name }))} value={film.at} onPick={film.pick} /><button type="button" className="sign" aria-label="Close" onClick={film.close}><Icon name="close" /></button></header>
+      <header>{FILMS.length > 1 ? <Words label="Film" options={FILMS.map(f => ({ value: f.id, label: f.name }))} value={film.at} onPick={film.pick} /> : <p className="label">{FILMS[0]!.title}</p>}<button type="button" className="sign" aria-label="Close" onClick={film.close}><Icon name="close" /></button></header>
       <div className="cinema__screen" data-on={on} onClick={toggle}><canvas ref={glow} width="16" height="9" aria-hidden="true" />
         {FILMS.map(f => { const mine = f.id === film.at; return <video key={f.id} ref={el => { if (el) reels.current[f.id] = el; }} data-chosen={mine || undefined} aria-label={f.title} src={film.near ? f.src : undefined} poster={film.near ? f.poster : undefined} preload={mine ? 'metadata' : 'none'} muted={quiet} playsInline
           onPlay={() => mine && setOn(true)} onPause={() => mine && setOn(false)} onLoadedMetadata={e => mine && setLong(e.currentTarget.duration)} onTimeUpdate={e => mine && setTime(e.currentTarget.currentTime)} />; })}

@@ -1,9 +1,11 @@
 // The home page (F-133): five places and one marble going from each to the next, one a gesture. Its words are ordinary
 // HTML, its marbles are the real component, and it holds up without motion, without WebGL and on a phone.
 import { devices, expect, test, type Page } from '@playwright/test';
+import { PALANTIR_OUT } from '../apps/site/src/release';
 import { axe, finger, fits, flick, noWebGL, open as start, pasted, pick, radio, resting, scene, SIZES, take, trackErrors, weakWords } from './site-helpers';
 
-const SCENES = ['Home', 'Marbles', 'Create', 'Install', 'Palantir'], HASH = ['', 'marbles', 'create', 'install', 'palantir'];
+const EXTRA = PALANTIR_OUT ? ['Palantir'] : []; // the special edition, once it is out
+const SCENES = ['Home', 'Marbles', 'Create', 'Install', ...EXTRA], HASH = ['', 'marbles', 'create', 'install', 'palantir'];
 const MARBLES = ['Pearl', 'Ember', 'Lagoon', 'Ink', 'Rose', 'Aurora'];
 const STATES = ['Idle', 'Connecting', 'Listening', 'Thinking', 'Searching', 'Speaking', 'Error'];
 const FEELINGS = ['None', 'Happy', 'Calm', 'Excited', 'Curious', 'Surprised', 'Concerned', 'Sad', 'Muted'];
@@ -27,14 +29,14 @@ test('it opens on its name with the marble in its place, and every scene is one 
     await page.keyboard.press('ArrowDown');
   }
   await page.waitForTimeout(400);
-  await resting(page, 'Palantir'); // and it stops at the last
+  await resting(page, SCENES.at(-1)!); // and it stops at the last
   expect(errors).toEqual([]);
 });
 
 test('the names at the top go to any scene, and the address follows; a link to a scene opens there', async ({ page }) => {
   test.setTimeout(60_000);
   await open(page);
-  for (const [name, id] of [['Create', 'create'], ['Palantir', 'palantir'], ['Marbles', 'marbles']] as const) {
+  for (const [name, id] of [['Create', 'create'], [SCENES.at(-1)!, HASH[SCENES.length - 1]!], ['Marbles', 'marbles']] as const) {
     await pages(page).getByRole('link', { name }).click();
     await resting(page, name);
     await expect(pages(page).getByRole('link', { name })).toHaveAttribute('aria-current', 'true');
@@ -48,7 +50,8 @@ test('the names at the top go to any scene, and the address follows; a link to a
   await resting(page, 'Home');
   await expect(pages(page).getByRole('link', { name: 'Docs' })).toHaveAttribute('href', '/docs/');
   await expect(pages(page).getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/imjustinliao/Talking-Marble');
-  await expect(page.getByRole('link', { name: 'See it', includeHidden: true })).toHaveAttribute('href', '/palantir/');
+  if (PALANTIR_OUT) await expect(page.getByRole('link', { name: 'See it', includeHidden: true })).toHaveAttribute('href', '/palantir/');
+  else expect(await page.locator('body').innerHTML(), 'the Palantir waits for its launch').not.toMatch(/palantir/i);
 });
 
 test('one gesture, one scene (F-130): soft or wild, with a tail that goes on for seconds, it moves by exactly one', async ({ page }) => {
@@ -66,15 +69,15 @@ test('flicked again and again as fast as a hand can (F-130): every scene is seen
   test.setTimeout(75_000);
   await open(page);
   await expect(marble(page)).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
-  const seen = await page.evaluate(() => new Promise<{ order: { id: string; ms: number }[]; empty: number }>(done => {
+  const seen = await page.evaluate(last => new Promise<{ order: { id: string; ms: number }[]; empty: number }>(done => {
     const order: { id: string; ms: number }[] = [], from = performance.now(), root = document.querySelector<HTMLElement>('.root')!;
-    let empty = 0, gap = 0, last = from, turning = 0;
+    let empty = 0, gap = 0, before = from, turning = 0;
     const turn = () => { // a new flick every 300 ms, on top of the last one's tail
       const t = ((performance.now() - from) % 300) / 1000, size = 400 * (t < 0.08 ? t / 0.08 : Math.exp(-(t - 0.08) / 0.3));
       document.elementFromPoint(innerWidth / 2, innerHeight / 3)!.dispatchEvent(new WheelEvent('wheel', { deltaY: 1 + size * (0.65 + Math.random() * 0.7), bubbles: true }));
     };
     const frame = (now: number) => {
-      const dt = now - last; last = now; turning ||= window.setInterval(turn, 14);
+      const dt = now - before; before = now; turning ||= window.setInterval(turn, 14);
       // Something to look at: a marble in the window, not faint.
       const there = [...document.querySelectorAll<HTMLElement>('[data-marble]')].some(m => {
         if (m.style.display === 'none' || Number(m.style.opacity || 1) < 0.5) return false; const r = m.getBoundingClientRect();
@@ -83,10 +86,10 @@ test('flicked again and again as fast as a hand can (F-130): every scene is seen
       gap = there ? 0 : gap + dt; empty = Math.max(empty, gap);
       if (root.dataset.moving === 'false') { const id = document.querySelector('main > section:not([inert])')!.getAttribute('aria-label')!; if (order.at(-1)?.id !== id) order.push({ id, ms: 0 }); order.at(-1)!.ms += dt; }
       const end = order.at(-1);
-      if ((end?.id === 'Palantir' && end.ms > 600) || now - from > 40_000) { clearInterval(turning); done({ order, empty }); } else requestAnimationFrame(frame);
+      if ((end?.id === last && end.ms > 600) || now - from > 40_000) { clearInterval(turning); done({ order, empty }); } else requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
-  }));
+  }), SCENES.at(-1)!);
   expect(seen.order.map(s => s.id)).toEqual(SCENES);
   for (const s of seen.order.slice(1)) expect(s.ms, s.id).toBeGreaterThan(550);
   expect(seen.empty, 'ms with no marble in sight').toBeLessThan(400);
@@ -135,7 +138,7 @@ test.describe('by finger', () => {
     await open(page);
     const menu = page.getByRole('dialog', { name: 'Menu' });
     await page.getByRole('button', { name: 'Menu' }).click();
-    await expect(menu.getByRole('link')).toHaveText(['Marbles', 'Create', 'Install', 'Palantir', 'Docs', 'Repo', '']);
+    await expect(menu.getByRole('link')).toHaveText(['Marbles', 'Create', 'Install', ...EXTRA, 'Docs', 'Repo', '']);
     await expect(menu.getByRole('link', { name: 'GitHub repo' })).toBeVisible(); await expect(menu.getByRole('link', { name: 'X', exact: true })).toBeVisible();
     await menu.getByRole('link', { name: 'Create' }).click();
     await expect(menu).toBeHidden();
@@ -163,10 +166,10 @@ test('choosing a marble takes you to its place: its name, its colours, its photo
   await resting(page, 'Create');
 });
 
-test('marbles and palantir: every state and every emotion is on the dial and works', async ({ page }) => {
+test('marbles, and the Palantir once it is out: every state and every emotion is on the dial and works', async ({ page }) => {
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 1440, height: 900 });
-  for (const [name, id] of [['Marbles', 'one'], ['Palantir', 'palantir']] as const) {
+  for (const [name, id] of [['Marbles', 'one'], ...EXTRA.map(name => [name, 'palantir'] as const)] as const) {
     await page.goto('about:blank'); await open(page, name);
     await expect(marble(page, id)).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
     const all = (group: string) => scene(page, name).getByRole('radiogroup', { name: group, exact: true }).getByRole('radio');

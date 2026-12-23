@@ -1,5 +1,6 @@
 // The Palantir special edition (F-119): the element beside the marble on one engine, and its page.
 import type { Locator, Page } from '@playwright/test';
+import { PALANTIR_OUT } from '../apps/site/src/release';
 import { expect, test } from '../packages/react/test/page/fixture';
 import { axe, fits, open, pasted, pick, resting, scene, SIZES, trackErrors, weakWords, take } from './site-helpers';
 
