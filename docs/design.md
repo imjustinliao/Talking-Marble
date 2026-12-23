@@ -7,7 +7,7 @@ Two things are designed here: **the orb** (the product, what developers ship) an
 ## Feel
 
 - **Orb**: alive, tactile, calm. A lit sphere of flowing pigment that never visibly loops or jumps. It reacts to voice without twitching. Never: a jittery audio visualiser, a neon "AI" glow, bars or waveforms.
-- **Site** (F-120): an experience, not a brochure. Glass, living marble and daylight; big quiet words cut like stone; one scroll. Never: pure black, flat colour, a generic AI landing page.
+- **Site** (F-120): an experience, not a brochure. Glass, living marble and daylight; big quiet words cut like stone; one scene a scroll. Never: pure black, flat colour, a generic AI landing page.
 
 ## The orb
 
@@ -79,23 +79,32 @@ Rebuilt from nothing on 2026-12-22 (F-120, owner: "ignore all previous old desig
 - **Light is the theme.** The page runs through a day: morning at the top, day while it speaks, noon over the six, a low gold sun over yours, night for the Palantir (the only dark moment, which is what makes it special), dawn at the guide.
 - **Colour**: ink `#1b2229` on stone by day, pale ink on slate by night. No accent colour of its own: every saturated colour comes from a marble, its light, or the veins it lights.
 - **Type**: Marcellus, drawn after Roman letters cut in stone, for the few large words; the system font for everything read or pressed. Sentence case, no kickers, no · separators.
-- **Liquid glass**: controls are lenses lying on the world. The world's shader bends its own stone inside every `[data-glass]` box, so it works in every browser; the hairline rim is CSS, so it stays sharp. The chosen option is a flat bright bead that slides. Chosen looks the same everywhere, in the nav, a switch or a chip: flat `--bead`, no shadow, no tint (F-123). **Buttons are short**: an icon, a word or two, or both; never an arrow (F-125).
-- **Layout**: one gutter (`--gutter`), an 8/16/24/40 scale, words at the left and the marble at the right, the marble overlapping at most the edge of a word. Upright screens: marble above, words below, nav under the thumb.
+- **Liquid glass**: controls are lenses lying on the world. The world's shader bends its own stone inside every `[data-glass]` box, so it works in every browser; the hairline rim is CSS, so it stays sharp. The chosen option is a flat bright bead that slides. Chosen looks the same everywhere, in a switch or a chip: flat `--bead`, no shadow, no tint (F-123). **Buttons are short**: an icon, a word or two, or both; never an arrow (F-125).
+- **Layout**: one gutter (`--gutter`), an 8/16/24/40 scale, words at the left and the marble at the right, the marble overlapping at most the edge of a word. Upright screens: marble above, words below, the tube under the thumb.
 - **Interaction**: hover changes the light on a thing, never its place. The pointer moves the camera a little; a press on the stone sends a ripple through its veins; the marble itself is a button.
 - **Copy** is for builders, not only developers: plain, short, what it does.
 
-### `/`: one scroll, six shots
+### `/`: nine scenes, one scroll each
 
-| Shot | Light | What it says |
-|------|-------|--------------|
-| `top` | morning | The marble stands between "Talking" and "Marble" |
-| `speak` | day | Listening, Thinking, Searching, Speaking: one great word each, the camera walking round the marble; the voice runs through the veins |
-| `styles` | noon, from above | The six built-in palettes, laid on the stone; press one to choose it, and it follows you down the page |
-| `create` | gold | Four colour beads, four dials (Flow, Folds, Ribbons, Glow), five feelings |
-| `palantir` | night | The special edition: the Eye, its fire in the veins, a door to its own page |
-| `guide` | dawn | Your marble's code: a prompt for an AI first, then React, then any website; Docs, GitHub |
+| Scene | Light | Camera | What it says |
+|-------|-------|--------|--------------|
+| `top` | morning | level | The marble stands between "Talking" and "Marble" |
+| `listening` | day | close | One great word and one line; the marble does it |
+| `thinking` | day | from above | the same, the word below the marble |
+| `searching` | day | far away | the same, the marble small on a wide floor |
+| `speaking` | day | down on the floor | the same; the voice runs through the veins |
+| `styles` | noon | from high above | The six built-in palettes, laid on the stone; press one to choose it, and it comes along with you |
+| `create` | gold | level | Four colour beads, four dials (Flow, Folds, Ribbons, Glow), five feelings |
+| `palantir` | night | low | The special edition: the Eye, its fire in the veins, a door to its own page |
+| `guide` | dawn | level | Your marble's code: a prompt for an AI first, then React, then any website; Docs, GitHub |
 
-**A film camera** (F-126, `src/world/film.ts`): the scroll only picks the scene, about one swipe each; the camera then makes one move there in its own time, 1.7 to 2.8 seconds, starting and stopping softly, however fast the page was scrolled. While the page races past, the camera waits for the scroll to slow, then sets off once. A new destination on the way bends the same move. Within a scene the scroll leans the camera a little. **Words never move** (F-122): they fade as the camera sets off and come into focus as it settles, the great word first; never two scenes' at once. In `speak` a word and its line change together. The nav travels the same path at a calm pace, and any scroll of the visitor's own takes over. The pause button stops all motion.
+**One gesture, one scene** (F-127, `src/world/steps.ts`): the page itself does not scroll. A wheel turn, a flick, a swipe or a key moves on by exactly one scene, however hard it is; a flick's long tail is ignored. The next one cannot start until this scene's words have been up for 0.6 s, so no scene can be flown past unseen, and a scene asked for in the meantime follows by itself. Why: with a free scroll, any timing of the words fails at some speed (F-122, F-126).
+
+**A film camera** (F-126, `src/world/film.ts`): one move to each scene, 1.5 to 2.2 s, starting and stopping softly, then a slow push for as long as you stay. A new destination on the way bends the same move. Words never travel: they lose focus as the camera sets off and find it while it is still gliding in, the great word first; never two scenes' at once.
+
+**The run**: instead of a navbar, a glass tube with a marble in it, in your marble's own colours. It rolls to where you are; each dot is a scene, named on hover. At the right edge; on upright phones, under the thumb. Above: the name, pause, and Get it. The pause button stops all motion.
+
+**Low screens**: what is taller than the screen (Create, Guide) scrolls in its own place, and at its end the next gesture moves on. A test checks that every control can be reached from 375 × 667 up, a phone on its side included.
 
 ### `/docs/`
 
@@ -109,7 +118,7 @@ How the film's stone maps to a voice agent: untouched, black with faint veins (i
 
 ### States every screen handles
 
-No WebGL2: the stone becomes a plain gradient, the glass frosted, the marbles their CSS pictures; every word and control stays. Reduced motion: each shot is a still, and the nav jumps. A slow device draws the world smaller, down to half. Copy → a check for a moment.
+No WebGL2: the stone becomes a plain gradient, the glass frosted, the marbles their CSS pictures; every word and control stays. Reduced motion: each shot is a still, and each step is a cut. A slow device draws the world smaller, down to half. Copy → a check for a moment.
 
 ## Requirements
 

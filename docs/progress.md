@@ -6,8 +6,8 @@ The handoff note for the next session, agent or account. Keep it short; newest e
 ## Now
 
 - **Phase**: Building <!-- Setup · Building · Shipping · Live · Paused -->
-- **Milestone**: 0.23.1, the redesign (F-120), the Palantir (F-119) and the film camera (F-126), in owner review. Live site: still 0.19.6, the dark one. npm: `talking-marble@0.1.0`
-- **Next action**: the owner tries the new motion at http://localhost:5173, then says go live: merge `redesign/light` into `main` and push. Then the owner publishes `talking-marble@0.2.0` (adds the Palantir) from `packages/react`: `pnpm publish --access public`, npm 2FA
+- **Milestone**: 0.24.0, the redesign (F-120), the Palantir (F-119) and one scene a scroll (F-127), in owner review. Live site: still 0.19.6, the dark one. npm: `talking-marble@0.1.0`
+- **Next action**: the owner tries scrolling at http://localhost:5173, then says go live: merge `redesign/light` into `main` and push. Then the owner publishes `talking-marble@0.2.0` (adds the Palantir) from `packages/react`: `pnpm publish --access public`, npm 2FA
 - **In flight**: branch `redesign/light`, local only
 
 ## Milestones
@@ -35,6 +35,7 @@ Statuses: proposed · approved · in progress · in review · done
 
 | ID | Owner's request (short) | Status | Commit |
 |----|-------------------------|--------|--------|
+| F-127 | Scroll too fast and nothing shows up; fix it fundamentally. One should see the scenes one by one; the navbar and anything else may change, be creative | built 0.24.0: one gesture, one scene (`world/steps.ts`); a marble in a glass tube instead of the navbar; a camera shot of its own for each moment | |
 | F-126 | Scrolling still throws everything at you, too quick and sudden; redo the motion: animated, with camera angles, but smooth like a movie | built 0.23.1: the scroll picks the scene, a film camera moves there in its own time (`world/film.ts`) | |
 | F-125 | No arrows in buttons, they look ugly; never much text in a button: an icon, a word, or both | built 0.23.1: Get it, Styles, Use it, Copy, Look (an eye); start over is an icon | |
 | F-124 | The colour picker spills out of its panel | built 0.23.1, with a test | |
@@ -168,6 +169,7 @@ Statuses: open · in progress · done · won't do (why). Remove done rows once t
 ## Decisions
 
 <!-- - **YYYY-MM-DD** (owner): Decision. Why. Rejected: alternatives. Keep the ~15 most recent. -->
+- **2026-12-22** (owner, F-127): The home page moves scene by scene, not freely. Why: with a free scroll, any timing of the words fails at some speed. Rejected: words that scroll with the page. Cost: no free scroll or browser find across scenes; keys, links and the tube reach every scene.
 - **2026-12-22** (owner, F-121): The marble stays the flat, painted one; the refracting glass globe (0.21.0, in git at `2561d02`) looked weird in 3D. Glass is for the controls only.
 - **2026-12-22** (owner, F-120): The site is rebuilt from scratch around glass, marble and light, for builders. This replaces dark only (F-77), the Franklin Gothic (F-73), the walk and Create's steps. Agent's choices to confirm: Marcellus as the display face; the night kept for the Palantir only; raw WebGL2, no new dependency.
 - **2026-12-22** (owner): The name stays "Palantir Marble", the stone's name in the films, knowing the trademark risk. Rejected: Seeing Stone, Farseer Marble, Ember Eye.
@@ -193,7 +195,7 @@ Statuses: open · in progress · done · won't do (why). Remove done rows once t
 ## Session log
 
 <!-- - **YYYY-MM-DD** (agent, tool): one line. Keep the last ~10. -->
-- **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Rebuilt the site from scratch and made the marble a glass globe (F-120, F-121), 0.21.0; removed the old design and its specs, took the globe back out and steadied the words while scrolling (0.22.0); one flat pill, short buttons, a film camera (0.23.1); not pushed.
+- **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Rebuilt the site from scratch and made the marble a glass globe (F-120, F-121), 0.21.0; removed the old design and its specs, took the globe back out and steadied the words while scrolling (0.22.0); one flat pill, short buttons, a film camera (0.23.1); one gesture, one scene (0.24.0); not pushed.
 - **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Built the Palantir Marble edition (F-119) on `edition/palantir`, 0.20.0; not pushed.
 - **2026-11-24** (Claude Opus 5.5, Claude Code desktop): Picked up from "Repository review - v0" after the owner's Vercel deploy; checked the live site. Built F-83 to F-93 (0.14.0 to 0.17.0): searching, eight emotions, Name step, docs, README, the switch-bar loop, then a full test, consistency, refactor and deploy pass.
 - **2026-11-23** (owner): Second push: 0.11.0 to 0.13.1 published as one clean commit on top of 0.8.5, because one local commit mentioned another project; the local archive branches of the step-by-step history were deleted 2026-11-24 at the owner's request (never pushed, not needed). Hosting moved to Vercel (F-81).

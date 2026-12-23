@@ -52,9 +52,14 @@ export function stopsFor(tall: boolean): Stop[] {
   if (tall) return [
     { shot: 'top', at: 0, view: view('morning', { eye: [0, 1.5, 13.4], at: [0, 1, 0], fov: 30, shift: [0, -0.14] }) },
     { shot: 'top', at: 1, view: view('morning', { eye: [0, 1.7, 12.6], at: [0, 1, 0], fov: 30, shift: [0, -0.15] }) },
-    ...[-24, 14, 44, 8].flatMap((deg, i) => [0.06, 0.2].map(o => ({
-      shot: 'speak', at: i * 0.25 + o, view: view('day', { eye: around(deg, 11 - (i === 3 ? 0.8 : 0), 2.1 + i * 0.3), at: [0, 1, 0], fov: 30, shift: [0, -0.3] }),
-    }))),
+    { shot: 'listening', at: 0, view: view('day', { eye: around(-26, 10.6, 1.7), at: [0, 1, 0], fov: 30, shift: [0, -0.3] }) },
+    { shot: 'listening', at: 1, view: view('day', { eye: around(-20, 9.6, 1.6), at: [0, 1, 0], fov: 30, shift: [0, -0.3] }) },
+    { shot: 'thinking', at: 0, view: view('day', { eye: around(18, 7.6, 8.4), at: [0, 1, 0], fov: 30, shift: [0, -0.3] }) },
+    { shot: 'thinking', at: 1, view: view('day', { eye: around(34, 7.2, 8), at: [0, 1, 0], fov: 30, shift: [0, -0.3] }) },
+    { shot: 'searching', at: 0, view: view('day', { eye: around(44, 19, 4.2), at: [0, 1, 0], fov: 30, shift: [0, -0.3] }) },
+    { shot: 'searching', at: 1, view: view('day', { eye: around(54, 18, 4), at: [0, 1, 0], fov: 30, shift: [0, -0.3] }) },
+    { shot: 'speaking', at: 0, view: view('day', { eye: around(10, 11, 0.7), at: [0, 1, 0], fov: 30, shift: [0, -0.3] }) },
+    { shot: 'speaking', at: 1, view: view('day', { eye: around(4, 10.2, 0.6), at: [0, 1, 0], fov: 30, shift: [0, -0.3] }) },
     { shot: 'styles', at: 0, view: view('noon', { eye: [0, 24, 9], at: [0, 0.4, 0], fov: 33, shift: [0, 0.07], spread: 1, veins: 0.5 }) },
     { shot: 'styles', at: 1, view: view('noon', { eye: [0, 23.4, 8.4], at: [0, 0.4, 0], fov: 33, shift: [0, 0.07], spread: 1, veins: 0.5 }) },
     { shot: 'create', at: 0, view: view('gold', { eye: around(-18, 15, 2.6), at: [0, 1, 0], fov: 30, shift: [0, -0.65] }) },
@@ -67,9 +72,15 @@ export function stopsFor(tall: boolean): Stop[] {
   return [
     { shot: 'top', at: 0, view: view('morning', { eye: [0, 1.35, 9.6], at: [0, 1.02, 0], fov: 27, shift: [0, 0.02] }) },
     { shot: 'top', at: 1, view: view('morning', { eye: [0.4, 1.5, 8.9], at: [0, 1.02, 0], fov: 27, shift: [0, 0.02] }) },
-    ...[-30, 12, 46, 6].flatMap((deg, i) => [0.06, 0.2].map((o, j) => ({
-      shot: 'speak', at: i * 0.25 + o, view: view('day', { eye: around(deg + j * 4, [7.6, 7, 7.8, 6.6][i]!, [1.7, 2.7, 3.6, 1.5][i]!), at: [0, 1, 0], fov: 27, shift: [0.45, 0] }),
-    }))),
+    // Close, from above, far away, and down on the floor: four moments, four kinds of shot.
+    { shot: 'listening', at: 0, view: view('day', { eye: around(-30, 6.2, 1.5), at: [0, 1, 0], fov: 27, shift: [0.43, 0.02] }) },
+    { shot: 'listening', at: 1, view: view('day', { eye: around(-23, 5.6, 1.4), at: [0, 1, 0], fov: 27, shift: [0.43, 0.02] }) },
+    { shot: 'thinking', at: 0, view: view('day', { eye: around(12, 5.4, 6.6), at: [0, 1, 0], fov: 27, shift: [0, -0.24] }) },
+    { shot: 'thinking', at: 1, view: view('day', { eye: around(30, 5.1, 6.2), at: [0, 1, 0], fov: 27, shift: [0, -0.24] }) },
+    { shot: 'searching', at: 0, view: view('day', { eye: around(44, 17, 3.4), at: [0, 1, 0], fov: 27, shift: [0.42, 0.16] }) },
+    { shot: 'searching', at: 1, view: view('day', { eye: around(52, 15.6, 3.1), at: [0, 1, 0], fov: 27, shift: [0.42, 0.16] }) },
+    { shot: 'speaking', at: 0, view: view('day', { eye: around(12, 7.2, 0.62), at: [0, 1, 0], fov: 27, shift: [-0.46, 0.06] }) },
+    { shot: 'speaking', at: 1, view: view('day', { eye: around(4, 6.6, 0.55), at: [0, 1, 0], fov: 27, shift: [-0.46, 0.06] }) },
     { shot: 'styles', at: 0, view: view('noon', { eye: [0.6, 16.4, 9.4], at: [0, 0.4, 0], fov: 32, shift: [0, 0.16], spread: 1, veins: 0.55 }) },
     { shot: 'styles', at: 1, view: view('noon', { eye: [-0.6, 15.8, 8.6], at: [0, 0.4, 0], fov: 32, shift: [0, 0.16], spread: 1, veins: 0.55 }) },
     { shot: 'create', at: 0, view: view('gold', { eye: around(-24, 7.8, 2.0), at: [0, 1, 0], fov: 27, shift: [-0.42, 0.02] }) },

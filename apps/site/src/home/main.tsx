@@ -6,8 +6,9 @@ import { highlight } from '../components/Highlight';
 import { BUILT_INS, colorsOf, paletteLabel, type Colors } from '../palettes';
 import { ColorPicker } from '../ui/ColorPicker';
 import { BookIcon, EyeIcon, GitHubIcon, PauseIcon, PlayIcon, ResetIcon, XIcon } from '../ui/icons';
+import { Run } from './Run';
 import { World, type Role } from '../world/World';
-import { travel, type Cast, type Scene, type ShotId } from '../world/engine';
+import { SHOTS, travel, type Cast, type Scene, type ShotId } from '../world/engine';
 import { INSTALL, htmlCode, promptText, reactCode, type Made } from './code';
 import '../styles/base.css';
 import '../styles/home.css';
@@ -16,10 +17,7 @@ const base = import.meta.env.BASE_URL;
 const GITHUB = 'https://github.com/imjustinliao/Talking-Marble';
 const NAMES = BUILT_INS.map(paletteLabel);
 
-const NAV: { id: ShotId; label: string }[] = [
-  { id: 'speak', label: 'Speak' }, { id: 'styles', label: 'Styles' }, { id: 'create', label: 'Create' }, { id: 'palantir', label: 'Palantir' }, { id: 'guide', label: 'Guide' },
-];
-const DOING = [
+const DOING: { state: ShotId; word: string; line: string }[] = [
   { state: 'listening', word: 'Listening', line: 'You talk, and it leans in. Long, slow swells follow your voice.' },
   { state: 'thinking', word: 'Thinking', line: 'The colours wind up and fold faster while it works something out.' },
   { state: 'searching', word: 'Searching', line: 'It looks outward, ring after ring, until it finds the answer.' },
@@ -55,20 +53,17 @@ function Pick<T extends string>({ label, options, value, onPick, className = '' 
 }
 
 /** A shot: words behind the marble (`back`), and everything in front of it. */
-function Shot({ id, back, children, label }: { id: ShotId; back?: ReactNode; children: ReactNode; label: string }) {
+function Shot({ id, now, back, children, label }: { id: ShotId; now: ShotId; back?: ReactNode; children: ReactNode; label: string }) {
   return (
-    <section id={id} className={`shot shot--${id}`} aria-label={label}>
+    <section id={id} className={`shot shot--${id}`} aria-label={label} inert={id !== now}>
       {back && <div className="pane pane--back">{back}</div>}
       <div className="pane pane--front">{children}</div>
     </section>
   );
 }
 
-/** To a part of the page; Speak opens on its first word. */
-const visit = (id: string) => travel(id, id === 'top' ? 0 : id === 'speak' ? 0.125 : 0.5);
-
 function Home() {
-  const [scene, setScene] = useState<Scene>({ shot: 'top', step: 0, six: false, home: true, palantir: false, dark: false, live: true });
+  const [scene, setScene] = useState<Scene>({ shot: 'top', six: false, home: true, palantir: false, dark: false, live: true });
   const [chosen, setChosen] = useState(0);
   const [custom, setCustom] = useState<Colors | null>(null);
   const [look, setLook] = useState<Record<string, number>>({});
@@ -77,17 +72,17 @@ function Home() {
   const [eye, setEye] = useState('speaking');
   const [paused, setPaused] = useState(false);
   const [way, setWay] = useState<'ai' | 'react' | 'web'>('ai');
-  const { shot, step } = scene;
+  const { shot } = scene;
 
   const colors = useMemo(() => BUILT_INS.map((id, i) => (custom && i === chosen ? custom : colorsOf(id))), [custom, chosen]);
   const mine = colors[chosen]!;
   // What the marble is doing: the page's story, until the visitor changes it.
   const hero = useMemo<Role>(() => {
-    const state = shot === 'speak' ? DOING[step]!.state : shot === 'styles' || shot === 'palantir' ? 'idle' : voice ? 'speaking' : 'idle';
+    const state = DOING.some(d => d.state === shot) ? shot : shot === 'styles' || shot === 'palantir' ? 'idle' : voice ? 'speaking' : 'idle';
     const own = shot === 'create' || shot === 'guide';
     const presets: Record<string, OrbPreset> | undefined = Object.keys(look).length ? { [state]: look } : undefined;
     return { state, emotion: own ? feeling : null, presets, talks: state === 'speaking' || state === 'listening' };
-  }, [shot, step, voice, look, feeling]);
+  }, [shot, voice, look, feeling]);
   const cast = useMemo<Cast>(() => ({
     chosen, colors, paused, palantirInks: ['#9c1203', '#ff5c08', '#ffd27a'],
     talking: hero.state === 'speaking' ? 1 : hero.state === 'listening' ? 0.45 : 0,
@@ -95,20 +90,16 @@ function Home() {
   }), [chosen, colors, paused, hero.state, eye]);
   const made: Made = { palette: BUILT_INS[chosen]!, colors: custom, look, feeling };
 
-  // The page renders after load, so the browser's own jump to a link's #part missed it: make it now.
-  useLayoutEffect(() => { const id = location.hash.slice(1); if (id) visit(id); }, []);
+  // A link to one scene opens there; the address follows the scenes, so any of them can be shared.
+  useLayoutEffect(() => { const id = location.hash.slice(1) as ShotId; if (SHOTS.includes(id)) travel(id); }, []);
+  const first = useRef(true);
+  useEffect(() => { if (first.current) { first.current = false; return; } history.replaceState(null, '', shot === 'top' ? location.pathname : `#${shot}`); }, [shot]);
   useEffect(() => { document.documentElement.dataset.shot = shot; }, [shot]);
   useEffect(() => { document.documentElement.classList.toggle('night', scene.dark); }, [scene.dark]); // the ink turns when the light does
   const pick = useCallback((i: number) => { setChosen(i); setCustom(null); }, []);
   const talk = useCallback(() => setVoice(v => !v), []);
-  // A link to a part of the page takes the camera there.
-  const go = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    const id = e.currentTarget.hash.slice(1);
-    if (!id || e.metaKey || e.ctrlKey) return;
-    e.preventDefault();
-    visit(id);
-    history.replaceState(null, '', id === 'top' ? location.pathname : `#${id}`);
-  };
+  // A link to a scene takes the camera there.
+  const go = (e: React.MouseEvent<HTMLAnchorElement>) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); travel(e.currentTarget.hash.slice(1) as ShotId); };
   const tint = { '--m0': mine[0], '--m1': mine[1], '--m2': mine[2], '--m3': mine[3] } as CSSProperties;
 
   return (
@@ -116,46 +107,40 @@ function Home() {
       <a className="skip" href="#main">Skip to content</a>
       <World scene={scene} cast={cast} hero={hero} palantirState={eye} names={NAMES} onScene={setScene} onPick={pick} onHero={talk} />
 
-      <header className="nav" data-glass="">
-        <a className="nav__name" href="#top" onClick={go}>Talking Marble</a>
-        <nav aria-label="Page">
-          {NAV.map(n => <a key={n.id} href={`#${n.id}`} onClick={go} aria-current={shot === n.id ? 'location' : undefined}>{n.label}</a>)}
-        </nav>
+      <header className="top">
+        <a className="top__name" href="#top" onClick={go}>Talking Marble</a>
+        <button type="button" className="still" data-glass="" onClick={() => setPaused(p => !p)} aria-label={paused ? 'Play the motion' : 'Pause the motion'}>{paused ? <PlayIcon /> : <PauseIcon />}</button>
+        <a className="btn btn--solid" href="#guide" onClick={go}>Get it</a>
       </header>
-      <button type="button" className="still" data-glass="" onClick={() => setPaused(p => !p)} aria-label={paused ? 'Play the motion' : 'Pause the motion'}>{paused ? <PlayIcon /> : <PauseIcon />}</button>
+      <Run shot={shot} />
 
       <main id="main" tabIndex={-1}>
-        <Shot id="top" label="Talking Marble" back={<h1 className="title"><span>Talking</span> <span>Marble</span></h1>}>
+        <Shot now={shot} id="top" label="Talking Marble" back={<h1 className="title"><span>Talking</span> <span>Marble</span></h1>}>
           <div className="intro">
             <p className="lede">A living marble for anything you build that talks.</p>
-            <div className="row">
-              <a className="btn btn--solid" href="#guide" onClick={go}>Get it</a>
-              <a className="btn" data-glass="" href="#styles" onClick={go}>Styles</a>
+            <p className="intro__hint" aria-hidden="true">Scroll</p>
+          </div>
+        </Shot>
+
+        {DOING.map((d, i) => (
+          <Shot key={d.state} id={d.state} label={d.word} now={shot} back={<p className={`word word--${d.state}`} aria-hidden="true">{d.word}</p>}>
+            <div className={`said said--${d.state}`}>
+              {i === 0 && <p className="said__first">You always know what it’s doing.</p>}
+              <h2 className="sr-only">{d.word}</h2>
+              <p className="said__line">{d.line}</p>
             </div>
-          </div>
-        </Shot>
+          </Shot>
+        ))}
 
-        <Shot id="speak" label="It shows what your agent is doing" back={
-          <div className="words" aria-hidden="true">{DOING.map((d, i) => <span key={d.state} data-on={i === step || undefined}>{d.word}</span>)}</div>
-        }>
-          <div className="speak">
-            <h2 className="speak__title">You always know what it’s doing.</h2>
-            <p aria-live="polite"><span className="sr-only">{DOING[step]!.word}. {DOING[step]!.line}</span></p>
-            <div className="speak__lines" aria-hidden="true">{DOING.map((d, i) => <p key={d.state} data-on={i === step || undefined}>{d.line}</p>)}</div>
-            <Pick label="What the marble is doing" options={DOING.map(d => ({ id: d.state, label: d.word }))} value={DOING[step]!.state}
-              onPick={s => travel('speak', (DOING.findIndex(d => d.state === s) + 0.5) / DOING.length)} />
-          </div>
-        </Shot>
-
-        <Shot id="styles" label="Styles">
+        <Shot now={shot} id="styles" label="Styles">
           <div className="styles">
             <h2>Six, straight from the ground.</h2>
-            <p>Touch one to choose it. Its colours fill the stone, and it follows you down the page.</p>
+            <p>Touch one to choose it. Its colours fill the stone, and it comes along with you.</p>
           </div>
           <p className="styles__name" aria-live="polite">{custom ? 'Yours' : NAMES[chosen]}</p>
         </Shot>
 
-        <Shot id="create" label="Create your own">
+        <Shot now={shot} id="create" label="Create your own">
           <div className="create">
             <h2>Then make it yours.</h2>
             <div className="panel" data-glass="">
@@ -184,7 +169,7 @@ function Home() {
           </div>
         </Shot>
 
-        <Shot id="palantir" label="Palantir, a special edition" back={<p className="palantir__word" aria-hidden="true"><span>Palantir</span></p>}>
+        <Shot now={shot} id="palantir" label="Palantir, a special edition" back={<p className="palantir__word" aria-hidden="true"><span>Palantir</span></p>}>
           <div className="palantir">
             <h2><span className="sr-only">Palantir: </span>A seeing-stone, with a fire at its heart.</h2>
             <p>The special edition. Black crystal, real flame, and an Eye that turns to follow you.</p>
@@ -193,7 +178,7 @@ function Home() {
           </div>
         </Shot>
 
-        <Shot id="guide" label="Guide">
+        <Shot now={shot} id="guide" label="Guide">
           <div className="guide">
             <h2>Put it in what you’re building.</h2>
             <Pick label="How you build" options={[{ id: 'ai', label: 'AI' }, { id: 'react', label: 'React' }, { id: 'web', label: 'HTML' }]} value={way} onPick={setWay} />

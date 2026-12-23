@@ -1,6 +1,5 @@
-// The film camera. The scroll only chooses the scene; the camera then makes one move there in its own time, starting
-// and stopping softly however fast the page was scrolled. Changing the destination on the way bends the same move
-// (place, speed and acceleration all carry over), so there is never a cut, a jerk or a race through the scenes between.
+// The film camera: one move to each scene, in its own time, starting and stopping softly. Changing the destination on the
+// way bends the same move (place, speed and acceleration all carry over), so there is never a cut or a jerk.
 import type { View } from './views';
 
 /** A view as a flat list. The eye is kept as an angle, distance and height around what it looks at, so moves are arcs. */
@@ -21,11 +20,11 @@ export function viewOf(p: Pose): View {
   };
 }
 
-/** Seconds for a move: a turn of the head takes about two, a crossing to the far side of the room nearly three. */
+/** Seconds for a move: from a turn of the head to a crossing to the far side of the room. */
 export function lengthOf(a: Pose, b: Pose) {
   const by = (i: number, full: number) => Math.abs(a[i]! - b[i]!) / full;
   const far = Math.max(by(0, 1), by(1, 8), by(2, 14), Math.hypot(a[3]! - b[3]!, a[5]! - b[5]!) / 24, by(7, 1));
-  return 1.7 + 1.1 * Math.min(1, far);
+  return 1.5 + 0.7 * Math.min(1, far);
 }
 
 export function createFilm(start: Pose) {

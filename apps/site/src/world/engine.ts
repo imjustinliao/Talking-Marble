@@ -1,16 +1,17 @@
-// Runs the page: reads the scroll, directs the camera (film.ts), draws the world, and stands the real marbles (ordinary
+// Runs the page: takes one step a gesture (steps.ts), directs the camera (film.ts), draws the world, and stands the real marbles (ordinary
 // `<TalkingMarble>`s in the page) exactly where the scene says they are. React only hears about changes that matter.
 import { hexToRgb } from './color';
 import { deviceTier } from '../perf';
 import { voiceLevel } from '../simulated';
 import { cameraOf, createWorld, floorAt, project, WAVE, type Ball, type Camera, type Pane } from './draw';
 import { createFilm, poseOf, viewOf, type Pose } from './film';
+import { listenForSteps } from './steps';
 import { PALANTIR, slotOf, stopsFor, type View } from './views';
 
-export const SHOTS = ['top', 'speak', 'styles', 'create', 'palantir', 'guide'] as const;
+export const SHOTS = ['top', 'listening', 'thinking', 'searching', 'speaking', 'styles', 'create', 'palantir', 'guide'] as const;
 export type ShotId = (typeof SHOTS)[number];
-/** What React needs to know: the shot in view, the step within `speak`, and which marbles are worth drawing. */
-export interface Scene { shot: ShotId; step: number; six: boolean; home: boolean; palantir: boolean; dark: boolean; live: boolean }
+/** What React needs to know: the scene, whether it is night, and which marbles are worth drawing. */
+export interface Scene { shot: ShotId; six: boolean; home: boolean; palantir: boolean; dark: boolean; live: boolean }
 /** What React tells the engine: which of the six is chosen, everyone's colours, and whether each voice is on. */
 export interface Cast { chosen: number; colors: string[][]; talking: number; palantirTalking: number; palantirInks: string[]; paused: boolean }
 
@@ -30,15 +31,16 @@ export function startEngine(refs: { world: HTMLCanvasElement; balls: HTMLElement
   let inks: Ball['inks'][] = [], palInks: Ball['inks'] = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
   let W = 0, H = 0, tall = false, base = 0, small = 0, palBase = 0, quality = low ? 0.7 : 1;
   let shots: { id: ShotId; panes: HTMLElement[] }[] = [];
-  // Where the camera can stand: one mark a scene, four in `speak`. Each owns a stretch of the scroll (from, to), and
-  // has a start and an end pose; scrolling within the stretch only leans the camera from one toward the other.
-  let marks: { shot: ShotId; step: number; from: number; to: number; pose: Pose; lean: Pose }[] = [];
-  let mark = -1, film: ReturnType<typeof createFilm> | null = null, lean: Pose = [], leaning: Pose = [];
+  // Where the camera stands in each scene: the middle of a slow push from a start to an end pose, and half its length.
+  let marks: { shot: ShotId; pose: Pose; lean: Pose }[] = [];
+  let mark = -1, want = 0, since = 0; // the scene, the one asked for, and the seconds spent there
+  let upAt = 0; // when this scene's words were all up; 0 until they are
+  let queued: { by: number; at: number } | null = null; // a step asked for while this scene's words were still coming up
+  let film: ReturnType<typeof createFilm> | null = null, lean: Pose = [];
   const shown = new Map<ShotId, number>(); // how far each shot's words have come up, 0 to 1
   let glass: { el: HTMLElement; r: number; pane: HTMLElement | null }[] = [];
   let scene: Scene | null = null, camera: Camera | null = null;
-  let time = 0, last = 0, drawn = 0, spent = 0, raf = 0, dirty = 4, weak = false, rising = false, seenAt = -1, settle = 0;
-  let wasAt = 0, calm = 1, waited = 0, away = false; // how the page is being scrolled; `away`: past this scene already
+  let time = 0, last = 0, drawn = 0, spent = 0, raf = 0, dirty = 4, weak = false, rising = false;
   let landed: ShotId | null = null; // the scene whose words are up
   let opened = true; // the opening picture has its words from the first frame
   const focus = !low && matchMedia('(pointer: fine)').matches; // words come into focus; a blur is too dear for a phone
@@ -55,13 +57,9 @@ export function startEngine(refs: { world: HTMLCanvasElement; balls: HTMLElement
     shots = SHOTS.map(id => {
       return { id, panes: [...document.getElementById(id)!.querySelectorAll<HTMLElement>('.pane')] };
     });
-    marks = SHOTS.flatMap(id => {
-      const box = document.getElementById(id)!.getBoundingClientRect(), views = path.filter(s => s.shot === id).map(s => poseOf(s.view));
-      const n = views.length / 2, from = box.top + scrollY - H * 0.5, each = box.height / n;
-      return Array.from({ length: n }, (_, i) => {
-        const a = views[i * 2]!, b = views[i * 2 + 1]!;
-        return { shot: id, step: i, from: Math.max(0, from + each * i), to: from + each * (i + 1), pose: a.map((v, k) => (v + b[k]!) / 2), lean: a.map((v, k) => (b[k]! - v) / 2) };
-      });
+    marks = SHOTS.map(id => {
+      const [a, b] = path.filter(s => s.shot === id).map(s => poseOf(s.view)) as [Pose, Pose];
+      return { shot: id, pose: a.map((v, k) => (v + b[k]!) / 2), lean: a.map((v, k) => (b[k]! - v) / 2) };
     });
     if (wasTall !== tall) mark = -1; // another set of pictures: stand in the new one at once
     glass = [...document.querySelectorAll<HTMLElement>('[data-glass]')].map(el => ({ el, r: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, pane: el.closest('.pane') }));
@@ -80,35 +78,35 @@ export function startEngine(refs: { world: HTMLCanvasElement; balls: HTMLElement
   /** Never more than 1.5 device pixels a CSS pixel: past that the eye gains nothing in soft light. */
   function fit() { const k = Math.min(devicePixelRatio || 1, low ? 1.25 : 1.5) * quality; world?.resize(Math.round(W * k), Math.round(H * k)); }
 
-  /** Moves the camera on by `dt`: toward the scene the scroll has chosen, in the camera's own time. */
+  /** Moves the camera on by `dt`: to the scene asked for, in its own time, then slowly closer for as long as you stay. */
   function direct(dt: number, still: boolean): View {
-    let next = 0;
-    while (next < marks.length - 1 && scrollY >= marks[next + 1]!.from) next++;
-    // While the page races past, the words go but the camera waits for the scroll to slow, so it never sets off toward a
-    // scene that is only being passed. Never longer than 0.9 s.
-    const pace = Math.abs(scrollY - wasAt) / H / Math.max(dt, 0.001);
-    wasAt = scrollY; calm = pace > 1.5 ? 0 : calm + dt; waited = next === mark ? 0 : waited + dt;
-    away = mark >= 0 && marks[next]!.shot !== marks[mark]!.shot;
-    if (film && mark >= 0 && !still && next !== mark && calm < 0.09 && waited < 0.9) next = mark;
-    const m = marks[next]!;
-    const along = still ? 0 : clamp((scrollY - m.from) / (m.to - m.from)) * 2 - 1, k = 1 - Math.exp(-dt / 0.28);
+    const m = marks[want]!, k = 1 - Math.exp(-dt / 0.5);
+    if (want !== mark) since = 0; else if (!cast.paused) since += dt;
+    const push = m.lean.map(v => (still ? 0 : v * (2 * step(0, 16, since) - 1)));
     if (!film || mark < 0 || still) {
-      const opening = !film && !still && next === 0;
+      const opening = !film && !still && want === 0;
       film ??= createFilm(m.pose);
       film.cut(m.pose);
-      lean = leaning = m.lean.map(v => v * along);
+      lean = push;
       if (opening) { // the first picture settles in, from a little further back
         const far = [...m.pose]; far[0]! -= 0.22; far[1]! += 1.6; far[2]! += 0.7;
         film.cut(far); film.go(m.pose, 2.2);
       }
-    } else if (next !== mark) film.go(m.pose);
-    if (mark !== next) { mark = next; away = false; }
-    leaning = leaning.map((v, i) => v + (m.lean[i]! * along - v) * k);
-    lean = lean.map((v, i) => v + (leaning[i]! - v) * k);
+    } else if (want !== mark) film.go(m.pose);
+    mark = want;
+    lean = lean.map((v, i) => v + (push[i]! - v) * k);
     const pose = film.step(dt).map((v, i) => v + lean[i]!);
-    // At rest the camera still breathes, too slowly to notice.
+    // And it breathes, too slowly to notice.
     pose[0]! += Math.sin(time * 0.31) * 0.012; pose[2]! += Math.sin(time * 0.23) * 0.03;
     return viewOf(pose);
+  }
+  /** Every scene gets its moment (F-127): the next one cannot start until this one's words have been there to read. */
+  const ready = () => want === mark && upAt > 0 && performance.now() - upAt > 600;
+  /** Asks for a scene. */
+  function go(to: number) {
+    const next = Math.min(marks.length - 1, Math.max(0, to));
+    if (next === want) return;
+    want = next; dirty = Math.max(dirty, 2);
   }
 
   const place = (el: HTMLElement, q: ReturnType<typeof project>, size: number, seen: number, grow = 1) => {
@@ -127,8 +125,7 @@ export function startEngine(refs: { world: HTMLCanvasElement; balls: HTMLElement
     const still = reduce.matches;
     const leansToMouse = !cast.paused && Math.abs(px - ex) + Math.abs(py - ey) > 0.004;
     if (!cast.paused) { ex += (px - ex) * (1 - Math.exp(-gap / 260)); ey += (py - ey) * (1 - Math.exp(-gap / 260)); }
-    if (scrollY !== seenAt) { seenAt = scrollY; settle = 1.6; } else settle -= gap / 1000;
-    const moving = settle > 0 || !film || film.done < 1 || leansToMouse || rising;
+    const moving = want !== mark || queued !== null || !film || film.done < 1 || leansToMouse || rising;
     last = now;
     if ((still || cast.paused) && !moving && dirty <= 0) return;
     // At rest the light drifts at 30 frames a second; a journey gets every frame.
@@ -149,16 +146,14 @@ export function startEngine(refs: { world: HTMLCanvasElement; balls: HTMLElement
     if (!still && !tall) v = { ...v, eye: [v.eye[0] + ex * 0.45, v.eye[1] - ey * 0.22 * Math.min(1, v.eye[1]), v.eye[2]] };
     const c = (camera = cameraOf(v, W, H));
 
-    // The words stand still on the screen; only their light and focus change. They leave as the camera sets off and come
-    // up as it settles, so there are never words over a moving picture: first the great word, then the rest.
-    const live = new Set<HTMLElement>(), arrived = film!.done > 0.6;
-    // Between the four of `speak` the frame stays and only the word changes (home.css).
-    if (away) landed = null;
-    else if (landed !== at.shot) landed = still || arrived || (opened && at.shot === 'top') ? at.shot : null;
+    // One scene's words at a time: the last ones lose focus as the camera sets off, the next find it while it is still
+    // gliding in, the great word first. They never travel.
+    const live = new Set<HTMLElement>();
+    if (landed !== at.shot) landed = still || film!.done > 0.28 || (opened && at.shot === 'top') ? at.shot : null;
     rising = false;
     for (const s of shots) {
       const goal = s.id === landed ? 1 : 0, was = shown.get(s.id) ?? goal;
-      const o = still ? goal : clamp(goal ? was + dt / 1.1 : was - dt / 0.45);
+      const o = still ? goal : clamp(goal ? was + dt / 0.65 : was - dt / 0.35);
       if (o !== goal) rising = true;
       shown.set(s.id, o);
       for (const p of s.panes) {
@@ -171,6 +166,8 @@ export function startEngine(refs: { world: HTMLCanvasElement; balls: HTMLElement
       }
     }
     if (opened && film!.done >= 1) opened = false;
+    if (shown.get(at.shot) !== 1) upAt = 0; else upAt ||= performance.now();
+    if (queued && ready()) { const { by, at: when } = queued; queued = null; if (now - when < 1200) go(want + by); }
     const panes: Pane[] = [];
     for (const g of glass) {
       if (g.pane && !live.has(g.pane)) continue;
@@ -196,7 +193,7 @@ export function startEngine(refs: { world: HTMLCanvasElement; balls: HTMLElement
     const palantir = place(refs.palantir, pq, palBase, pq ? step(0.25, 0.75, v.night) : 0, BOX);
     balls.push({ x: PALANTIR[0], y: PALANTIR[1], z: PALANTIR[2], r: PALANTIR[1], inks: palInks, clear: 0 });
 
-    const next: Scene = { shot: at.shot, step: at.shot === 'speak' ? at.step : scene?.step ?? 0, six, home, palantir, dark: v.night > 0.5, live: world !== null && !world.failed };
+    const next: Scene = { shot: at.shot, six, home, palantir, dark: v.night > 0.5, live: world !== null && !world.failed };
 
     if (world) {
       const ok = world.draw({ view: v, width: W, height: H, time, balls, panes, wave, touch }, stoneSide);
@@ -228,6 +225,8 @@ export function startEngine(refs: { world: HTMLCanvasElement; balls: HTMLElement
     const at = floorAt(camera, e.clientX, e.clientY, W, H);
     if (at) touch = [at[0], at[1], 0];
   };
+  const deaf = listenForSteps({ by: n => { if (ready()) go(want + n); else queued = { by: n, at: performance.now() }; }, end: last => go(last ? marks.length - 1 : 0) });
+  travel = id => go(SHOTS.indexOf(id));
   const observer = new ResizeObserver(measure);
   observer.observe(document.getElementById('main')!);
   addEventListener('resize', measure);
@@ -245,14 +244,11 @@ export function startEngine(refs: { world: HTMLCanvasElement; balls: HTMLElement
     },
     remeasure: measure,
     dispose() {
-      cancelAnimationFrame(raf); observer.disconnect();
+      cancelAnimationFrame(raf); observer.disconnect(); deaf();
       removeEventListener('resize', measure); removeEventListener('pointermove', onPointer); removeEventListener('pointerdown', onPress);
     },
   };
 }
 
-/** Goes to a shot (0 to 1 along it). The page is there at once; the camera takes its own time, straight there. */
-export function travel(id: string, along = 0.5) {
-  const el = document.getElementById(id);
-  if (el) scrollTo({ top: Math.max(0, el.offsetTop + el.offsetHeight * along - innerHeight * 0.5), behavior: 'instant' });
-}
+/** Takes the camera to a scene. Set by the engine when it starts. */
+export let travel: (id: ShotId) => void = () => {};

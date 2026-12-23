@@ -116,7 +116,7 @@ try {
   const home = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 });
   await home.goto(`http://127.0.0.1:${port}/`);
   await home.locator('html[data-world="on"]').waitFor();
-  await home.addStyleTag({ content: '.nav, .still, .intro .row { display: none !important } .intro { justify-content: center; text-align: center; bottom: 34px } .lede { max-width: none; font-size: 25px } .title { padding-bottom: 9vh }' });
+  await home.addStyleTag({ content: '.top, .run, .intro__hint { display: none !important } .intro { justify-content: center; text-align: center; bottom: 34px } .lede { max-width: none; font-size: 25px } .title { padding-bottom: 9vh }' });
   await home.evaluate(() => dispatchEvent(new Event('resize')));
   await home.waitForTimeout(3500);
   const cardPng = join(tmp, 'card.png');
