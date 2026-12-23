@@ -223,7 +223,7 @@ function Home() {
 
         <Shot now={shot} id="palantir" label="Palantir, a special edition" back={<p className="palantir__word" aria-hidden="true"><span>Palantir</span></p>}>
           <div className="palantir">
-            <h2><span className="sr-only">Palantir: </span>The special edition. A <span className="whole">seeing-stone</span> with a fire at its heart.</h2>
+            <h2><span className="sr-only">Palantir: </span>The special edition. <span className="whole">A seeing-stone</span> with a fire at its heart.</h2>
             <Dock label="The Palantir" here={shot === 'palantir'} groups={[
               { id: 'state', label: 'State', now: nameOf(eye), panel: <Options options={STATE_PICKS} value={eye} onPick={setEye} line={PALANTIR_LINES[eye]} /> },
               { id: 'feeling', label: 'Feeling', now: nameOf(eyeFeeling), panel: <Options options={EMOTION_PICKS} value={eyeFeeling} onPick={setEyeFeeling} line={lineOf(eyeFeeling)} /> },

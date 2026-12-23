@@ -6,7 +6,7 @@ The handoff note for the next session, agent or account. Keep it short; newest e
 ## Now
 
 - **Phase**: Building <!-- Setup · Building · Shipping · Live · Paused -->
-- **Milestone**: 0.25.0, the redesign (F-120) with its motion written again from nothing (F-130), and the Palantir (F-119), in owner review. Live site: still 0.19.6, the dark one. npm: `talking-marble@0.1.0`
+- **Milestone**: 0.25.1, the redesign (F-120) with its motion written again from nothing (F-130), and the Palantir (F-119), in owner review. Live site: still 0.19.6, the dark one. npm: `talking-marble@0.1.0`
 - **Next action**: the owner tries scrolling at http://localhost:5173, then says go live: merge `redesign/light` into `main` and push. Then the owner publishes `talking-marble@0.2.0` (adds the Palantir) from `packages/react`: `pnpm publish --access public`, npm 2FA
 - **In flight**: branch `redesign/light`, local only
 

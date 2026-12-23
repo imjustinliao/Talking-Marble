@@ -357,7 +357,7 @@ test('reduced motion: stills instead of travel. No WebGL: every word and marble 
 });
 
 // The page does not scroll, so anything that falls off a small screen would be lost for good.
-for (const [name, w, h] of [['a low laptop window', 1280, 620], ['a phone on its side', 844, 390], ['a small phone', 375, 667], ['a laptop', 1366, 768]] as const) {
+for (const [name, w, h] of [['a low laptop window', 1280, 620], ['a phone on its side', 844, 390], ['a small phone', 375, 667], ['a narrow window', 454, 775], ['a narrow tall window', 520, 900], ['a laptop', 1366, 768]] as const) {
   test(`${name}: every control can be reached and is not under another`, async ({ page }) => {
     test.setTimeout(60_000);
     await page.setViewportSize({ width: w, height: h });

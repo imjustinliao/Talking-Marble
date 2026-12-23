@@ -42,7 +42,7 @@ export function startStage(refs: { world: HTMLCanvasElement; balls: HTMLElement[
 
   function measure() {
     const wasTall = tall;
-    W = root.clientWidth; H = innerHeight; tall = W / H < 0.9; short = tall && H < 740;
+    W = root.clientWidth; H = innerHeight; tall = W / H < 0.9; short = tall && H < 800;
     const frames = Object.fromEntries(SCENES.map(id => [id, frameOf(id, tall, cast.state, short)])) as Record<SceneId, View>;
     poses = Object.fromEntries(SCENES.map(id => [id, poseOf(frames[id])])) as Record<SceneId, Pose>;
     if (wasTall !== tall) talk = null; // another set of pictures: stand in the new one at once
