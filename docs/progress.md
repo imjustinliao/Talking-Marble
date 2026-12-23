@@ -36,7 +36,7 @@ Statuses: proposed · approved · in progress · in review · done
 | ID | Owner's request (short) | Status | Commit |
 |----|-------------------------|--------|--------|
 | F-137 | It is hard to know the dial can be turned; keep its design, make it more intuitive | built 0.28.0: it goes round by itself until touched; a sweep across the marble turns it, a flick carries on | |
-| F-136 | The Palantir should be more real, and in our theme | approved | |
+| F-136 | The Palantir should be more real, and in our theme | built 0.30.0: polished crystal that mirrors a Greek colonnade at dusk, a burning edge to the pupil instead of a cut one, deeper fire without speckle; the same GPU cost | |
 | F-135 | A finer marble at every size, wherever it is integrated, still fast | built 0.29.0: a new material: ribbons and pools like a glass marble, colours mixed in OKLab so nothing turns grey, no grain, a whole circle down to 20 px; about 2.5 times less GPU work (720 px: 510 → 200 µs); the reference frames re-recorded | |
 | F-134 | Responsive: things overlap on small windows | built 0.28.0: one layout for upright screens, one for a phone on its side; a test goes through every scene, state and emotion at nine sizes | |
 | F-133 | The 0.26 site rejected: pills, dots, puffy letters, cheap glass, everything condensed, a marble like dirty teeth. Again from scratch, components first; sharp corners, lines, shapes, real photographs; Greek, minimal, nature | prototype approved ("build it all"); built 0.28.0 | |

@@ -124,7 +124,7 @@ Below 48 CSS pixels the marble gets its own tuning, by `k = clamp((48 − size) 
 
 The special edition (F-119): the same states, emotions, springs, audio level, sizes and rendering rules, with its own shader (`shader/palantir.frag.glsl`) and presets (`presets/palantir.json`: `colors`, `base`, `states`, `emotions`). It is an exception to *One material*: here a state may change what the stone shows.
 
-It is a solid ball of dark crystal, drawn in 3D: the view ray bends into the glass and marches front to back through a volume of fire and haze (12 to 32 steps, by the stone's size in device pixels), meeting the Eye on the way. All its noise comes from one 32³ repeating texture of random RGBA (`uNoise`, seeded xorshift 1234567, the same everywhere). Each 2 × 2 block of pixels starts its rays a quarter step apart and is averaged.
+It is a solid ball of dark crystal, drawn in 3D: the view ray bends into the glass and marches front to back through a volume of fire and haze (12 to 28 steps: the stone's diameter in device pixels / 28, each step the mean of the two samples it joins, so the fire has no speckle), meeting the Eye on the way. The polished surface mirrors the hall it stands in, a colonnade at dusk in true perspective, by Fresnel's law: faint straight on, bright toward the edge. All its noise comes from one 32³ repeating texture of random RGBA (`uNoise`, seeded xorshift 1234567, the same everywhere). Each 2 × 2 block of pixels starts its rays a quarter step apart and is averaged.
 
 It reads the shared `speed`, `spin`, `rippleDirection` (the way the fire streams), `size`, `beat`, `shake`, `reactivity`, `brightness` and `halo` (the light outside the glass), and adds:
 

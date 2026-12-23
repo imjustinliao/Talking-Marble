@@ -65,7 +65,7 @@ describe('the Palantir edition (packages/core/spec.md › Palantir)', () => {
   it('spends fewer samples on fewer pixels', () => {
     const steps = (css: number, side: number) => run('idle', { css, side }).u.uSteps;
     expect(steps(32, 64)).toBe(12);
-    expect(steps(320, 640)).toBe(32);
+    expect(steps(320, 640)).toBe(28);
     expect(steps(320, 320)).toBeLessThan(steps(320, 640)!);
   });
   it('takes its own parameters in your presets, clamped, and ignores the rest', () => {

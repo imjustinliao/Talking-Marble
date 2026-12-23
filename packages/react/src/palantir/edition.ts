@@ -83,7 +83,7 @@ function createLook(host: HTMLElement): EditionLook {
       gaze[0] = gx; gaze[1] = gy;
       out.uFrame = frame;
       // Fewer pixels need fewer samples: a 40 px stone, or one drawn smaller under load, costs a third of a large one.
-      out.uSteps = Math.round(Math.min(32, Math.max(12, side / frame / 13)));
+      out.uSteps = Math.round(Math.min(28, Math.max(12, side / frame / 14)));
       out.uTime = time;
       out.uTurn = turn;
       out.uStream = stream;

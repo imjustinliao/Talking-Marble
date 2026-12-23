@@ -6,7 +6,7 @@
 // - Fire: a volume marched front to back through the globe, flames and smoke hiding what is behind them.
 // - Eye: three curved shells that turn with the gaze, so its flames shift against each other as it looks about.
 // - Aura: once it burns hard, wisps of its light slip through the glass and wind round it.
-// - Room: a dark hall, faintly mirrored on the crystal.
+// - Room: a colonnade at dusk, mirrored on the polished crystal: faint straight on, bright toward the edge (Fresnel).
 // Noise comes from one small 3D texture (four values a read), which keeps the march cheap on phones.
 // Uniforms are defined in core/spec.md > Palantir. Colors arrive in linear light.
 precision highp float;
@@ -84,6 +84,20 @@ vec3 aces(vec3 x) { return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) 
 vec3 srgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - .055, step(.0031308, c)); }
 float grainAt(vec2 p) { vec3 q = fract(p.xyx * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 
+// The hall it stands in, as polished glass mirrors it: dusk between the columns on the left, in true perspective, a far
+// glimmer of the same on the right, and dark stone.
+vec3 hall(vec3 d) {
+  float left = step(d.x, 0.0), away = max(abs(d.x), .001);
+  float along = d.z / away, up = d.y / away;                          // where the ray meets the wall of columns
+  float beat = along * 1.25 + .1, blur = min(fwidth(beat), .5) + .07;
+  float open = smoothstep(.24 - blur, .24 + blur, abs(fract(beat) - .5)); // the gaps; each column is wider than its gap is
+  open *= smoothstep(-.30, .02, up) * smoothstep(1.42, .95, up);      // from the step to the beam above
+  open *= smoothstep(1.75, .5, abs(along + .25)) * smoothstep(.1, .5, away);
+  vec3 dusk = mix(vec3(1.0, .66, .46), vec3(.66, .80, 1.0), smoothstep(-.1, .8, up));
+  vec3 dark = mix(vec3(.040, .032, .034), vec3(.110, .135, .185), smoothstep(-.5, .8, d.y)); // the rim that lifts it off a black page
+  return dark + dusk * open * mix(.35, 2.9, left);
+}
+
 void main() {
   vec2 uv = vUv * uFrame;
   float radius = length(uv);
@@ -146,7 +160,7 @@ void main() {
       vec2 e = vec2(dot(at, ex), dot(at, ey));
       float sd = slit(e, h, w);
       if (k == 0) {                                         // torn, like a hole burnt through: its edge licks and shifts
-        torn = (noise4(vec3(e * 7.0, uStream * .45)).x - .5) * .15 + (noise4(vec3(e * 19.0, uStream * .8 + 4.0)).y - .5) * .06 * uFine;
+        torn = (noise4(vec3(e * 4.0, uStream * .45)).x - .5) * .055 + (noise4(vec3(e * vec2(9.0, 15.0), uStream * .8 + 4.0)).y - .5) * .045 * uFine;
         torn *= uRagged * min(1.0, w * 6.0);                // a narrow slit tears less, so it never breaks apart
       }
       sd += torn;
@@ -166,7 +180,7 @@ void main() {
       float wire = 1.0 - abs(2.0 * noise4(vec3(round * 3.4 + (fine.yz - .5) * .7 + seed, sd * 2.0 - uStream * .5)).z - 1.0);
       wire = pow(wire, 26.0) * smoothstep(size * .3, size * .7, sd) * (1.0 - smoothstep(.55, .82, length(e)));
       heat += wire * uBolt * (.8 + .8 * voice) * step(.5, float(k));
-      float black = k == 0 ? 1.0 - smoothstep(-.012 - px, .010 + px, sd) : 0.0;
+      float black = k == 0 ? 1.0 - smoothstep(-.030 - px, .016 + px, sd) : 0.0; // its edge smoulders, not cut
       if (k > 0) heat *= smoothstep(0.0, .07, min(sd, slitAt));        // nothing burns in front of the slit
       vec3 glow = burn(heat * (.8 + .32 * uHeat)) * (1.0 - black);
       float hide = max(black, clamp(heat * 1.5, 0.0, 1.0)) * smoothstep(0.0, .25, uEye);
@@ -188,12 +202,14 @@ void main() {
   float busy = uFire + uHeart + uHaze;
   if (busy > .004) {
     int steps = int(uSteps);
+    vec3 last = vec3(-1);
     for (int i = 0; i < 48; i++) {
       if (i >= steps || through < .02) break;
       if (!met && t > eyeAt) { light += through * eye.rgb; through *= 1.0 - eye.a; met = true; }
       vec3 p = n + dir * t;
       float r2 = dot(p, p);
-      vec3 f = fire(p);
+      vec3 here = fire(p), f = last.x < 0.0 ? here : (here + last) * .5;   // each step is the flame between two samples, not one point of it
+      last = here;
       float ember = uHeart * (exp(-r2 * 19.0) * 1.1 + exp(-r2 * 4.2) * .24) * (.03 + f.y * f.y * 3.4);
       vec3 glow = burn(f.x * (1.0 + .4 * voice)) * f.x * 3.4 + mix(uColor1, uColor2, clamp(ember * 1.4, 0.0, 1.0)) * ember * 4.2;
       float cloud = (pow(max(f.z - .16, 0.0), 2.0) * 13.0 + f.z * uHaze * .5) * (1.0 - .6 * uFire);         // the haze: pale cloud, catching the room's light
@@ -215,24 +231,15 @@ void main() {
   float facing = max(n.z, 0.0);
   float fresnel = .04 + .96 * pow(1.0 - facing, 5.0);
   float warmth = clamp(uHeart * .35 + uFire * .55 + uEye * .5, 0.0, 1.4) * uBrightness * (1.0 + .6 * voice);
-  vec3 color = uBase * (.35 + .65 * facing) + light;
+  vec3 color = uBase * (.35 + .65 * facing) + light * (1.0 - fresnel);
   float wall = pow(1.0 - facing, 2.4) * (1.0 - fresnel);
   color += uColor1 * wall * warmth * .3;
   color += uColor2 * warmth * .22 * pow(max(dot(n, normalize(vec3(.5, -.75, .32))), 0.0), 12.0) * (1.0 - facing * .4);
 
   color += edgeLight * .45;                                 // the wisps outside light the glass they leave
 
-  // The room, mirrored.
-  vec3 back = reflect(view, n);
-  float sky = smoothstep(-.35, 1.0, back.y);
-  vec3 room = vec3(.055, .085, .135) * sky + vec3(.010, .013, .020);
-  float window = max(dot(back, normalize(vec3(-.74, .62, .1))), 0.0);
-  room += vec3(.30, .42, .58) * pow(window, 5.0) * .34;
-  room += vec3(.16, .22, .32) * pow(max(dot(back, normalize(vec3(.93, .12, -.36))), 0.0), 7.0);
-  color += room * (fresnel * 1.9 + .014) * uGlass;
-  // A long soft gloss on the shoulder, as on any polished ball.
-  vec2 g = mat2(.80, .60, -.60, .80) * (n.xy - vec2(-.50, .60));
-  color += vec3(.72, .84, 1.0) * exp(-pow(abs(g.x) * 3.7, 3.0) - pow(abs(g.y + g.x * g.x * .75) * 19.0, 2.0)) * .22 * uGlass;
+  // The room, mirrored: faint where you look straight in, bright toward the edge, as glass does.
+  color += hall(reflect(view, n)) * fresnel * uGlass * (1.0 - .35 * uFire);
   vec3 film = aces(color);
   film = max(mix(vec3(dot(film, vec3(.2126, .7152, .0722))), film, 1.14), 0.0);  // richer reds, deeper blacks
   film *= mix(film, vec3(1), .72) ;
