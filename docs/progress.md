@@ -6,7 +6,7 @@ The handoff note for the next session, agent or account. Keep it short; newest e
 ## Now
 
 - **Phase**: Live <!-- Setup · Building · Shipping · Live · Paused -->
-- **Milestone**: both films in one player, buttons with signs, a calmer first screen (F-142, F-143), 0.32.0. The owner asked for it to go live (2026-12-22). `talking-marble@0.2.0` is on npm; this milestone changes only the site
+- **Milestone**: both films in one player, buttons with signs, a calmer first screen (F-142, F-143), 0.32.0, are live since 2026-12-22 (https://talking-marble.vercel.app/), checked there on a laptop and a phone size: both films play and switch, no errors; the README's film links serve the new films. One load right after the deploy stalled and never did again in 18 tries. `talking-marble@0.2.0` is on npm; this milestone changed only the site
 - **Next action**: the owner tries the site and both films on a real phone, then picks what is next
 - **In flight**: nothing
 
@@ -35,8 +35,8 @@ Statuses: proposed · approved · in progress · in review · done
 
 | ID | Owner's request (short) | Status | Commit |
 |----|-------------------------|--------|--------|
-| F-143 | The first screen's panel has too much text; buttons should be icons, a word or both; GitHub is its icon with "Repo", and the icon alone in the bar | built 0.32.0: one set of signs, the panel is a switch and one line, wider glass ribs behind it | |
-| F-142 | Put both launch films on the site, switched in the same player, in some sort of pop-up | built 0.32.0: a play circle beside each name opens one player for both | |
+| F-143 | The first screen's panel has too much text; buttons should be icons, a word or both; GitHub is its icon with "Repo", and the icon alone in the bar | built 0.32.0: one set of signs, the panel is a switch and one line, wider glass ribs behind it | 88e2951 |
+| F-142 | Put both launch films on the site, switched in the same player, in some sort of pop-up | built 0.32.0: a play circle beside each name opens one player for both | 88e2951 |
 | F-141 | State and emotion were separate views, so a pair was hard to choose; Create needs them too | built 0.31.0: one clock with two hands, both always in sight; the same clock in Create, and an emotion chosen there goes into the code | |
 | F-140 | The clock should move without a stop like a real one, and be easier to spot | built 0.31.0: a hand that sweeps 6 degrees a second, 60 marks, a bold crescent behind it, the word it is at grows | |
 | F-139 | Pressing one of the three in Install should open a pop-up with the whole prompt or code | built 0.31.0: the sheet, opening like a row of columns | |
