@@ -13,7 +13,7 @@ function scrolls(target: EventTarget | null, down: boolean) {
 export function listen(pager: Pager, count: number) {
   let last = -999, own = false; // `own`: this gesture belongs to something that scrolls by itself
   const onWheel = (e: WheelEvent) => {
-    if (e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // a pinch, or sideways
+    if (e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY) || (e.target as Element).closest?.('dialog')) return; // a pinch, sideways, or over the menu
     if (e.timeStamp - last > 130) own = scrolls(e.target, e.deltaY > 0);
     last = e.timeStamp;
     if (!own) pager.wheel(e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 800 : 1));
@@ -22,7 +22,7 @@ export function listen(pager: Pager, count: number) {
   let finger: { x: number; y: number; ours: boolean | null } | null = null, speed = 0, was = { y: 0, at: 0 };
   const reach = () => innerHeight * 0.62; // a swipe this long is a whole scene
   const onTouch = (e: TouchEvent) => {
-    const a = e.touches[0]!, off = e.touches.length > 1 || (e.target as Element).closest?.('input, .switch--wheel, [data-own]');
+    const a = e.touches[0]!, off = e.touches.length > 1 || (e.target as Element).closest?.('input, dialog, [data-own]');
     if (off && finger?.ours) pager.release(0);
     finger = off ? null : { x: a.clientX, y: a.clientY, ours: null };
     was = { y: a.clientY, at: e.timeStamp }; speed = 0;
@@ -46,7 +46,7 @@ export function listen(pager: Pager, count: number) {
 
   const onKey = (e: KeyboardEvent) => {
     const at = e.target as Element;
-    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || at.closest?.('input, pre, [role="slider"], [role="dialog"]')) return;
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || at.closest?.('input, dialog, [role="slider"]')) return;
     if (e.key === ' ' && at.closest?.('button, a')) return;
     const way = e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey) ? 1 : e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === ' ' ? -1 : 0;
     if (way) { e.preventDefault(); pager.by(way); }

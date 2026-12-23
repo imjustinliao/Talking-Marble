@@ -1,9 +1,9 @@
 // What the page is about, in one line: it leaves the statue's lips, and reaches the marble. When the marble speaks, the
 // line is its voice; at rest it is as straight as a ruler.
 import { useEffect, useRef } from 'react';
-import { calm, ease, onTick } from '../kit/tick';
+import { calm, ease, onTick } from '../parts/tick';
 import { voiceLevel } from '../simulated';
-import { pen, strong, tick } from './draw';
+import { pen, strong, tick } from '../parts/draw';
 import { ui } from './stage';
 
 export function Speech({ lips }: { lips: () => { x: number; y: number } | null }) {

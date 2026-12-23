@@ -23,7 +23,7 @@ vec3 shot(sampler2D t, vec4 fit, vec4 flow, vec4 span, vec4 shade, vec2 p, float
     float at = uTime * flow.w + noise(uv * 3.) * .7, f = fract(at), g = fract(at + .5);
     c = mix(textureLod(t, uv - d * (f - .5), lod).rgb, textureLod(t, uv - d * (g - .5), lod).rgb, abs(f * 2. - 1.));
   } else c = textureLod(t, uv, lod).rgb;
-  return c * (1. - shade.z) * (1. - shade.x * smoothstep(.34, 0., p.y)) * (1. - shade.y * smoothstep(.42, 1., p.y));
+  return c * (1. - shade.z) * (1. - shade.x * smoothstep(.34, 0., p.y)) * (1. - shade.y * smoothstep(shade.w, 1., p.y));
 }
 void main(){
   vec2 px = st * uRes, p = st; float blur = 0., shine = 0., inside = 0., k = uMix;
@@ -97,7 +97,7 @@ export function createSky(canvas: HTMLCanvasElement) {
     gl!.activeTexture(gl!.TEXTURE0 + unit); gl!.bindTexture(gl!.TEXTURE_2D, h.tex); gl!.uniform1i(u(`u${s}`), unit);
     gl!.uniform4f(u(`uFit${s}`), x, y, w, v); const f = p.flow;
     gl!.uniform4f(u(`uFlow${s}`), f?.to[0] ?? 0, f?.to[1] ?? 0, h.real ? f?.much ?? 0 : 0, f?.fast ?? 0);
-    gl!.uniform4f(u(`uSpan${s}`), f?.from ?? 0, f?.full ?? 1, Math.log2(Math.max(1, (w * h.w) / canvas.width)), p.lit); gl!.uniform4f(u(`uShade${s}`), p.shade[0], p.shade[1], p.shade[2], 0);
+    gl!.uniform4f(u(`uSpan${s}`), f?.from ?? 0, f?.full ?? 1, Math.log2(Math.max(1, (w * h.w) / canvas.width)), p.lit); gl!.uniform4f(u(`uShade${s}`), p.shade[0], p.shade[1], p.shade[2], p.shade[3] ?? 0.42);
   }
   return {
     /** Fetches a place before it is needed. */

@@ -1,0 +1,34 @@
+/* A page of scenes: the photograph behind, the marble over it, and words at its edges. Home and the Palantir's page.
+   Three layouts: wide; small (a phone or a tablet, upright); and short (a phone on its side). */
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+.root { position: fixed; inset: 0; color: var(--ink); transition: color .8s; }
+.scene { position: absolute; inset: 0; visibility: hidden; }
+.marble { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; } .marble > * { width: 100% !important; height: 100% !important; }
+[data-foot='light'] .foot { --ink: #fff; color: #fff; }
+/* The drawing under everything: the edges of six columns, as faint as pencil. */
+.plan { position: fixed; inset: var(--nav) var(--edge) 0; pointer-events: none; color: var(--ink); opacity: .16; transition: color .8s; background: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px calc((100% - 1px) / 6)); border-top: 1px solid; }
+.foot { position: absolute; left: var(--edge); right: var(--edge); bottom: 44px; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; pointer-events: none; } .foot :is(button, a) { pointer-events: auto; }
+.centre { position: absolute; left: 50%; top: calc(50% - 2px); width: min(36vw, 54vh, 100vh - 310px); translate: -50% -50%; } .under { position: absolute; left: 50%; bottom: 44px; translate: -50% 0; }
+.get .slot { position: absolute; left: 25%; top: 40%; width: min(24vw, 40vh); aspect-ratio: 1; translate: -50% -50%; } .get .flute { position: absolute; right: var(--edge); top: 50%; translate: 0 -50%; width: calc((100% - 2 * var(--edge)) / 2); }
+
+/* Small: one column. Each scene shares out the height it has: what is played with gets what the words leave. */
+@media (max-width: 38rem), (max-width: 52rem) and (min-height: 34.01rem) {
+  .plan { background: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px calc((100% - 1px) / 3)); }
+  .scene:not(.home) { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); grid-auto-rows: auto; gap: clamp(14px, 3vh, 26px); padding: var(--nav) var(--edge) max(28px, env(safe-area-inset-bottom)); }
+  .foot { position: static; flex-direction: column; align-items: flex-start; gap: clamp(16px, 2.6vh, 24px); } .home .foot { position: absolute; bottom: max(28px, env(safe-area-inset-bottom)); }
+  .centre { position: relative; left: 0; top: 0; width: 100%; translate: none; container-type: size; display: grid; place-items: center; } .under { position: static; translate: none; justify-self: center; }
+  /* Room at the sides for the two words beside the chosen one, above for the ticks and below for the word. */
+  .centre .dial { width: min(66vw, 144vw - 300px, 100cqh - 98px); translate: 0 -14px; } .dial [data-slot] { inset: 12%; }
+  .get .slot { position: static; translate: none; align-self: center; justify-self: center; height: min(48vw, 24vh, 100%); width: auto; } .get .flute { position: relative; right: 0; top: 0; translate: none; width: auto; }
+}
+@media (max-width: 38rem) and (max-height: 42rem) {
+  .rows button { padding-block: 11px; } .get .slot { grid-area: 2 / 1; justify-self: end; height: 92px; } .get .foot { grid-area: 2 / 1; align-self: center; } .get .flute { grid-row: 3; }
+}
+/* A tablet, or half a laptop: room for two things side by side. */
+@media (min-width: 38.01rem) and (max-width: 52rem) and (min-height: 34.01rem) { .foot { flex-direction: row; align-items: flex-end; } }
+/* Short: a phone on its side. The dial takes the height; its switch stands at the top left, over the name. */
+@media (min-width: 38.01rem) and (max-height: 34rem) {
+  .centre, .stone .centre { left: 52%; top: calc(50% + var(--nav) / 2 + 7px); width: min(36vw, 100vh - var(--nav) - 112px); } .under { left: var(--edge); top: calc(var(--nav) + 16px); bottom: auto; translate: none; } .foot { bottom: 24px; }
+  .rows button { padding-block: 12px; } .get .flute { top: calc(50% + var(--nav) / 2); } .get .slot { top: 42%; }
+}
+@media (min-width: 52.01rem) and (min-height: 34.01rem) { [data-foot='light'] .under { --ink: #fff; color: #fff; } }

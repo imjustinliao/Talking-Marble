@@ -1,11 +1,7 @@
 // The Palantir special edition (F-119): the element beside the marble on one engine, and its page.
-import { createRequire } from 'node:module';
-import { devices, type Locator, type Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../packages/react/test/page/fixture';
-import { trackErrors } from './site-helpers';
-
-// A site dev dependency, so resolved from apps/site/ (as site-page.spec.ts does).
-const { default: AxeBuilder } = createRequire(new URL('../apps/site/package.json', import.meta.url))('@axe-core/playwright') as typeof import('@axe-core/playwright');
+import { axe, fits, open, pick, resting, scene, SIZES, trackErrors, weakWords } from './site-helpers';
 
 const SITE = '/palantir/';
 /** Mean brightness (0–255) of the middle of an element, as painted. */
@@ -21,8 +17,6 @@ async function glow(page: Page, target: Locator) {
     return s / (px.length / 4);
   }, png);
 }
-const pick = (page: Page, group: string, name: string) =>
-  page.getByRole('radiogroup', { name: group, exact: true }).getByRole('radio', { name, exact: true, includeHidden: true }).evaluate(el => (el as HTMLElement).click());
 
 test('<palantir-marble> and <talking-marble> draw side by side from one WebGL context', async ({ page, testPage }) => {
   const errors = trackErrors(page);
@@ -76,36 +70,50 @@ test('reduced motion holds the stone still; without WebGL2 a picture of it stand
   expect(await glow(page, a)).toBeGreaterThan(20);
 });
 
-test('its page: the stone tells its own story, then obeys the switches; the code for React and HTML; axe clean', async ({ page }) => {
+test('its page: the stone tells its own story, then obeys the dial; one press copies the code for React or HTML', async ({ page, context }) => {
+  test.setTimeout(60_000);
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const errors = trackErrors(page);
-  await page.goto(SITE);
+  await open(page, SITE, 'Palantir');
   const stone = page.getByTestId('palantir').locator('[data-talking-marble]');
   await expect(stone).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
   await expect(stone).toHaveAttribute('data-state', 'connecting', { timeout: 10_000 });
-  await pick(page, 'State', 'Speaking');
+  await expect(page.getByText('A haze gathers')).toBeVisible();
+  await pick(page, 'Palantir', 'State', 'Speaking');
   await expect(stone).toHaveAttribute('aria-label', /^Palantir, speaking/);
-  await pick(page, 'Emotion', 'Surprised');
+  await expect(page.getByText('The Eye is on you')).toBeVisible();
+  await scene(page, 'Palantir').getByRole('radio', { name: 'Emotion' }).click();
+  await pick(page, 'Palantir', 'Emotion', 'Surprised');
   await expect(stone).toHaveAttribute('aria-label', /surprised/);
-  await expect(page.locator('figure.code pre')).toContainText('talking-marble/palantir');
-  await page.getByRole('radio', { name: 'HTML', exact: true }).click();
-  await expect(page.locator('figure.code pre')).toContainText('<palantir-marble');
+  await page.waitForTimeout(6000); // it no longer goes on by itself
+  await expect(stone).toHaveAttribute('data-state', 'speaking');
+  await page.getByRole('button', { name: 'Install' }).click();
+  await resting(page, 'Install');
+  for (const [name, has] of [['Prompt', 'seeing-stone'], ['React', "from 'talking-marble/palantir'"], ['HTML', '<palantir-marble']] as const) {
+    await scene(page, 'Install').getByRole('button', { name: new RegExp(`^${name}`) }).click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain(has);
+  }
   await expect(page.getByText(/Not affiliated/)).toBeVisible();
-  await page.waitForTimeout(1000); // the switch has turned, and its words have come and gone
-  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-  expect(results.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(', ')}`)).toEqual([]);
   expect(errors).toEqual([]);
 });
 
-for (const name of ['iPhone 13', 'iPad (gen 7)'] as const) {
-  test.describe(name, () => {
-    const { defaultBrowserType: _, ...device } = devices[name];
-    test.use(device);
-    test(`${name}: its page fits, no sideways scroll, the controls on the first screen`, async ({ page }) => {
-      await page.goto(SITE);
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-      const box = (await page.getByRole('radiogroup', { name: 'State', exact: true }).boundingBox())!;
-      expect(box.y + box.height).toBeLessThan(page.viewportSize()!.height);
-    });
+test('its page: axe clean and every word can be read, on a laptop and a phone', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [w, h] of [[1280, 800], [390, 844]] as const) {
+    await page.setViewportSize({ width: w, height: h });
+    for (const [path, name] of [[SITE, 'Palantir'], [`${SITE}#install`, 'Install']] as const) {
+      await page.goto('about:blank'); await open(page, path, name); await page.waitForTimeout(1200);
+      await axe(page, `${name} ${w}`); expect(await weakWords(page, `${name} ${w}`)).toEqual([]);
+    }
+  }
+});
+
+for (const [name, w, h] of SIZES) {
+  test(`its page on ${name} (${w} × ${h}): everything fits, whatever is chosen`, async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.setViewportSize({ width: w, height: h });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const [path, id] of [[SITE, 'Palantir'], [`${SITE}#install`, 'Install']] as const) { await page.goto('about:blank'); await open(page, path, id); await fits(page, id); }
   });
 }

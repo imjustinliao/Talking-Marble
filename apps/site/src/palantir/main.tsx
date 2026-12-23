@@ -1,80 +1,56 @@
-// The special edition's own page: the seeing-stone, what it shows, and the code to have one.
-import { StrictMode, memo, useEffect, useState } from 'react';
+// The special edition's own page: the seeing-stone close up, telling its story until you take over, then how to have one.
+import { StrictMode, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { PalantirMarble } from 'talking-marble/palantir';
-import '../kit/kit.css';
-import './palantir.css';
-import { FEELINGS, Field, STATE_CHOICES } from '../kit/choices';
-import { Backdrop } from '../kit/Backdrop';
-import { Code } from '../kit/Code';
-import { BookIcon } from '../kit/icons';
-import { Button, Copy, Switch } from '../kit/kit';
-import { DOCS, Foot, Top } from '../kit/Page';
-import { PALANTIR_LINES } from '../presets';
+import { INSTALL, PALANTIR_CODE, palantirPrompt } from '../parts/code';
+import { createFilm, slotIn, talks, type Film } from '../parts/film';
+import { Nav } from '../parts/Nav';
+import { Dial, Slab, useSmall, useTour, Words } from '../parts/parts';
+import { Rows } from '../parts/Rows';
+import { createStore } from '../parts/store';
+import { ON_DIAL, PALANTIR_LINES, TOUR } from '../presets';
 import { useSimulatedLevel } from '../simulated';
-import { NIGHT } from '../stone/worlds';
+import '../parts/parts.css';
+import '../parts/scenes.css';
+import './palantir.css';
 
-/** The story it tells by itself until you choose: a voice agent's turn, from sleep to speech. */
-const TOUR = ['idle', 'connecting', 'listening', 'thinking', 'searching', 'speaking'], BEAT_MS = 5200;
-const CODE = {
-  react: `import { PalantirMarble } from 'talking-marble/palantir';
+const RINGS = [{ value: 'state', label: 'State' }, { value: 'emotion', label: 'Emotion' }] as const;
+const stone = createStore({ scene: 0, state: 'idle', emotion: 'none', touring: true });
 
-<PalantirMarble
-  state={agentState}
-  audio={agentStream}
-  size={320}
-/>`,
-  html: `<script type="module">
-  import 'talking-marble/palantir/element';
-</script>
-
-<palantir-marble state="listening" size="320">
-</palantir-marble>`,
-} as const;
-type Way = keyof typeof CODE;
-const WAYS: { value: Way; label: string }[] = [{ value: 'react', label: 'React' }, { value: 'html', label: 'HTML' }];
-
-/** The stone, with a simulated voice where it hears one. On its own, so the voice re-renders nothing else. */
-const Stone = memo(function Stone({ state, emotion }: { state: string; emotion: string | null }) {
-  const level = useSimulatedLevel(state === 'listening' || state === 'speaking');
-  return <PalantirMarble state={state} emotion={emotion ?? undefined} level={level} watch label="Palantir" />;
-});
+function Stone() {
+  const { state, emotion } = stone.use(), level = useSimulatedLevel(talks(state));
+  return <div className="marble" data-marble="palantir" data-testid="palantir"><PalantirMarble state={state} emotion={emotion === 'none' ? undefined : emotion} level={level} watch label="Palantir" /></div>;
+}
 
 function Page() {
-  const [state, setState] = useState('idle'), [emotion, setEmotion] = useState<string | null>(null), [touring, setTouring] = useState(true), [way, setWay] = useState<Way>('react');
-  useEffect(() => {
-    if (!touring) return;
-    const t = setInterval(() => { if (!document.hidden) setState(s => TOUR[(TOUR.indexOf(s) + 1) % TOUR.length]!); }, BEAT_MS);
-    return () => clearInterval(t);
-  }, [touring]);
+  const root = useRef<HTMLDivElement>(null), sky = useRef<HTMLCanvasElement>(null), [film, setFilm] = useState<Film | null>(null), [ring, setRing] = useState<'state' | 'emotion'>('state'), s = stone.use(), small = useSmall();
+  useLayoutEffect(() => {
+    const f = createFilm(root.current!, sky.current!, {
+      hash: ['', 'install'], place: () => 'palantir', marbles: { palantir: n => slotIn(root.current!, n ? 'get' : 'stone') },
+      lamp: () => ({ id: 'palantir', colors: ['#ff5a1e', '#ff2a08'] }), state: () => stone.get().state, enter: scene => stone.set({ scene }),
+    });
+    setFilm(f); return () => f.stop();
+  }, []);
+  useTour(s.touring && s.scene === 0, TOUR, s.state, state => stone.set({ state }), s.state === 'idle' ? 2600 : 5200);
   return <>
-    <Backdrop world={NIGHT} lamp=".globe" />
-    <Top />
-    <main id="main" tabIndex={-1}>
-      <section className="see" aria-labelledby="title">
-        <div className="see__side" data-read>
-          <p className="see__kind">Special edition</p>
-          <h1 id="title" className="title">Palantir<span className="sr"> Marble</span></h1>
-          <p className="lead" aria-live="polite">{PALANTIR_LINES[state]}</p>
-          <Field name="State"><Switch label="State" wheel options={STATE_CHOICES} value={state} onPick={s => { setTouring(false); setState(s); }} /></Field>
-          <Field name="Emotion"><Switch label="Emotion" wheel options={FEELINGS} value={emotion} onPick={setEmotion} /></Field>
-        </div>
-        <div className="globe" data-testid="palantir"><Stone state={state} emotion={emotion} /></div>
-      </section>
-      <section className="use" aria-labelledby="use">
-        <div className="use__say" data-read>
-          <h2 id="use" className="title">Swap one tag</h2>
-          <p className="lead">The same states, feelings and settings as Talking Marble.</p>
-          <div className="row"><Copy text="npm i talking-marble" what="install command" lit>Install</Copy><Button href={DOCS} icon={<BookIcon />}>Docs</Button></div>
-        </div>
-        <div className="use__code"><Switch label="Code for" options={WAYS} value={way} onPick={setWay} /><Code title={way === 'react' ? 'React' : 'Any framework, or none'} code={CODE[way]} /></div>
-      </section>
-      <p className="fine" data-read>
-        A fan-made tribute to the seeing-stones of Middle-earth, drawn from scratch in code. Not affiliated with or
-        endorsed by the Tolkien Estate, Middle-earth Enterprises, Warner Bros. or Palantir Technologies.
-      </p>
-    </main>
-    <div className="end"><Foot /></div>
+    <canvas ref={sky} className="sky" aria-hidden="true" />
+    <div ref={root} className="root">
+      <div className="plan" />
+      <Nav at="palantir" />
+      <main>
+        <Stone />
+        <section className="scene stone" data-scene aria-label="Palantir">
+          <div className="centre" data-in="0"><Dial key={ring} label={ring === 'state' ? 'State' : 'Emotion'} options={ON_DIAL[ring]} value={s[ring]} onPick={v => stone.set({ [ring]: v, touring: false })} voice={talks(s.state)} turns={small} tours={s.touring}><i data-slot="stone" /></Dial></div>
+          <div className="under" data-in="2"><Words label="The dial shows" options={RINGS} value={ring} onPick={r => { stone.set({ touring: false }); setRing(r); }} /></div>
+          <div className="foot"><h1 data-in="1">Palantir</h1><div className="stone__say" data-in="3"><p key={s.state} aria-live="polite">{PALANTIR_LINES[s.state]}</p><Slab onClick={() => film?.pager.go(1)}>Install</Slab></div></div>
+        </section>
+        <section className="scene get" data-scene aria-label="Install">
+          <i className="slot" data-slot="get" /><div className="foot"><h2 data-in="0">Install</h2></div>
+          <Rows rows={[['Prompt', 'For Claude, Cursor or any AI', palantirPrompt], ['React', <code key="c">{INSTALL}</code>, PALANTIR_CODE.react], ['HTML', 'One tag, no build', PALANTIR_CODE.html]]} />
+          <p className="fine" data-in="2">A fan-made tribute to the seeing-stones of Middle-earth. Not affiliated with or endorsed by the Tolkien Estate, Middle-earth Enterprises, Warner Bros. or Palantir Technologies.</p>
+        </section>
+      </main>
+    </div>
   </>;
 }
 createRoot(document.getElementById('root')!).render(<StrictMode><Page /></StrictMode>);

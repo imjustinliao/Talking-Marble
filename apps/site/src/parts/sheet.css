@@ -1,0 +1,12 @@
+/* The parts by themselves */
+.sheet { position: fixed; inset: 0; color: var(--ink); overflow-y: auto; padding: 0 var(--edge) 64px; } .sheet header { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 24px; padding: 56px 0 40px; } .sheet h1 { font-size: clamp(56px, 8vw, 112px); }
+.sheet main { --rule: color-mix(in srgb, currentColor 26%, transparent); display: grid; grid-template-columns: repeat(12, 1fr); border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); }
+.part { position: relative; grid-column: span 4; min-height: 260px; display: grid; place-items: center; padding: 76px 32px 40px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); } .part > div { display: grid; justify-items: center; width: 100%; }
+.part:nth-child(4) { grid-column: span 12; min-height: 0; } .part--wide { grid-column: span 7; grid-row: span 2; } .part--wide ~ .part { grid-column: span 5; }
+.part h2 { position: absolute; left: 20px; top: 18px; font: var(--label); letter-spacing: var(--track); text-transform: uppercase; } .part h2 i { font: 400 20px/1 var(--display); letter-spacing: 0; margin-right: 12px; }
+.part__beads { display: flex !important; gap: 22px; justify-content: center; } .part__beads .bead { width: 30px; height: 30px; }
+.part__line { display: grid; width: 100%; grid-template-columns: auto 1fr; gap: 72px; align-items: center; }
+.part__dial { position: relative; width: min(100%, 380px) !important; } .part__dial .dial { width: 100%; } .part__marble { position: absolute; inset: 15%; pointer-events: none; } .part__marble > * { width: 100% !important; height: 100% !important; }
+.part .disc { width: min(100%, 230px); } .part .rows { width: 100%; }
+@media (max-width: 52rem) { .part, .part--wide, .part--wide ~ .part, .part:nth-child(4) { grid-column: 1 / -1; min-height: 200px; } .part__line { grid-template-columns: 1fr; justify-items: start; gap: 36px; } .part__line .rule { width: 100%; } .part__dial { width: min(100%, 250px) !important; } .part--wide { padding-inline: 60px; } }
+@media (max-width: 30rem) { .part__dial { width: 190px !important; } }

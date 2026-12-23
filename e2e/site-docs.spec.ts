@@ -1,9 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { expect, test, type Page } from '@playwright/test';
-import { trackErrors } from './site-helpers';
-
-const { default: AxeBuilder } = createRequire(new URL('../apps/site/package.json', import.meta.url))('@axe-core/playwright') as typeof import('@axe-core/playwright');
+import { expect, test } from '@playwright/test';
+import { axe, noWebGL, trackErrors } from './site-helpers';
 
 const core = (file: string) => readFileSync(new URL(`../packages/core/${file}`, import.meta.url), 'utf8');
 /** Every preset field, its range and its default, straight from packages/core (spec.md › Parameters and states.json). */
@@ -30,8 +27,9 @@ test('the docs page: real HTML, an index, every section, no console errors', asy
   for (const name of ['OpenAI Realtime', 'ElevenLabs Agents', 'LiveKit Agents']) await expect(page.getByRole('heading', { level: 3, name })).toBeVisible();
   await index.getByRole('link', { name: 'Recipes' }).click();
   await expect(page).toHaveURL(/#recipes$/);
-  // The bar is the name, back to the home page (F-31).
-  await expect(page.locator('.bar .brand')).toHaveAttribute('href', '/');
+  // The name at the top goes back to the home page (F-31), and the way round is the same as everywhere.
+  await expect(page.getByRole('link', { name: 'Talking Marble', exact: true })).toHaveAttribute('href', '/');
+  await expect(page.getByRole('navigation', { name: 'Pages' }).getByRole('link', { name: 'Docs' })).toHaveAttribute('aria-current', 'page');
   expect(errors).toEqual([]);
 });
 
@@ -78,25 +76,38 @@ test('the props table lists every prop of TalkingMarbleProps, with a description
   expect(row('audio')[1]).toBe('MediaStream | HTMLMediaElement | AudioNode');
 });
 
-for (const s of ['dark'] as const) {
-  test(`docs: axe clean, one column with the index on the side (top on phones), screenshots (${s})`, async ({ page }) => {
-    test.setTimeout(60_000);
-    for (const [w, h] of [[1280, 800], [375, 812]] as const) {
-      await page.setViewportSize({ width: w, height: h });
-      // As the page's other axe test: no transitions (the body's 0.25 s theme fade), so colours are final.
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.goto('/docs/');
-      await page.waitForTimeout(400);
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      expect(violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(' ')}`)).toEqual([]);
-      // No sideways scroll; the index beside the text on desktop, above it on phones.
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
-      const index = (await page.getByRole('navigation', { name: 'On this page' }).boundingBox())!;
-      const body = (await page.locator('.docs__body').boundingBox())!;
-      if (w > 860) expect(index.x + index.width).toBeLessThan(body.x);
-      else expect(index.y + index.height).toBeLessThanOrEqual(body.y);
-      await page.screenshot({ path: `test-results/site/docs-${w}-${s}.png` });
-      await page.screenshot({ path: `test-results/site/docs-${w}-${s}-full.png`, fullPage: true });
-    }
-  });
-}
+test('the window in the sheet shows the marble you try, in its own place; long code opens on request; copying says so', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/docs/#palettes');
+  const hole = page.locator('.hole');
+  for (const name of ['Ember', 'Ink']) { await hole.getByRole('radio', { name }).click(); await expect(hole.locator('.hole__name')).toHaveText(name); }
+  const code = page.getByRole('region', { name: 'LiveKit Agents' }), more = page.locator('figure', { has: code }).getByRole('button', { name: 'All of it' }), short = (await code.boundingBox())!.height;
+  await more.click();
+  expect((await code.boundingBox())!.height).toBeGreaterThan(short * 1.5);
+  await page.getByRole('button', { name: 'Copy LiveKit Agents' }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await code.textContent());
+});
+
+test('without WebGL the docs keep their photographs and every word', async ({ page }) => {
+  await noWebGL(page);
+  await page.goto('/docs/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect.poll(() => page.locator('canvas.sky').evaluate(e => getComputedStyle(e).backgroundImage)).toContain('/places/columns');
+});
+
+test('docs: axe clean, one column with the index on the side (top on phones), nothing scrolls sideways', async ({ page }) => {
+  test.setTimeout(60_000);
+  for (const [w, h] of [[1280, 800], [820, 1180], [375, 812], [320, 568]] as const) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.emulateMedia({ reducedMotion: 'reduce' }); // no transitions, so colours are final
+    await page.goto('/docs/');
+    await page.waitForTimeout(400);
+    await axe(page, String(w));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
+    // No box on the page scrolls by itself either: code wraps, and tables become cards.
+    expect(await page.evaluate(() => [...document.querySelectorAll('main pre, main .table')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.getAttribute('aria-label')))).toEqual([]);
+    const index = (await page.getByRole('navigation', { name: 'On this page' }).boundingBox())!, body = (await page.locator('.prose').boundingBox())!;
+    if (w > 1024) expect(index.x + index.width).toBeLessThan(body.x); else expect(index.y + index.height).toBeLessThanOrEqual(body.y);
+    await page.screenshot({ path: `test-results/site/docs-${w}.png` });
+  }
+});

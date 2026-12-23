@@ -1,114 +1,26 @@
-/* The home page: one window, six scenes laid out in it. Each scene says where its marble goes (data-slot); the stage moves it. */
-html:has(.home) { height: 100%; overflow: hidden; overscroll-behavior: none; }
-.home, .home main { outline: none; } .home { position: fixed; inset: 0; overflow: hidden; }
-.marble { position: absolute; left: 0; top: 0; aspect-ratio: 1; pointer-events: none; will-change: transform; } .marble > * { display: block !important; }
-[data-slot] { display: block; aspect-ratio: 1; pointer-events: none; }
+.speech { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.home__say { display: grid; gap: 22px; justify-items: start; padding-bottom: 10px; } .home__say p { font-size: 20px; line-height: 1.35; max-width: 12em; text-wrap: balance; }
+.home .slot { position: absolute; left: 69%; top: 41%; width: min(27vw, 46vh); aspect-ratio: 1; translate: -50% -50%; }
+.scene > .index { position: absolute; right: var(--edge); top: calc(50% - 2px); translate: 0 -50%; }
+.create__two { position: absolute; left: var(--edge); right: var(--edge); top: 46%; translate: 0 -50%; display: grid; grid-template-columns: 1fr 1fr; justify-items: center; align-items: center; } .create__two > * { width: min(30vw, 50vh); } .create__two .slot { aspect-ratio: 1; }
+.rules { display: grid; gap: clamp(6px, 2.6vh, 26px); }
+/* Between a tablet and a laptop the marbles go by their colours alone; the name is written large at the foot. */
+@media (min-width: 52.01rem) and (max-width: 64rem), (max-height: 34rem) { .index button::before { display: none; } .index span { position: absolute; width: 1px; overflow: hidden; clip-path: inset(50%); } .index [aria-checked='true'] .bead { outline: 1px solid var(--ink); outline-offset: 4px; } }
 
-/* The bar: a name, where you are, and the code. */
-.top { position: absolute; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 1.25rem var(--edge); pointer-events: none; } .top > * { pointer-events: auto; }
-.nav { position: absolute; z-index: 6; top: 1.4375rem; left: 50%; transform: translateX(-50%); } .nav .switch__track { --h: 2.875rem; } .nav .switch__item { font-size: var(--t-small); padding: 0 1.05rem; } .nav .dots { display: none; }
-
-.scene { --top: 6rem; --foot: 2.5rem; position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 27.5rem) minmax(0, 1fr); align-items: center; column-gap: clamp(2rem, 6vw, 7rem); padding: var(--top) var(--edge) var(--foot); }
-.scene:not([data-was]):not(.scene--home) { visibility: hidden; }
-.side { display: flex; flex-direction: column; align-items: flex-start; gap: var(--gap); min-width: 0; width: 100%; } .side .title { margin-bottom: 0.1em; }
-.show { position: relative; height: 100%; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; }
-.show__marble { width: min(100%, 62vh, 40rem); }
-.pair { display: flex; gap: 2.5rem; } .pair .field { width: auto; } .pair .toggle { margin-top: 0.375rem; }
-
-/* Home: the name, with the marble for the dot of its i */
-.scene--home { grid-template-columns: 1fr; align-items: end; --foot: clamp(2rem, 6vh, 4.5rem); }
-.giant { grid-area: 1 / 1; justify-self: start; font-size: 0; } .giant .title { display: block; font-size: var(--t-giant); line-height: 0.86; letter-spacing: -0.045em; white-space: nowrap; }
-.giant__i { position: relative; } .giant__i i { position: absolute; width: 0.86em; left: 50%; bottom: calc(100% - 0.36em); transform: translateX(-41%); }
-.intro { grid-area: 1 / 1; justify-self: end; width: min(21rem, 27vw); display: grid; gap: 1.1rem; padding-bottom: 0.6rem; }
-.does { display: flex; flex-wrap: wrap; gap: 0 0.6rem; font-weight: 500; } .does span { color: rgb(255 255 255 / 0.8); transition: color 0.5s, text-shadow 0.5s; } .does [data-on] { color: #fff; text-shadow: 0 0 1.1em rgb(255 255 255 / 0.75); }
-
-/* Choose */
-.scene--choose { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .scene--choose .title { justify-self: center; padding-top: 2vh; }
-.picks { display: flex; justify-content: space-between; align-items: center; padding-bottom: 3vh; width: 100%; max-width: 100rem; justify-self: center; }
-.pick { position: relative; width: min(14.8vw, 34vh, 17rem); border-radius: 2rem; color: #fff; transform: translateY(calc(sin(var(--i) * 72deg) * -8vh)); }
-.pick i { width: 100%; } .pick span { display: block; margin-top: 1.1rem; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; text-align: center; }
-.pick:focus-visible { outline-offset: 0.75rem; }
-[data-lens] .pick { cursor: none; }
-.lens { position: absolute; z-index: 6; left: 0; top: 0; width: 7.5rem; height: 7.5rem; border-radius: 50%; overflow: hidden; pointer-events: none; display: grid; place-items: center; box-shadow: 0 14px 34px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.22); }
-.lens canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lens::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 50% 50%, rgb(0 0 0 / 0.34), rgb(0 0 0 / 0.12) 62%, transparent 74%); box-shadow: inset 1.5px 2px 2px rgb(255 255 255 / 0.95), inset -1.5px -2px 3px rgb(255 255 255 / 0.6), inset 0 0 22px rgb(255 255 255 / 0.4); }
-.lens span { position: relative; z-index: 1; font-weight: 600; font-size: 1.0625rem; color: #fff; }
-
-/* Customize */
-.scene--customize .title { font-size: clamp(3.25rem, min(8vw, 14vh), 7.5rem); }
-.scene--customize .show { grid-template-rows: minmax(0, 1fr) auto; } .scene--customize .show__marble, .demo { grid-area: 1 / 1; }
-.turn { display: flex; align-items: center; gap: 1rem; font-weight: 500; font-variant-numeric: tabular-nums; } .turn > span { min-width: 3.2rem; text-align: center; }
-.demo__card { position: relative; width: 25rem; max-width: 100%; border-radius: 2rem; padding: 1.5rem; display: grid; gap: 0.7rem; } .demo { max-width: 100%; } .demo p { line-height: 1.4; } .demo small { display: block; font-size: var(--t-small); color: var(--say-2); font-weight: 400; }
-.demo__head { display: flex; gap: 0.9rem; align-items: center; font-weight: 600; margin-bottom: 0.4rem; } .demo__head i { width: 3.75rem; }
-.bubble { max-width: 82%; padding: 0.7rem 1.05rem; border-radius: 1.35rem 1.35rem 1.35rem 0.4rem; background: rgb(255 255 255 / 0.16); } .bubble--me { justify-self: end; background: var(--lit); color: var(--ink); border-radius: 1.35rem 1.35rem 0.4rem 1.35rem; }
-.demo__type { display: flex; justify-content: space-between; align-items: center; margin-top: 0.4rem; height: 3rem; padding: 0 1.05rem; border-radius: 99px; background: rgb(0 0 0 / 0.24); color: var(--say-2); }
-.demo--call .demo__card { width: 20rem; justify-items: center; text-align: center; font-weight: 600; font-size: 1.25rem; gap: 1.25rem; padding: 2.25rem 1.5rem 1.75rem; } .demo--call i { width: min(13rem, 26vh); }
-
-/* Create, Guide, Palantir */
-.scene--create { grid-template-columns: minmax(0, 1fr) minmax(0, 27.5rem); }
-.mixer { width: 100%; display: grid; align-content: start; gap: 0.35rem; min-height: 17.6rem; }
-.drops { display: flex; gap: 1.1rem; margin-bottom: 0.9rem; padding: 0.3rem; } .drop { width: 3.25rem; height: 3.25rem; border-radius: 50%; box-shadow: inset 2px 3px 5px rgb(255 255 255 / 0.55), inset -2px -4px 7px rgb(0 0 0 / 0.18), 0 6px 14px rgb(0 0 0 / 0.24); transition: box-shadow 0.25s, transform 0.4s var(--move); }
-.drop[aria-checked="true"] { transform: scale(1.08); box-shadow: inset 2px 3px 5px rgb(255 255 255 / 0.55), inset -2px -4px 7px rgb(0 0 0 / 0.18), 0 0 0 3px #0003, 0 0 0 6px #fff; } @media (hover: hover) { .drop:not([aria-checked="true"]):hover { transform: scale(1.08); } }
-.scene--guide { grid-template-columns: minmax(0, 40rem) minmax(0, 1fr); } .scene--guide .show__marble { width: min(80%, 44vh, 26rem); }
-.sheet { width: 100%; border-radius: 1.75rem; } .sheet pre { height: min(20rem, 34vh); overflow: auto; padding: 1.4rem 1.6rem; font: 400 var(--t-code) / 1.65 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; border-radius: inherit; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.4) transparent; }
-.kind { font-weight: 500; color: var(--say-2); margin-bottom: calc(var(--gap) * -0.6); } .scene--palantir .show__marble { width: min(108%, 78vh, 50rem); } .scene--palantir .lead { min-height: 2.7em; }
-.under { position: absolute; right: var(--edge); bottom: 1.1rem; } .scene--palantir { --foot: 4rem; }
-
-@media (min-width: 1700px) { html { font-size: 18px; } }
-
-/* Short windows (a laptop with its bars, a small browser): the same two columns, closer together. */
-@media (max-width: 68rem) { .nav { left: auto; right: calc(var(--edge) + 4.25rem); transform: none; } }
-@media (max-height: 720px) and (min-width: 40.01rem) and (orientation: landscape) {
-  .scene { --top: 5.25rem; --foot: 1.75rem; } .scene--palantir { --foot: 3rem; } :root { --gap: 0.9rem; --h: 2.875rem; --t-title: clamp(2.5rem, 11vh, 4.5rem); }
-  .sheet pre { height: 30vh; } .mixer { min-height: 16rem; }
+@media (max-width: 38rem), (max-width: 52rem) and (min-height: 34.01rem) {
+  .home__say { padding: 0; } .home__say p { max-width: none; }
+  /* Under the lips, and always clear of the title. */
+  .home .slot { --m: min(33vw, 23vh); left: 73%; top: min(49%, 100% - 1.72 * min(21.5vw, 12.5vh) - 172px - .66 * var(--m)); width: var(--m); }
+  .create__two { position: static; translate: none; grid-template: minmax(0, 1fr) / 100%; container-type: size; align-content: center; row-gap: clamp(20px, 4vh, 36px); grid-template-rows: auto auto; }
+  .create__two .slot { width: min(40vw, 34cqh - 14px); } .create__two > .disc { width: min(66vw, 62cqh - 36px); margin: 14px; } .create__two > .rules { width: min(80vw, 420px); } .create h2 { display: none; } .create .under { justify-self: start; }
 }
-
-@media (max-height: 640px) and (min-width: 40.01rem) { .field .dots { display: none; } .slider { height: 2.25rem; } .mixer { min-height: 13.5rem; } .drops { margin-bottom: 0.3rem; } }
-
-/* One column: the name and the marble above, what you can change under your thumb, and the way round at the foot. */
-@media (max-width: 60rem) and (orientation: portrait), (max-width: 40rem) {
-  :root { --gap: clamp(0.7rem, 1.9vh, 1.5rem); --t-title: clamp(2.4rem, min(11.4vw, 7vh), 5.5rem); --t-giant: clamp(4rem, min(25.4vw, 21vh), 17rem); }
-  .nav { top: auto; left: 50%; right: auto; transform: translateX(-50%); bottom: max(1rem, env(safe-area-inset-bottom)); width: max-content; max-width: calc(100% - 2 * var(--edge)); } .nav .switch--wheel { width: min(27.5rem, 100vw - 2 * var(--edge)); } .nav .switch__track { --h: 3.25rem; } .nav .switch__item { font-size: clamp(0.8125rem, 3.85vw, var(--t-ui)); }
-  .top { padding: 0.9rem var(--edge); }
-  .scene, .scene--home, .scene--palantir { --top: 5rem; --foot: calc(5.75rem + env(safe-area-inset-bottom)); }
-  .scene:is(.scene--customize, .scene--guide, .scene--palantir) { display: flex; flex-direction: column; align-items: stretch; gap: var(--gap); } .side { display: contents; }
-  .side .title { margin: 0; } .show { flex: 1 1 0; min-height: 0; height: auto; order: 1; container-type: size; } .field, .pair, .side .row, .side .lead { order: 2; }
-  .show__marble { width: min(100cqw, 100cqh); } .scene--palantir .show__marble { width: min(100cqw, 110cqh); } .field { gap: 0.4rem; } .switch--wheel { width: 100%; }
-
-  .scene--home { grid-template-rows: 1fr auto; row-gap: clamp(1.5rem, 4vh, 3rem); } .giant { align-self: end; } .intro { grid-area: 2 / 1; justify-self: start; width: 100%; max-width: 30rem; padding: 0; gap: 0.8rem; }
-  .scene--choose { row-gap: 1rem; } .scene--choose .title { padding: 0; justify-self: start; }
-  .picks { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, minmax(0, 1fr)); height: 100%; gap: 0.75rem; padding: 0; justify-items: center; }
-  .pick { transform: none; width: 100%; height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; container-type: size; } .pick i { width: min(100cqw, 100cqh - 2.4rem); align-self: end; } .pick span { margin-top: 0.4rem; font-size: 1.0625rem; }
-  .pick:nth-child(odd) { padding-bottom: 0; }
-
-  .turn { position: absolute; inset: 0; justify-content: space-between; pointer-events: none; } .turn .btn { pointer-events: auto; } .turn > span { display: none; } .scene--customize .show__marble { width: min(100cqw - 9rem, 100cqh); } .scene--customize .title { font-size: var(--t-title); }
-  .pair { justify-content: space-between; gap: 1rem; } .side .switch:not(.switch--wheel) .switch__item { padding: 0 clamp(0.8rem, 3.6vw, 1.15rem); }
-
-  .scene--create { grid-template: auto minmax(0, 1fr) auto auto / auto minmax(0, 1fr); gap: var(--gap); align-items: center; } .scene--create .show { grid-area: 2 / 1 / auto / span 2; height: 100%; } .tabs { justify-self: end; } .mixer, .scene--create .row { grid-column: 1 / span 2; }
-  .mixer { min-height: 13.2rem; align-content: center; gap: 0.1rem; } .drops { margin: 0 0 0.4rem; justify-content: space-between; } .mixer--motion { grid-template-columns: 1fr 1fr; gap: 0.4rem 1.25rem; } .mixer--motion .slider { grid-template-columns: 1fr; gap: 0.2rem; height: auto; }
-
-  .scene--guide .show { position: absolute; right: var(--edge); top: calc(var(--top) - 0.4rem); width: calc(var(--t-title) * 1.35); height: calc(var(--t-title) * 1.35); } .sheet { order: 2; flex: 1 1 0; min-height: 0; } .sheet pre { height: 100%; padding: 1.1rem 1.25rem; } .scene--guide .lead { order: 1; }
-  .kind { margin: 0 0 calc(var(--gap) * -0.7); } .scene--palantir .side .title { padding-right: 7rem; } .scene--palantir .row { position: absolute; right: var(--edge); top: calc(var(--top) + 1.4rem); } .scene--palantir .lead { min-height: 0; order: 1; } .scene--palantir .show { order: 0; }
-  .under { position: static; order: 3; margin-bottom: -0.75rem; }
+@media (min-width: 38.01rem) and (max-width: 52rem) and (min-height: 34.01rem) {
+  .home .foot { align-items: flex-end; } .home__say p { max-width: 12em; } .home .slot { left: 72%; top: 44%; }
+  .create__two { grid-template: auto / 1fr 1fr; } .create__two .slot, .create__two > .disc, .create__two > .rules { width: min(38vw, 80cqh); } .create h2 { display: block; } .create .under { justify-self: center; }
+  .marbles .foot { flex-direction: column; align-items: flex-start; }
 }
-@media (max-width: 40rem) and (max-height: 720px) { .dots, .under { display: none; } :root { --h: 2.875rem; } .drop { width: 2.75rem; height: 2.75rem; } .mixer { min-height: 11.6rem; } }
-
-/* A phone on its side, and anything as shallow. */
-@media (max-height: 500px) and (min-width: 40.01rem) {
-  :root { --gap: 0.5rem; --h: 2.625rem; --h-s: 2.375rem; --t-title: 2.25rem; --t-ui: 0.9375rem; --t-giant: min(17vw, 38vh); --edge: max(1.25rem, env(safe-area-inset-left)); }
-  .scene, .scene--palantir { --top: 4.25rem; --foot: 1rem; column-gap: 2rem; } .top { padding: 0.5rem var(--edge); } .nav { top: 0.55rem; left: auto; right: calc(var(--edge) + 3.25rem); transform: none; } .nav .switch__track { --h: 2.5rem; } .nav .switch__item { padding: 0 0.75rem; }
-  .scene--customize .title { font-size: var(--t-title); } .field { grid-template-columns: 4.25rem 1fr; align-items: center; } .field .dots, .under { display: none; } .pair { gap: 1rem; } .pair .field:last-child { grid-template-columns: auto auto; } .pair .toggle { margin: 0; }
-  .show { grid-template-rows: 1fr; container-type: size; } .show__marble, .scene:is(.scene--palantir, .scene--guide) .show__marble { width: min(100cqw, 100cqh); } .scene--customize .show__marble { width: min(100cqw - 6.5rem, 100cqh); } .turn { position: absolute; inset: 0; justify-content: space-between; pointer-events: none; } .turn .btn { pointer-events: auto; } .turn > span { display: none; }
-  .scene--create .side { display: grid; grid-template-columns: auto 1fr; align-items: center; } .tabs { justify-self: end; } .mixer, .side .row { grid-column: 1 / span 2; } .side .title { margin: 0; }
-  .mixer { min-height: 9rem; gap: 0; } .slider { height: 2.25rem; } .drops { margin: 0; } .drop { width: 2.25rem; height: 2.25rem; } .mixer--motion { grid-template-columns: 1fr 1fr; gap: 0.2rem 1rem; } .mixer--motion .slider { grid-template-columns: 4rem 1fr; gap: 0.4rem; }
-  .sheet pre { height: 32vh; padding: 0.75rem 1rem; } .scene--guide .lead { display: none; } .kind { display: none; } .scene--palantir .lead { min-height: 0; font-size: 1rem; }
-  .intro { width: min(17rem, 32vw); gap: 0.5rem; } .does { display: none; } .pick { width: min(14.8vw, 44vh); } .pick span { margin-top: 0.5rem; font-size: 1rem; }
-}
-
-/* The chat and the call, by the room there is for them. */
-@media (max-width: 60rem), (max-height: 500px) { [data-view="chat"] .turn, [data-view="call"] .turn { display: none; } }
-@container (max-height: 26rem) { .demo__card { padding: 1rem; gap: 0.5rem; } .demo--chat .bubble:nth-of-type(3), .demo__type { display: none; } .demo__head { margin: 0; } .demo--call .demo__card { padding: 1.1rem; gap: 0.75rem; } .demo--call i { width: calc(100cqh - 11.5rem); max-width: 13rem; } }
-@container (max-height: 17rem) {
-  .demo__card { font-size: 0.9375rem; } .demo__head i { width: 3rem; } .demo--chat .bubble--me { display: none; } .demo--chat .bubble { max-width: none; }
-  .demo--call .demo__card { grid-template-columns: auto 1fr; column-gap: 1.25rem; text-align: left; justify-items: start; } .demo--call i { width: min(8.5rem, 100cqh - 2.5rem); grid-row: span 2; } .demo--call p { align-self: end; }
+@media (min-width: 38.01rem) and (max-height: 34rem) {
+  h1 { font-size: 22vh; } h2 { font-size: min(15vh, 7vw); } .home .slot { left: 55%; top: 42%; width: 38vh; } .home__say p { font-size: 18px; }
+  .marbles .foot > div { display: none; } .scene > .index { top: calc(50% + var(--nav) / 2); } .index button { padding: 7px 0; }
+  .create__two { top: 45%; padding-left: 90px; } .create__two > * { width: min(28vw, 46vh); } .rules { gap: 8px; }
 }

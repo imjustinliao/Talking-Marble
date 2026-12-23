@@ -1,17 +1,16 @@
 // Everything the marble does, for whoever wires it up.
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { DEVICES, FRAMEWORKS } from '../platforms';
-import { TalkingMarble, type PaletteName } from 'talking-marble';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import type { PaletteName } from 'talking-marble';
 import { preset, props } from 'virtual:docs-data';
-import { BUILT_INS, colorsOf, paletteLabel } from '../palettes';
+import { colorsOf } from '../palettes';
+import { Code } from '../parts/Snippet';
+import { GITHUB, Nav, X } from '../parts/Nav';
+import { Slab, useCopy } from '../parts/parts';
+import { INSTALL } from '../parts/code';
+import { DEVICES } from '../platforms';
 import { STATES } from '../presets';
-import { useSimulatedLevel } from '../simulated';
-import { Backdrop } from '../kit/Backdrop';
-import { Code } from '../kit/Code';
-import { Copy } from '../kit/kit';
-import { calm } from '../kit/tick';
-import { worldOf } from '../stone/worlds';
 import { Recipes } from './Recipes';
+import { Contents, Hole, Sky, Speaker } from './Ground';
 
 const QUICK_START = `import { TalkingMarble, type OrbState } from 'talking-marble';
 
@@ -111,94 +110,42 @@ function inline(text: string): ReactNode {
 const isValue = (value: string) => /^(['"].*['"]|-?[\d.]+|true|false|null)$/.test(value);
 const defaultCell = (value: string) => (!value ? '—' : isValue(value) ? <code>{value}</code> : value);
 
+/** A table; on a phone each row becomes a small card of its own, so nothing ever scrolls sideways. */
 function Table({ label, head, rows }: { label: string; head: string[]; rows: ReactNode[][] }) {
   return (
-    <div className="table-wrap" tabIndex={0} role="region" aria-label={label}>
-      <table>
-        <thead><tr>{head.map(h => <th key={h} scope="col">{h}</th>)}</tr></thead>
-        <tbody>{rows.map((cells, i) => <tr key={i}>{cells.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody>
+    <div className="table" role="region" aria-label={label}>
+      <table role="table">
+        <thead role="rowgroup"><tr role="row">{head.map(h => <th key={h} scope="col" role="columnheader">{h}</th>)}</tr></thead>
+        <tbody role="rowgroup">{rows.map((cells, i) => <tr key={i} role="row">{cells.map((c, j) => <td key={j} role="cell" data-head={head[j]}>{c}</td>)}</tr>)}</tbody>
       </table>
     </div>
-  );
-}
-
-const INSTALL = 'npm i talking-marble';
-const base = import.meta.env.BASE_URL;
-
-/** The section in view, for the index: the last heading above the upper third of the screen. */
-function useActiveSection(): string {
-  const [active, setActive] = useState<string>(SECTIONS[0][0]);
-  useEffect(() => {
-    const headings = SECTIONS.map(([id]) => document.getElementById(id)).filter((h): h is HTMLElement => !!h);
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const line = innerHeight / 3;
-      let current = headings[0]?.id ?? '';
-      for (const h of headings) if (h.getBoundingClientRect().top <= line) current = h.id;
-      // At the very bottom, the last section is the one being read.
-      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) current = headings.at(-1)?.id ?? current;
-      setActive(current);
-    };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
-    update();
-    addEventListener('scroll', onScroll, { passive: true });
-    addEventListener('resize', onScroll);
-    return () => { cancelAnimationFrame(frame); removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); };
-  }, []);
-  return active;
-}
-
-/** The o of the title, speaking with a simulated voice. Its own component, so only it re-renders with the voice. */
-function Letter({ colors }: { colors: readonly string[] }) {
-  const level = useSimulatedLevel(!calm());
-  return <i className="docs__o"><TalkingMarble state="speaking" level={level} palette={colors} decorative /></i>;
-}
-
-/** What is on the page, the part being read lit; the pill travels to it. */
-function Index() {
-  const active = useActiveSection(), pill = useRef<HTMLSpanElement>(null), list = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const a = list.current!.querySelector<HTMLElement>('[aria-current]'), p = pill.current!; if (!a) return;
-    p.style.height = `${a.offsetHeight}px`; p.style.width = `${a.offsetWidth}px`; p.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
-  }, [active]);
-  return (
-    <nav ref={list} className="docs__index" data-read aria-label="On this page">
-      <span ref={pill} className="docs__pill" data-glass="lit" aria-hidden="true" />
-      {SECTIONS.map(([id, label]) => <a key={id} href={`#${id}`} aria-current={active === id ? 'location' : undefined}>{label}</a>)}
-    </nav>
   );
 }
 
 export function Docs() {
   // The page renders after load, so the browser's own jump to a link's #section missed it: make it now.
   useEffect(() => { const id = decodeURIComponent(location.hash.slice(1)); if (id) document.getElementById(id)?.scrollIntoView(); }, []);
-  const [palette, setPalette] = useState<PaletteName>('pearl'), colors = colorsOf(palette), world = useMemo(() => worldOf(colors), [colors]);
+  const [lead, setLead] = useState<PaletteName>('pearl'), { done, copy } = useCopy(), colors = colorsOf(lead);
+  useEffect(() => { colors.forEach((c, i) => document.documentElement.style.setProperty(`--p${i}`, c)); }, [colors]);
   return (
-    <div className="docs">
-      <Backdrop world={world} lamp=".docs__o" />
-      <header className="docs__header" data-read>
-        <h1 className="title docs__title"><span className="sr">Docs</span><span aria-hidden="true">D<Letter colors={colors} />cs</span></h1>
-        <p className="lead">Everything the marble does, and how to wire it to your voice SDK.</p>
-      </header>
-      <Index />
-      <article className="docs__body">
-        <div className="prose">
+    <>
+      <Sky lead={lead} />
+      <div className="docs__top" data-ink="light">
+        <a className="skip" href="#main">Skip to content</a>
+        <Nav at="docs" />
+        <div className="docs__marble"><Speaker colors={colors} /></div>
+      </div>
+      <main id="main" className="docs" tabIndex={-1}>
+        <h1>Docs</h1>
+        <div className="docs__side"><Contents sections={SECTIONS} /></div>
+        <article className="prose">
           <h2 id="install">Install</h2>
+          <div className="get-it"><code>{INSTALL}</code><Slab onClick={() => copy('i', INSTALL)} label="Copy the install command">{done === 'i' ? 'Copied' : 'Copy'}</Slab></div>
           <p>
             One package, two ways in: the React component (React 18 or newer), and <code>&lt;talking-marble&gt;</code>, a Web
             Component for any web framework or plain HTML (<a href="#web-component">below</a>). No other dependencies: the marble is one
             WebGL2 canvas and Web Audio. It runs wherever a modern browser does: {DEVICES.join(', ').toLowerCase()}.
           </p>
-          <div className="install">
-            <ul className="platforms" aria-label="Works with">
-              {FRAMEWORKS.map(f => <li key={f}>{f}</li>)}
-            </ul>
-            <div className="install__cmd" data-glass="panel">
-              <code>{INSTALL}</code>
-              <Copy text={INSTALL} what="install command" lit small>Copy</Copy>
-            </div>
-          </div>
 
           <h2 id="quick-start">Quick start</h2>
           <p>Pass your agent&apos;s state and, if you have it, its audio. The orb eases between states and swells with the voice.</p>
@@ -223,17 +170,10 @@ export function Docs() {
 
           <h2 id="palettes">Palettes</h2>
           <p>
-            A palette is four colours: a ground and three pigments that swirl through it. Six are built in; try one here and
-            the page follows it. Or pass your own four, or make one on the home page with{' '}
-            <a href={`${base}#create`}>Create your own</a>, which writes the code for you.
+            A palette is four colours: a ground and three pigments that swirl through it. Six are built in; try them in the
+            window. Or pass your own four, or <a href="/#create">mix them on the home page</a>, which writes the code for you.
           </p>
-          <ul className="swatches" aria-label="Built-in palettes">
-            {BUILT_INS.map(id => (
-              <li key={id}><button type="button" className="swatch" aria-pressed={palette === id} onClick={() => setPalette(id)}>
-                <TalkingMarble size={64} state="idle" palette={colorsOf(id)} halo={false} decorative /><span>{paletteLabel(id)}</span>
-              </button></li>
-            ))}
-          </ul>
+          <Hole lead={lead} onPick={setLead} />
           <Code title="Palettes and halo" code={PALETTES} />
           <p>
             Colours are CSS hex (<code>#rgb</code> or <code>#rrggbb</code>); fewer than four are filled out with the ground. The
@@ -282,8 +222,8 @@ export function Docs() {
           />
           <p>
             How a state resolves: the resting values, then the built-in state, then your preset of the same name (so a preset named{' '}
-            <code>thinking</code> adjusts the built-in one). Unknown names show <code>idle</code>. The dials on the home page
-            write exactly this object.
+            <code>thinking</code> adjusts the built-in one). Unknown names show <code>idle</code>. The rules in
+            Create on the home page write exactly this object.
           </p>
           <Code title="Resting values" code={BASE} />
 
@@ -325,8 +265,9 @@ export function Docs() {
 
           <h2 id="recipes">Recipes</h2>
           <Recipes />
-        </div>
-      </article>
-    </div>
+        </article>
+        <footer className="docs__foot"><p>Open source, MIT © Justin Liao</p><nav aria-label="Follow"><a href={GITHUB}>GitHub</a><a href={X}>X</a></nav></footer>
+      </main>
+    </>
   );
 }

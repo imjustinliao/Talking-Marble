@@ -1,13 +1,13 @@
-export interface StateInfo { name: string; kind: 'state' | 'emotion'; line: string; pill?: string }
+export interface StateInfo { name: string; kind: 'state' | 'emotion'; line: string }
 
 /** Every state and emotion the page shows, with one plain line each. Emotions layer on a state (`emotion` prop). */
 export const STATES: StateInfo[] = [
   { name: 'idle', kind: 'state', line: 'At rest. The pigment flows slowly.' },
   { name: 'connecting', kind: 'state', line: 'A slow whirlpool and a steady beat while the session opens.' },
-  { name: 'listening', kind: 'state', line: 'Broad, calm veins. The user’s voice swells it.', pill: 'Listening…' },
-  { name: 'thinking', kind: 'state', line: 'Fast, fine and turning while the agent works.', pill: 'Thinking…' },
-  { name: 'searching', kind: 'state', line: 'The pattern streams out of a magnified centre while the agent looks something up.', pill: 'Searching…' },
-  { name: 'speaking', kind: 'state', line: 'The agent’s voice drives the motion and light.', pill: 'Speaking…' },
+  { name: 'listening', kind: 'state', line: 'Broad, calm veins. The user’s voice swells it.' },
+  { name: 'thinking', kind: 'state', line: 'Fast, fine and turning while the agent works.' },
+  { name: 'searching', kind: 'state', line: 'The pattern streams out of a magnified centre while the agent looks something up.' },
+  { name: 'speaking', kind: 'state', line: 'The agent’s voice drives the motion and light.' },
   { name: 'error', kind: 'state', line: 'Restless, with a hard beat and a short shake.' },
   { name: 'happy', kind: 'emotion', line: 'Quicker and brighter, with a bounce.' },
   { name: 'calm', kind: 'emotion', line: 'Slow, long swells.' },
@@ -19,12 +19,15 @@ export const STATES: StateInfo[] = [
   { name: 'muted', kind: 'emotion', line: 'Nearly still. It ignores audio.' },
 ];
 
-/**
- * The order the switch bars show them in (F-90: five at a time): the states a conversation spends most time in
- * first, then connecting and error; no emotion first, then the emotions from the most to the least used.
- */
-export const STATE_PICKS = ['idle', 'listening', 'thinking', 'searching', 'speaking', 'connecting', 'error'];
-export const EMOTION_PICKS: (string | null)[] = [null, ...STATES.filter(s => s.kind === 'emotion').map(s => s.name)];
+const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
+/** What stands round a dial: the seven states in the order a conversation meets them, and the feelings, none first. */
+export const ON_DIAL = {
+  state: STATES.filter(s => s.kind === 'state').map(s => ({ value: s.name, label: cap(s.name) })),
+  emotion: ['none', ...STATES.filter(s => s.kind === 'emotion').map(s => s.name)].map(value => ({ value, label: cap(value) })),
+};
+
+/** What a dial shows by itself until it is touched: a conversation, from hello to answer. */
+export const TOUR = ['idle', 'connecting', 'listening', 'thinking', 'searching', 'speaking'];
 
 /** What the Palantir does in each state, in a line. */
 export const PALANTIR_LINES: Record<string, string> = {

@@ -85,7 +85,7 @@ test('the head has complete, absolute link-preview and SEO tags', async ({ page 
   }
   expect(await meta('og:image:type')).toBe('image/jpeg');
   expect(await meta('og:video:type')).toBe('video/mp4');
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#16726c'); // the pour it opens on (F-132)
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#4d5659'); // the place it opens in (F-133)
 
   // Structured data parses and points at the repository.
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
@@ -162,7 +162,7 @@ test('every referenced file resolves, with sizes that match the tags and platfor
   expect(llms).toContain('npm i talking-marble');
   expect(await (await get(`${origin}/sitemap.xml`)).text()).toContain(`<loc>${SITE}docs/</loc>`);
   expect(llms).toContain(`${SITE}docs/#props`);
-  // The dev-only render page is not shipped.
-  expect((await request.get(`${origin}/media.html`)).status()).toBe(404);
+  // The dev-only pages are not shipped.
+  for (const dev of ['media.html', 'parts.html']) expect((await request.get(`${origin}/${dev}`)).status(), dev).toBe(404);
   expect(statSync(join(dist, 'index.html')).size).toBeGreaterThan(0);
 });

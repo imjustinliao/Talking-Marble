@@ -1,11 +1,13 @@
-/* The special edition: the stone beside what it can show, then the code. */
-html { background: #14121f; } main { outline: none; }
-.see { display: grid; grid-template-columns: minmax(0, 27.5rem) minmax(0, 1fr); align-items: center; column-gap: clamp(2rem, 6vw, 7rem); min-height: calc(100svh - 11rem); padding: 1rem var(--edge); }
-.see__side { display: grid; gap: var(--gap); min-width: 0; } .see__kind { font-weight: 500; color: var(--say-2); margin-bottom: calc(var(--gap) * -0.6); } .see .lead { min-height: 2.7em; }
-.globe { justify-self: center; width: min(100%, 78vh, 46rem); aspect-ratio: 1; }
-.use { display: grid; grid-template-columns: minmax(0, 27.5rem) minmax(0, 40rem); justify-content: space-between; align-items: center; gap: 2.5rem clamp(2rem, 6vw, 7rem); padding: clamp(4rem, 12vh, 8rem) var(--edge); }
-.use__say { display: grid; gap: var(--gap); } .use .title { font-size: clamp(2.5rem, 5vw, 4.5rem); } .use__code { display: grid; justify-items: start; gap: 1rem; } .use__code .code { width: 100%; } .use__code pre { min-height: 14rem; }
-.fine { max-width: 44rem; padding: 0 var(--edge); font-size: var(--t-small); color: var(--say-2); } .end { padding: 1.5rem var(--edge) 2rem; }
-@media (max-width: 60rem) { .see, .use { grid-template-columns: minmax(0, 1fr); } .see { min-height: 0; gap: 1rem; } .globe { order: -1; width: min(100%, 48vh); } .use__code pre { min-height: 0; } }
-/* On a phone the stone and its State switch share the first screen. */
-@media (max-width: 40rem) { .see { padding-top: 0; } .globe { width: min(84%, 37svh); } .see .title { font-size: 3.25rem; } }
+/* Closer than on the home page: the stone fills the middle of the screen. */
+.stone .centre { width: min(36vw, 60vh, 100vh - 310px); } .stone .dial [data-slot] { inset: 7%; } .stone h1 { font-size: clamp(60px, 8.4vw, 140px); }
+.stone__say { display: grid; justify-items: start; gap: 22px; width: 15.5em; } .stone__say p { font-size: 20px; line-height: 1.35; min-height: 2.7em; display: flex; align-items: flex-end; text-wrap: balance; animation: said .9s var(--out); }
+@keyframes said { from { opacity: 0; } }
+.fine { position: absolute; right: var(--edge); bottom: 44px; width: calc((100% - 2 * var(--edge)) / 2); font-size: 14px; line-height: 1.45; opacity: .9; text-wrap: pretty; }
+@media (min-width: 38.01rem) and (max-width: 64rem) { .stone__say { width: 10em; } }
+
+@media (max-width: 38rem), (max-width: 52rem) and (min-height: 34.01rem) { .stone h1 { font-size: min(18vw, 10vh); } .stone .centre { width: 100%; top: 0; } .fine { position: static; width: auto; font-size: 13px; } }
+@media (max-width: 38rem) { .stone__say { width: 100%; gap: 16px; } .stone__say p { align-items: flex-start; } }
+@media (max-width: 38rem) and (max-height: 42rem) { .get .fine { grid-row: 4; } }
+@media (max-width: 38rem) and (max-height: 46rem) { .stone__say { grid-template-columns: 1fr auto; align-items: end; } .stone__say p { font-size: 17px; min-height: 4.05em; align-items: flex-end; } }
+@media (min-width: 38.01rem) and (max-height: 34rem) { .stone h1, .get h2 { font-size: min(15vh, 6.4vw); } .stone .centre { left: 46%; top: calc(50% + var(--nav) / 2 + 7px); width: min(30vw, 100vh - var(--nav) - 112px); } .stone__say { width: 8em; gap: 14px; } .stone__say p { font-size: 16px; line-height: 1.25; } .fine { bottom: 12px; font-size: 12px; line-height: 1.35; } .get .flute { top: calc(50% + var(--nav) / 2 - 26px); } }
+@media (min-width: 38.01rem) and (max-width: 52rem) and (max-height: 34rem) { .stone .centre { left: 45%; width: min(25vw, 100vh - var(--nav) - 112px); } .stone__say p { display: none; } .stone__say { width: auto; } }

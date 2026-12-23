@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Code } from '../kit/Code';
+import { Code } from '../parts/Snippet';
 
 // Checked against each SDK's published types and official docs on 2026-11-23: @openai/agents-realtime 0.22.0,
 // @elevenlabs/react 1.24.0, @livekit/components-react 2.9.26 (with livekit-client 2.25.0). The report with every
@@ -213,10 +213,10 @@ export function Recipes() {
         APIs move quickly: check your SDK version&apos;s docs if a name differs.
       </p>
       {RECIPES.map(r => (
-        <div key={r.id}>
+        <div key={r.id} className="recipe">
           <h3 id={`recipe-${r.id}`}>{r.title}</h3>
           {NOTES[r.id]}
-          <Code title={r.title} code={withInstall(r)} />
+          <Code title={r.title} code={withInstall(r)} long />
           {AFTER[r.id]}
         </div>
       ))}

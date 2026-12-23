@@ -1,21 +1,24 @@
-// The six parts by themselves, live, on dark ground and on pale: /next.html?parts
+// The six parts by themselves, live, on dark ground and on pale: /parts.html (dev only, not in the build).
+import { createRoot } from 'react-dom/client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { emotions, states, TalkingMarble } from 'talking-marble';
-import { INSTALL } from '../home/code';
-import { calm, onTick } from '../kit/tick';
+import { INSTALL } from './code';
+import { calm, onTick } from './tick';
 import { colorsOf, type Colors } from '../palettes';
 import { useSimulatedLevel } from '../simulated';
-import { linear } from '../stone/worlds';
+import { linear } from './color';
 import { Bead, Dial, Disc, Frame, Rule, Slab, useCopy, Words } from './parts';
 import { PLACES } from './places';
 import { createSky } from './sky';
+import './parts.css';
+import './sheet.css';
 
 const GROUNDS = [{ value: 'columns', label: 'Stone' }, { value: 'ink', label: 'Night' }, { value: 'water', label: 'Water' }, { value: 'rose', label: 'Sand' }] as const;
 type Ground = (typeof GROUNDS)[number]['value'];
 const names = (all: object) => Object.keys(all).map(s => ({ value: s, label: s[0]!.toUpperCase() + s.slice(1) }));
 const Part = ({ letter, name, wide, children }: { letter: string; name: string; wide?: boolean; children: ReactNode }) => <section className={`part ${wide ? 'part--wide' : ''}`}><h2><i>{letter}</i>{name}</h2><div>{children}</div></section>;
 
-export function Parts() {
+function Parts() {
   const canvas = useRef<HTMLCanvasElement>(null), root = useRef<HTMLDivElement>(null), [ground, setGround] = useState<Ground>('columns'), now = useRef({ a: 'columns' as Ground, b: 'columns' as Ground, t: 1 }), { done, copy } = useCopy();
   const [state, setState] = useState('speaking'), [emotion, setEmotion] = useState('happy'), [ring, setRing] = useState<'state' | 'emotion'>('state'), [mine, setMine] = useState<Colors>(colorsOf('pearl')), [flow, setFlow] = useState(0.4), level = useSimulatedLevel(state === 'speaking' || state === 'listening');
   useEffect(() => { if (now.current.b !== ground) now.current = { a: now.current.b, b: ground, t: calm() ? 1 : 0 }; }, [ground]);
@@ -30,7 +33,7 @@ export function Parts() {
     return () => { stop(); sky.stop(); };
   }, []);
   return <><canvas ref={canvas} className="sky" aria-hidden="true" />
-    <div ref={root} className="root sheet" data-ink={PLACES[ground].ink}>
+    <div ref={root} className="sheet" data-ink={PLACES[ground].ink}>
       <header><h1>Parts</h1><Words label="Ground" options={GROUNDS} value={ground} onPick={setGround} /></header>
       <main>
         <Part letter="Α" name="Point"><div className="part__beads">{(['pearl', 'ember', 'lagoon', 'ink', 'rose', 'aurora'] as const).map(p => <Bead key={p} colors={colorsOf(p)} />)}</div></Part>
@@ -43,3 +46,4 @@ export function Parts() {
       </main>
     </div></>;
 }
+createRoot(document.getElementById('root')!).render(<Parts />);

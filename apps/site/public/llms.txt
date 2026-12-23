@@ -33,10 +33,9 @@ Key facts:
 
 ## Site
 
-- [Palettes](https://talking-marble.vercel.app/#choose): the six built-in palettes; press one to choose it
-- [Create your own](https://talking-marble.vercel.app/#create): four colours, four dials and a feeling, then copy the code
-- [Guide](https://talking-marble.vercel.app/#guide): install and usage with your marble, for React or the Web Component, and a prompt for your AI coding agent
-
+- [Marbles](https://talking-marble.vercel.app/#marbles): the six built-in palettes, each with all seven states and eight emotions
+- [Create your own](https://talking-marble.vercel.app/#create): four colours and four motion settings, then copy the code
+- [Install](https://talking-marble.vercel.app/#install): install and usage with your marble, for React or the Web Component, and a prompt for your AI coding agent
 - [Palantir Marble](https://talking-marble.vercel.app/palantir/): the special edition; try its states and emotions, copy the code
 - [Launch film](https://cdn.jsdelivr.net/gh/imjustinliao/Talking-Marble@main/apps/site/public/film/launch.mp4): 35 s, with sound, the marble through all seven states
 
