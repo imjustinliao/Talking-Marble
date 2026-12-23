@@ -76,15 +76,15 @@ describe('the motion model (packages/core/spec.md › Motion)', () => {
     const idle = run('idle', 1);
     expect(haloOpacityOf(idle.m, idle.x)).toBe(0.5);
   });
-  it('tunes small sizes: broader veins, less detail, no grain, more contrast', () => {
+  it('tunes small sizes: slightly broader veins, less detail', () => {
     expect(smallness(240)).toBe(0);
     expect(smallness(48)).toBe(0);
     expect(smallness(40)).toBe(0.5);
     expect(smallness(20)).toBe(1);
     const { m, x } = run('idle', 0);
     const small = uniformsOf(m, x, 1, false);
-    expect(small).toMatchObject({ uGrain: 0, uContrast: 1.12, uDetail: 0.25 });
-    expect(small.uScale).toBeCloseTo(0.84, 9);
+    expect(small).toMatchObject({ uDetail: 0.25 });
+    expect(small.uScale).toBeCloseTo(1.056, 9);
   });
 });
 

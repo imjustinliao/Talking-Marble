@@ -55,27 +55,25 @@ export function stepMotion(m: Motion, eased: Eased, target: OrbParams, rawLevel:
 
 /** The shader uniforms for this frame (spec › Uniforms); `k` is the small-size factor. */
 export function uniformsOf(m: Motion, x: Record<NumericKey, number>, k: number, still: boolean, out: Record<string, UniformValue> = {}) {
-  const scale = 1.2 * Math.pow(2, 1 - 2 * x.veins) * (1 - 0.3 * k);
+  const scale = 1.2 * Math.pow(2, 1 - 2 * x.veins) * (1 - 0.12 * k);
   const level = still ? 0 : m.level;
   out.uTime = m.time;
   out.uSwirl = m.swirl;
   out.uSpin = m.spin;
   out.uLevel = level;
   out.uWarp = 1 + 2.4 * x.turbulence;
-  out.uVoiceWarp = 2;
-  out.uVoiceBright = 0.45;
+  out.uVoiceWarp = 1.1;
+  out.uVoiceBright = 0.2;
   out.uScale = scale;
   out.uSoftness = Math.pow(2, 2 * x.softness - 1);
   out.uDetail = x.detail * (1 - 0.5 * k);
-  out.uGrain = 1 - k;
-  out.uContrast = 1 + 0.12 * k;
   out.uGlow = x.glow * (1 + 1.5 * m.pulse);
   out.uBrightness = x.brightness * (1 + 0.1 * m.pulse);
   out.uWaveAmp = 0.1 * x.waves;
   out.uWaveFreq = (2.2 * scale) / 1.2;
   out.uWaveTime = m.waveTime;
   out.uWaveAngle = 0.35;
-  out.uRippleAmp = 0.1 * x.ripples + 0.22 * level;
+  out.uRippleAmp = 0.1 * x.ripples + 0.12 * level;
   out.uRippleFreq = 8;
   out.uRipplePhase = m.ripplePhase;
   out.uVortex = x.whirl;

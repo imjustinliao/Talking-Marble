@@ -15,7 +15,9 @@ The platform-neutral contract. Every port (web, SwiftUI, React Native, Compose, 
 
 ## One material
 
-The marble's pigment, colors and lighting never change between states or emotions. A preset changes only energy (speed, folds, vein size), motion (the pattern moving like water, the whole marble moving) and brightness. `idle` is the reference orb exactly: every parameter at its `base` value gives the reference frame (the original orb's pigment and form under the softer light of F-104: less white highlight, sheen, rim and lift, so the pattern and its veins read through a subtle glow), pixel for pixel. The only way a preset changes color is its own `colors`.
+The marble's pigment, colors and lighting never change between states or emotions. A preset changes only energy (speed, folds, vein size), motion (the pattern moving like water, the whole marble moving) and brightness. `idle` is the reference orb exactly: every parameter at its `base` value gives the reference frame, pixel for pixel. 
+
+The material (F-135): ribbons and pools of three pigments over a ground, as in a glass marble. Four turning sine waves fold the space, and one vector noise of two octaves, read there, gives each pigment its field. Edges are crisp in one place and feathered in another, and finer the more pixels the marble has. Colors mix and shade in OKLab, so two pigments never meet in grey, shadow is a deeper color (on the ground, tinted by pigment 1), and a palette looks like the colors that were chosen: no film tone curve, only the brightest light rolls off. The light is soft: no hard highlight, a thin lit edge so the marble stands clear of a dark or a light page. At time 0 (the still frame of reduced motion) the pattern is already a well-composed one. The only way a preset changes color is its own `colors`.
 
 ## Colors
 
@@ -69,16 +71,14 @@ Each frame derives the shader's uniforms from the eased parameters (`k` is the s
 | `uTime`, `uSwirl`, `uSpin`, `uWaveTime`, `uRipplePhase`, `uScanPhase` | the clocks (Motion) | |
 | `uLevel` | `level` (0 with reduced motion) | 0 |
 | `uWarp` | `1 + 2.4 × turbulence` | 2.2 |
-| `uVoiceWarp`, `uVoiceBright` | 2, 0.45 | |
-| `uScale` | `1.2 × 2^(1 − 2 × veins) × (1 − 0.3k)` | 1.2 |
+| `uVoiceWarp`, `uVoiceBright` | 1.1, 0.2 | |
+| `uScale` | `1.2 × 2^(1 − 2 × veins) × (1 − 0.12k)` | 1.2 |
 | `uSoftness` | `2^(2 × softness − 1)` | 1 |
 | `uDetail` | `detail × (1 − 0.5k)` | 0.5 |
-| `uGrain` | `1 − k` | 1 |
-| `uContrast` | `1 + 0.12k` | 1 |
 | `uGlow` | `glow × (1 + 1.5 × pulse)` | 0 |
 | `uBrightness` | `brightness × (1 + 0.1 × pulse)` | 1 |
 | `uWaveAmp`, `uWaveFreq`, `uWaveAngle` | `0.1 × waves`, `2.2 × uScale / 1.2`, 0.35 rad | 0 |
-| `uRippleAmp`, `uRippleFreq` | `0.1 × ripples + 0.22 × level`, 8 | 0 |
+| `uRippleAmp`, `uRippleFreq` | `0.1 × ripples + 0.12 × level`, 8 | 0 |
 | `uVortex`, `uChop`, `uScan` | `whirl`, `chop`, `scan` | 0 |
 
 ## Motion
@@ -106,7 +106,7 @@ Reduced motion: a still frame. Parameters still spring (so states show through b
 
 ## Small sizes
 
-Below 48 CSS pixels the marble gets its own tuning, by `k = clamp((48 − size) / 16, 0, 1)` (full at 32 px and under): broader veins, half the fine detail, no grain, 12 % more contrast, no whole-marble movement, and a tighter halo (gone at 32 px and under).
+Below 48 CSS pixels the marble gets its own tuning, by `k = clamp((48 − size) / 16, 0, 1)` (full at 32 px and under): slightly broader veins, half the fine detail, no whole-marble movement, and a tighter halo (gone at 32 px and under). At every size the sphere's edge is one antialiased pixel wide and at least a pixel inside its box, so a tiny marble is a whole circle.
 
 ## Audio level
 
