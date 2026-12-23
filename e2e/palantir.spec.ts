@@ -22,7 +22,7 @@ async function glow(page: Page, target: Locator) {
   }, png);
 }
 const pick = (page: Page, group: string, name: string) =>
-  page.getByRole('group', { name: group, exact: true }).getByRole('button', { name, exact: true }).evaluate(el => (el as HTMLElement).click());
+  page.getByRole('radiogroup', { name: group, exact: true }).getByRole('radio', { name, exact: true, includeHidden: true }).evaluate(el => (el as HTMLElement).click());
 
 test('<palantir-marble> and <talking-marble> draw side by side from one WebGL context', async ({ page, testPage }) => {
   const errors = trackErrors(page);
@@ -82,14 +82,15 @@ test('its page: the stone tells its own story, then obeys the switches; the code
   const stone = page.getByTestId('palantir').locator('[data-talking-marble]');
   await expect(stone).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
   await expect(stone).toHaveAttribute('data-state', 'connecting', { timeout: 10_000 });
-  await pick(page, 'State', 'speaking');
+  await pick(page, 'State', 'Speaking');
   await expect(stone).toHaveAttribute('aria-label', /^Palantir, speaking/);
-  await pick(page, 'Emotion', 'surprised');
+  await pick(page, 'Emotion', 'Surprised');
   await expect(stone).toHaveAttribute('aria-label', /surprised/);
-  await expect(page.locator('.palantir .block pre')).toContainText('talking-marble/palantir');
-  await page.getByRole('button', { name: 'HTML', exact: true }).click();
-  await expect(page.locator('.palantir .block pre')).toContainText('<palantir-marble');
+  await expect(page.locator('figure.code pre')).toContainText('talking-marble/palantir');
+  await page.getByRole('radio', { name: 'HTML', exact: true }).click();
+  await expect(page.locator('figure.code pre')).toContainText('<palantir-marble');
   await expect(page.getByText(/Not affiliated/)).toBeVisible();
+  await page.waitForTimeout(1000); // the switch has turned, and its words have come and gone
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(results.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(', ')}`)).toEqual([]);
   expect(errors).toEqual([]);
@@ -103,7 +104,7 @@ for (const name of ['iPhone 13', 'iPad (gen 7)'] as const) {
       await page.goto(SITE);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-      const box = (await page.getByRole('group', { name: 'State', exact: true }).boundingBox())!;
+      const box = (await page.getByRole('radiogroup', { name: 'State', exact: true }).boundingBox())!;
       expect(box.y + box.height).toBeLessThan(page.viewportSize()!.height);
     });
   });

@@ -1,6 +1,6 @@
 // The pager (F-130) on its own, without a browser: whatever a hand or a trackpad sends, one gesture is one scene at most.
 import { expect, test } from '@playwright/test';
-import { createPager } from '../apps/site/src/world/pager';
+import { createPager } from '../apps/site/src/home/pager';
 
 type Turn = [at: number, delta: number]; // seconds, px
 /** Plays wheel turns into a pager at 60 frames a second and tells which scenes it rested in, and for how long. */

@@ -13,8 +13,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
-// The site's simulated voice, the same one the page uses (Node runs the TypeScript directly).
-import { voiceLevel } from '../src/simulated.ts';
 
 const site = fileURLToPath(new URL('..', import.meta.url));
 const repo = join(site, '..', '..');
@@ -23,15 +21,11 @@ const port = Number(process.env.MEDIA_PORT ?? 5176);
 const ffmpeg = process.env.FFMPEG ?? 'ffmpeg';
 const { chromium } = createRequire(join(repo, 'package.json'))('@playwright/test');
 
-/** The site's stone (apps/site/src/styles/base.css). */
-const STONE = '#e6e3df';
+/** The page's own sea green, behind the marble on icons that must be opaque (theme-color in index.html). */
+const GROUND = '#16726c';
 
-// Video: a seamless loop through the agent lifecycle (docs/architecture.md › Link previews).
+// Video: a seamless loop of the home page, its marble listening, thinking and speaking (docs/architecture.md › Link previews).
 const VIDEO = { width: 1200, height: 630, fps: 30, seconds: 6, fade: 0.5 };
-const TIMELINE = [ // [start second, state]; the clip is recorded for seconds + fade
-  [0, 'idle'], [0.9, 'listening'], [2.0, 'thinking'], [2.9, 'searching'], [4.0, 'speaking'], [5.4, 'idle'],
-];
-
 
 const run = (args) => execFileSync(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y', ...args], { stdio: 'inherit' });
 
@@ -107,36 +101,34 @@ try {
 
   // Opaque tiles: Apple touch icon (iOS rounds the corners itself) and the maskable icon (orb inside the 80% safe zone).
   for (const [name, size, scale] of [['apple-touch-icon.png', 180, 0.78], ['icon-maskable-512.png', 512, 0.66]]) {
-    const tile = await open(`mode=tile&size=${size}&scale=${scale}&bg=${encodeURIComponent(STONE)}`, { width: size, height: size }, { clock: true });
+    const tile = await open(`mode=tile&size=${size}&scale=${scale}&bg=${encodeURIComponent(GROUND)}`, { width: size, height: size }, { clock: true });
     await tile.locator('#frame').screenshot({ path: join(out, name) });
     await tile.close();
   }
 
-  // 2. Link-preview image, 1200 × 630 JPEG (small enough for every platform's limit): the home page as it opens.
-  const home = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 });
-  await home.goto(`http://127.0.0.1:${port}/`);
-  await home.locator('html[data-world="on"]').waitFor();
-  await home.addStyleTag({ content: '.top, .run, .intro__hint { display: none !important } .intro { justify-content: center; text-align: center; bottom: 34px } .lede { max-width: none; font-size: 25px } .title { padding-bottom: 9vh }' });
-  await home.evaluate(() => dispatchEvent(new Event('resize')));
-  await home.waitForTimeout(3500);
-  const cardPng = join(tmp, 'card.png');
-  await home.screenshot({ path: cardPng });
-  await home.close();
+  // 2. The link preview is the home page itself as it opens, without its controls: 1200 × 630.
+  const home = async (density, clock) => {
+    const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: density });
+    if (clock) await page.clock.install({ time: 0 });
+    await page.goto(`http://127.0.0.1:${port}/`);
+    await page.addStyleTag({ content: '.top, .nav, .intro .row { display: none !important }' });
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator('[data-marble="pearl"] [data-talking-marble][data-ready="true"]').waitFor();
+    if (clock) await page.clock.runFor(3500); else await page.waitForTimeout(3500);
+    return page;
+  };
+  const still = await home(2, false), cardPng = join(tmp, 'card.png');
+  await still.screenshot({ path: cardPng });
+  await still.close();
   run(['-i', cardPng, '-vf', 'scale=1200:630:flags=lanczos', '-q:v', '3', join(out, 'og-image.jpg')]);
-  const card = await open('mode=card', { width: 1200, height: 630 }, { clock: true });
 
   // 3. Link-preview video: frames on a fake clock, then a crossfade of the tail into the head for a seamless loop.
   const { fps, seconds, fade } = VIDEO;
   const loopFrames = seconds * fps, fadeFrames = Math.round(fade * fps);
-  const set = (next) => card.evaluate(n => window.media.set(n), next);
-  let current = '';
+  const card = await home(1, true);
   for (let i = 0; i < loopFrames + fadeFrames; i++) {
-    const t = i / fps;
-    const state = TIMELINE.filter(([start]) => t >= start).at(-1)[1];
-    if (state !== current) { await set({ state }); current = state; }
-    await set({ level: state === 'speaking' || state === 'listening' ? voiceLevel(t) : 0 });
     await card.clock.runFor(1000 / fps);
-    await card.locator('#frame').screenshot({ path: join(tmp, `f${String(i).padStart(4, '0')}.png`) });
+    await card.screenshot({ path: join(tmp, `f${String(i).padStart(4, '0')}.png`) });
   }
   await card.close();
   run([

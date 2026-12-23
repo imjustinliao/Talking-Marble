@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Code } from './Code';
+import { Code } from '../kit/Code';
 
 // Checked against each SDK's published types and official docs on 2026-11-23: @openai/agents-realtime 0.22.0,
 // @elevenlabs/react 1.24.0, @livekit/components-react 2.9.26 (with livekit-client 2.25.0). The report with every
@@ -194,7 +194,7 @@ const NOTES: Record<Recipe['id'], ReactNode> = {
 const AFTER: Partial<Record<Recipe['id'], ReactNode>> = {
   openai: (
     <>
-      <Code title="OpenAI Realtime (plain WebRTC)" lang="ts" code={OPENAI_WEBRTC} />
+      <Code title="OpenAI Realtime (plain WebRTC)" code={OPENAI_WEBRTC} />
       <p className="callout">
         <code>output_audio_buffer.started</code> and <code>.stopped</code> are WebRTC-only events that mark when the agent&apos;s
         audio starts and finishes playing. If your setup does not send them, switch to <code>speaking</code> on{' '}
@@ -216,7 +216,7 @@ export function Recipes() {
         <div key={r.id}>
           <h3 id={`recipe-${r.id}`}>{r.title}</h3>
           {NOTES[r.id]}
-          <Code title={r.title} lang="tsx" code={withInstall(r)} />
+          <Code title={r.title} code={withInstall(r)} />
           {AFTER[r.id]}
         </div>
       ))}

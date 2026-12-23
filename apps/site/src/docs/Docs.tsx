@@ -1,13 +1,16 @@
-import { Fragment, useEffect, useState, type ReactNode } from 'react';
+// Everything the marble does, for whoever wires it up.
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { DEVICES, FRAMEWORKS } from '../platforms';
-import { TalkingMarble } from 'talking-marble';
+import { TalkingMarble, type PaletteName } from 'talking-marble';
 import { preset, props } from 'virtual:docs-data';
 import { BUILT_INS, colorsOf, paletteLabel } from '../palettes';
 import { STATES } from '../presets';
-import { setPalette, usePick } from '../scene/pick';
 import { useSimulatedLevel } from '../simulated';
-import { Code } from './Code';
-import { CopyButton } from './CopyButton';
+import { Backdrop } from '../kit/Backdrop';
+import { Code } from '../kit/Code';
+import { Copy } from '../kit/kit';
+import { calm } from '../kit/tick';
+import { worldOf } from '../stone/worlds';
 import { Recipes } from './Recipes';
 
 const QUICK_START = `import { TalkingMarble, type OrbState } from 'talking-marble';
@@ -146,63 +149,40 @@ function useActiveSection(): string {
   return active;
 }
 
-/** The header's marble, speaking with a simulated voice. Its own component, so only it re-renders with the voice. */
-function HeaderMarble({ colors }: { colors: readonly string[] }) {
-  const [small] = useState(() => matchMedia('(max-width: 520px)').matches);
-  const level = useSimulatedLevel(!matchMedia('(prefers-reduced-motion: reduce)').matches);
-  return <TalkingMarble size={small ? 84 : 124} state="speaking" level={level} palette={colors} decorative />;
+/** The o of the title, speaking with a simulated voice. Its own component, so only it re-renders with the voice. */
+function Letter({ colors }: { colors: readonly string[] }) {
+  const level = useSimulatedLevel(!calm());
+  return <i className="docs__o"><TalkingMarble state="speaking" level={level} palette={colors} decorative /></i>;
 }
 
-/** The six built-in palettes as small live marbles: choosing one re-tints the page and the header's marble. */
-function PaletteChooser() {
-  const { palette } = usePick();
+/** What is on the page, the part being read lit; the pill travels to it. */
+function Index() {
+  const active = useActiveSection(), pill = useRef<HTMLSpanElement>(null), list = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const a = list.current!.querySelector<HTMLElement>('[aria-current]'), p = pill.current!; if (!a) return;
+    p.style.height = `${a.offsetHeight}px`; p.style.width = `${a.offsetWidth}px`; p.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
+  }, [active]);
   return (
-    <ul className="swatches" aria-label="Built-in palettes">
-      {BUILT_INS.map(id => (
-        <li key={id}>
-          <button type="button" className="swatch" aria-pressed={palette === id} onClick={() => setPalette(id)}>
-            <TalkingMarble size={52} state="idle" palette={colorsOf(id)} halo={false} decorative />
-            <span className="swatch__name">{paletteLabel(id)}</span>
-            <code className="swatch__code">&apos;{id}&apos;</code>
-          </button>
-        </li>
-      ))}
-    </ul>
+    <nav ref={list} className="docs__index" data-read aria-label="On this page">
+      <span ref={pill} className="docs__pill" data-glass="lit" aria-hidden="true" />
+      {SECTIONS.map(([id, label]) => <a key={id} href={`#${id}`} aria-current={active === id ? 'location' : undefined}>{label}</a>)}
+    </nav>
   );
 }
 
 export function Docs() {
   // The page renders after load, so the browser's own jump to a link's #section missed it: make it now.
-  useEffect(() => {
-    const id = decodeURIComponent(location.hash.slice(1));
-    if (id) document.getElementById(id)?.scrollIntoView();
-  }, []);
-  const active = useActiveSection();
-  const pick = usePick();
-  const colors = colorsOf(pick.palette);
-  // The marble lends the page its colours (F-28): the sky's light, the index mark, code tints, the panels' edges.
-  useEffect(() => {
-    const root = document.documentElement.style;
-    colors.forEach((c, i) => root.setProperty(`--m${i}`, c));
-  }, [colors]);
+  useEffect(() => { const id = decodeURIComponent(location.hash.slice(1)); if (id) document.getElementById(id)?.scrollIntoView(); }, []);
+  const [palette, setPalette] = useState<PaletteName>('pearl'), colors = colorsOf(palette), world = useMemo(() => worldOf(colors), [colors]);
   return (
     <div className="docs">
-      <nav className="docs__index" aria-label="On this page">
-        <p className="docs__index-title">On this page</p>
-        {SECTIONS.map(([id, label]) => (
-          <a key={id} href={`#${id}`} aria-current={active === id ? 'location' : undefined}>{label}</a>
-        ))}
-      </nav>
+      <Backdrop world={world} lamp=".docs__o" />
+      <header className="docs__header" data-read>
+        <h1 className="title docs__title"><span className="sr">Docs</span><span aria-hidden="true">D<Letter colors={colors} />cs</span></h1>
+        <p className="lead">Everything the marble does, and how to wire it to your voice SDK.</p>
+      </header>
+      <Index />
       <article className="docs__body">
-        <header className="docs__header">
-          <div className="docs__marble" aria-hidden="true">
-            <HeaderMarble colors={colors} />
-          </div>
-          <div className="docs__heading">
-            <h1 className="display docs__title">Docs</h1>
-            <p className="docs__lead">Everything the marble does, and how to wire it to your voice SDK.</p>
-          </div>
-        </header>
         <div className="prose">
           <h2 id="install">Install</h2>
           <p>
@@ -212,17 +192,17 @@ export function Docs() {
           </p>
           <div className="install">
             <ul className="platforms" aria-label="Works with">
-              {FRAMEWORKS.map(f => <li key={f} className="is-ready">{f}</li>)}
+              {FRAMEWORKS.map(f => <li key={f}>{f}</li>)}
             </ul>
-            <div className="install__cmd">
+            <div className="install__cmd" data-glass="panel">
               <code>{INSTALL}</code>
-              <CopyButton text={INSTALL} what="install command" />
+              <Copy text={INSTALL} what="install command" lit small>Copy</Copy>
             </div>
           </div>
 
           <h2 id="quick-start">Quick start</h2>
           <p>Pass your agent&apos;s state and, if you have it, its audio. The orb eases between states and swells with the voice.</p>
-          <Code title="Assistant.tsx" lang="tsx" code={QUICK_START} />
+          <Code title="Assistant.tsx" code={QUICK_START} />
 
           <h2 id="web-component">Web Component</h2>
           <p>
@@ -230,7 +210,7 @@ export function Docs() {
             HTML, Vue, Svelte, Angular, Astro, Solid. It is the same marble, with the same states, emotions, palettes and presets.
             React is not needed for it.
           </p>
-          <Code title="index.html" lang="html" code={ELEMENT} />
+          <Code title="index.html" code={ELEMENT} />
           <Table
             label="Web Component attributes" head={['Attribute', 'Property', 'What it does']}
             rows={ELEMENT_ATTRS.map(([a, prop, what]) => [<code key="a">{a}</code>, <code key="p">{prop}</code>, inline(what)])}
@@ -247,8 +227,14 @@ export function Docs() {
             the page follows it. Or pass your own four, or make one on the home page with{' '}
             <a href={`${base}#create`}>Create your own</a>, which writes the code for you.
           </p>
-          <PaletteChooser />
-          <Code title="Palettes and halo" lang="tsx" code={PALETTES} />
+          <ul className="swatches" aria-label="Built-in palettes">
+            {BUILT_INS.map(id => (
+              <li key={id}><button type="button" className="swatch" aria-pressed={palette === id} onClick={() => setPalette(id)}>
+                <TalkingMarble size={64} state="idle" palette={colorsOf(id)} halo={false} decorative /><span>{paletteLabel(id)}</span>
+              </button></li>
+            ))}
+          </ul>
+          <Code title="Palettes and halo" code={PALETTES} />
           <p>
             Colours are CSS hex (<code>#rgb</code> or <code>#rrggbb</code>); fewer than four are filled out with the ground. The
             halo, the soft light behind the marble, is on by default and takes its colour from the palette.
@@ -289,7 +275,7 @@ export function Docs() {
             its name as <code>state</code> or <code>emotion</code>. A preset is any subset of these fields; the rest come from the
             resting values. Values out of range are clamped; invalid ones are ignored.
           </p>
-          <Code title="Custom presets" lang="tsx" code={CUSTOM_PRESETS} />
+          <Code title="Custom presets" code={CUSTOM_PRESETS} />
           <Table
             label="Preset fields" head={['Field', 'Range', 'Default', 'What it changes']}
             rows={preset.fields.map(f => [<code key="n">{f.name}</code>, f.range, defaultCell(f.default), f.description])}
@@ -299,14 +285,14 @@ export function Docs() {
             <code>thinking</code> adjusts the built-in one). Unknown names show <code>idle</code>. The dials on the home page
             write exactly this object.
           </p>
-          <Code title="Resting values" lang="ts" code={BASE} />
+          <Code title="Resting values" code={BASE} />
 
           <h2 id="audio">Audio</h2>
           <p>
             The orb hears from a <code>MediaStream</code> (a microphone, or an agent&apos;s remote WebRTC stream), an{' '}
             <code>HTMLMediaElement</code>, a Web Audio <code>AudioNode</code>, or a <code>level</code> number you pass in.
           </p>
-          <Code title="Audio sources" lang="tsx" code={AUDIO_SOURCES} />
+          <Code title="Audio sources" code={AUDIO_SOURCES} />
           <ul>
             <li>Only states that listen react: <code>listening</code> gently, <code>speaking</code> fully, and any preset with <code>reactivity</code> above 0.</li>
             <li>The level is smoothed, rising quickly and falling slowly, so the orb swells with speech instead of flickering.</li>

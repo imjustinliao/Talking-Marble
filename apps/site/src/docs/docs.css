@@ -1,0 +1,38 @@
+/* The docs: words on one dark sheet over the pour, and beside it where you are. */
+html { scroll-behavior: smooth; scroll-padding-top: 2.5rem; } main { outline: none; }
+.docs { display: grid; grid-template-columns: 13rem minmax(0, 51rem); justify-content: center; column-gap: clamp(2rem, 5vw, 5rem); padding: clamp(1rem, 6vh, 4rem) var(--edge) 0; }
+.docs__header { grid-column: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem 3rem; margin-bottom: 3rem; } .docs__header .lead { max-width: 20rem; padding-bottom: 0.5rem; }
+.docs__title { font-size: clamp(5rem, 13vw, 10.5rem); line-height: 0.9; white-space: nowrap; } .docs__o { display: inline-block; width: 0.62em; height: 0.62em; margin: 0 0.05em 0 0.06em; vertical-align: -0.045em; }
+
+.docs__index { position: sticky; top: 2rem; align-self: start; display: grid; }
+.docs__pill { position: absolute; left: 0; top: 0; border-radius: 99px; transition: transform 0.6s var(--move), width 0.6s var(--move); }
+.docs__index a { position: relative; justify-self: start; display: flex; align-items: center; height: 2.6rem; padding: 0 1.1rem; border-radius: 99px; font-size: var(--t-small); font-weight: 500; text-decoration: none; color: rgb(255 255 255 / 0.86); transition: color 0.25s; }
+.docs__index a:hover { color: #fff; } .docs__index a[aria-current] { color: var(--ink); }
+
+.docs__body { min-width: 0; padding: clamp(1.25rem, 4vw, 3.5rem); border-radius: 2.25rem; background: color-mix(in srgb, var(--deep) 86%, transparent); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 30px 60px -30px rgb(0 0 0 / 0.5); transition: background 0.9s; }
+.docs__foot { max-width: 72rem; margin: 0 auto; padding: 1.5rem var(--edge) 2rem; }
+
+.prose { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+.prose h2 { font-size: clamp(1.9rem, 4vw, 2.6rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; margin-top: 4.5rem; } .prose h2:first-child { margin-top: 0; }
+.prose h3 { font-size: 1.3rem; font-weight: 600; letter-spacing: -0.01em; margin-top: 2rem; }
+.prose p, .prose li { color: rgb(255 255 255 / 0.86); line-height: 1.7; max-width: 68ch; } .prose strong { color: #fff; font-weight: 600; }
+.prose a { color: #fff; text-underline-offset: 0.2em; text-decoration-color: rgb(255 255 255 / 0.5); } .prose a:hover { text-decoration-color: #fff; }
+.prose ul { padding-left: 1.2rem; display: grid; gap: 0.6rem; } .prose li::marker { color: rgb(255 255 255 / 0.5); }
+.prose code { font-family: var(--mono); font-size: 0.86em; color: #fff; overflow-wrap: anywhere; } .prose :not(pre) > code { background: rgb(255 255 255 / 0.12); border-radius: 0.4rem; padding: 0.12em 0.42em; } .prose pre code { font-size: 1em; overflow-wrap: normal; }
+.callout { padding: 1rem 1.25rem; border-radius: 1.25rem; background: rgb(255 255 255 / 0.1); }
+
+.table-wrap { overflow-x: auto; border-radius: 1.5rem; background: rgb(0 0 0 / 0.24); scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.4) transparent; }
+.prose table { border-collapse: collapse; width: 100%; min-width: 37rem; font-size: var(--t-small); } .prose th, .prose td { text-align: left; vertical-align: top; padding: 0.95rem 1.4rem; line-height: 1.55; color: rgb(255 255 255 / 0.86); } .prose tr + tr td { border-top: 1px solid rgb(255 255 255 / 0.1); }
+.prose th { font-weight: 500; color: var(--say-2); padding-bottom: 0.3rem; } .prose td:first-child { white-space: nowrap; } .prose td code { overflow-wrap: break-word; }
+
+.install { display: grid; gap: 1.1rem; } .prose .platforms { list-style: none; display: flex; flex-wrap: wrap; gap: 0 1.1rem; padding: 0; } .prose .platforms li { font-size: var(--t-small); font-weight: 500; }
+.install__cmd { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.4rem 0.4rem 0.4rem 1.5rem; border-radius: 99px; } .prose .install__cmd code { background: none; padding: 0; font-size: 1rem; }
+.prose .swatches { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; padding: 0; } .swatch { display: grid; justify-items: center; gap: 0.7rem; width: 100%; padding: 1.1rem 0.5rem 0.9rem; border-radius: 1.5rem; font-size: var(--t-small); font-weight: 500; transition: background 0.3s, color 0.3s; }
+.swatch [data-talking-marble] { transition: transform 0.5s var(--move); } .swatch[aria-pressed="true"] { background: var(--lit); color: var(--ink); } @media (hover: hover) { .swatch:not([aria-pressed="true"]):hover { background: rgb(255 255 255 / 0.12); } .swatch:hover [data-talking-marble] { transform: scale(1.1); } }
+
+@media (max-width: 60rem) {
+  .docs { grid-template-columns: minmax(0, 1fr); padding-top: 0.5rem; } .docs__header { grid-column: 1; flex-direction: column; align-items: flex-start; margin-bottom: 1.5rem; }
+  .docs__index { position: relative; top: 0; display: flex; flex-wrap: wrap; margin: 0 0 1.25rem -0.5rem; } .docs__index a { padding: 0 0.85rem; } .docs__pill { display: none; } .docs__index a[aria-current] { color: rgb(255 255 255 / 0.86); }
+  .docs__body { margin: 0 calc(var(--edge) * -0.6); border-radius: 1.75rem; } .prose .swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); } .prose h2 { margin-top: 3.25rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

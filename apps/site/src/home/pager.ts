@@ -4,13 +4,13 @@
 
 export interface Place { from: number; to: number; /** 0 at `from`, 1 at `to`. */ t: number }
 
-const STEP = 1.3, FAR = 1.7; // seconds to the next scene, and straight to one further away
+const STEP = 1.2, FAR = 1.7; // seconds to the next scene, and straight to one further away
 const STAY = 0.6; // seconds a scene is shown before a scroll that has not stopped may leave it
 const MEANT = 12; // px of wheel before it counts
 const QUIET = 0.13; // seconds without a wheel event that end a gesture
 
-export function createPager(count: number) {
-  let from = 0, to = 0, t = 0;
+export function createPager(count: number, first = 0) {
+  let from = first, to = first, t = 0;
   // A move is a quintic from where it starts, at the speed it already has, to a soft stop.
   let move: { t0: number; v0: number; end: 0 | 1; took: number; for: number } | null = null;
   // A finger: what it holds, where the page was when it was caught, and how far that has carried.

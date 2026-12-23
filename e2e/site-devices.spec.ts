@@ -10,14 +10,14 @@ for (const name of DEVICES) {
   test.describe(name, () => {
     test.use(device);
 
-    test(`${name}: the docs page fits, its glass bar stays on top, no errors`, async ({ page }) => {
+    test(`${name}: the docs page fits however far it is scrolled, no errors`, async ({ page }) => {
       const errors = trackErrors(page);
       await page.goto('/docs/');
-      await expect(page.locator('.docs__title')).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: 'Docs' })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
       await page.evaluate(() => scrollTo(0, 2000));
-      const bar = (await page.locator('.topbar').boundingBox())!;
-      expect(Math.abs(bar.y)).toBeLessThan(1);
+      await page.waitForTimeout(200);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
       expect(errors).toEqual([]);
     });
   });

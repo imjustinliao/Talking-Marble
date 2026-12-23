@@ -30,9 +30,8 @@ test('the docs page: real HTML, an index, every section, no console errors', asy
   for (const name of ['OpenAI Realtime', 'ElevenLabs Agents', 'LiveKit Agents']) await expect(page.getByRole('heading', { level: 3, name })).toBeVisible();
   await index.getByRole('link', { name: 'Recipes' }).click();
   await expect(page).toHaveURL(/#recipes$/);
-  // The top bar is the logo and name, back to the home page (F-31); no theme switch, dark only (F-77).
-  await expect(page.locator('.topbar .brand')).toHaveAttribute('href', '/');
-  await expect(page.locator('footer').getByRole('button', { name: /Switch to (light|dark) mode/ })).toHaveCount(0);
+  // The bar is the name, back to the home page (F-31).
+  await expect(page.locator('.bar .brand')).toHaveAttribute('href', '/');
   expect(errors).toEqual([]);
 });
 

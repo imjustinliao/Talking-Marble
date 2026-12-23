@@ -7,11 +7,12 @@ export function voiceLevel(t: number): number {
   return Math.min(1, syllable * phrase * (0.7 + 0.3 * Math.sin(t * 13.7)));
 }
 
-/** A simulated voice level, updated at up to 30 fps while `active`; 0 otherwise. */
+/** A simulated voice level, updated at up to 30 fps while `active`; 0 otherwise. Steady for those who asked for less motion. */
 export function useSimulatedLevel(active: boolean): number {
   const [level, setLevel] = useState(0);
   useEffect(() => {
     if (!active) { setLevel(0); return; }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setLevel(0.35); return; }
     let id = 0, last = 0;
     const tick = (now: number) => {
       if (now - last >= 33) { last = now; setLevel(voiceLevel(now / 1000)); }

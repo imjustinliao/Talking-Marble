@@ -1,0 +1,11 @@
+/* The special edition: the stone beside what it can show, then the code. */
+html { background: #14121f; } main { outline: none; }
+.see { display: grid; grid-template-columns: minmax(0, 27.5rem) minmax(0, 1fr); align-items: center; column-gap: clamp(2rem, 6vw, 7rem); min-height: calc(100svh - 11rem); padding: 1rem var(--edge); }
+.see__side { display: grid; gap: var(--gap); min-width: 0; } .see__kind { font-weight: 500; color: var(--say-2); margin-bottom: calc(var(--gap) * -0.6); } .see .lead { min-height: 2.7em; }
+.globe { justify-self: center; width: min(100%, 78vh, 46rem); aspect-ratio: 1; }
+.use { display: grid; grid-template-columns: minmax(0, 27.5rem) minmax(0, 40rem); justify-content: space-between; align-items: center; gap: 2.5rem clamp(2rem, 6vw, 7rem); padding: clamp(4rem, 12vh, 8rem) var(--edge); }
+.use__say { display: grid; gap: var(--gap); } .use .title { font-size: clamp(2.5rem, 5vw, 4.5rem); } .use__code { display: grid; justify-items: start; gap: 1rem; } .use__code .code { width: 100%; } .use__code pre { min-height: 14rem; }
+.fine { max-width: 44rem; padding: 0 var(--edge); font-size: var(--t-small); color: var(--say-2); } .end { padding: 1.5rem var(--edge) 2rem; }
+@media (max-width: 60rem) { .see, .use { grid-template-columns: minmax(0, 1fr); } .see { min-height: 0; gap: 1rem; } .globe { order: -1; width: min(100%, 48vh); } .use__code pre { min-height: 0; } }
+/* On a phone the stone and its State switch share the first screen. */
+@media (max-width: 40rem) { .see { padding-top: 0; } .globe { width: min(84%, 37svh); } .see .title { font-size: 3.25rem; } }

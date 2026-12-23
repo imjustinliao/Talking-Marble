@@ -93,7 +93,8 @@ try {
   // 3. The website, as it opens.
   const web = await browser.newPage({ viewport: { width: 1280, height: 760 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
   await web.goto(`http://127.0.0.1:${port}/`);
-  await web.locator('html[data-world="on"]').waitFor();
+  await web.locator('[data-marble="pearl"] [data-talking-marble][data-ready="true"]').waitFor();
+  await web.evaluate(() => document.fonts.ready);
   await web.waitForTimeout(2500);
   await web.screenshot({ path: join(out, 'site.png') });
   await web.close();

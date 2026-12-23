@@ -85,7 +85,7 @@ test('the head has complete, absolute link-preview and SEO tags', async ({ page 
   }
   expect(await meta('og:image:type')).toBe('image/jpeg');
   expect(await meta('og:video:type')).toBe('video/mp4');
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#e6e3df'); // the stone, by day (F-120)
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#16726c'); // the pour it opens on (F-132)
 
   // Structured data parses and points at the repository.
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);

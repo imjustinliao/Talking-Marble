@@ -1,37 +1,38 @@
+// The special edition's own page: the seeing-stone, what it shows, and the code to have one.
 import { StrictMode, memo, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { PalantirMarble } from 'talking-marble/palantir';
-import { CopyButton } from '../components/CopyButton';
-import { deviceTier } from '../perf';
-import { EMOTION_PICKS, PALANTIR_LINES, STATE_PICKS } from '../presets';
+import '../kit/kit.css';
+import './palantir.css';
+import { FEELINGS, Field, STATE_CHOICES } from '../kit/choices';
+import { Backdrop } from '../kit/Backdrop';
+import { Code } from '../kit/Code';
+import { BookIcon } from '../kit/icons';
+import { Button, Copy, Switch } from '../kit/kit';
+import { DOCS, Foot, Top } from '../kit/Page';
+import { PALANTIR_LINES } from '../presets';
 import { useSimulatedLevel } from '../simulated';
-import { CodeBlock } from '../ui/CodeBlock';
-import { Bar, Foot, GITHUB, Slab } from '../ui/Frame';
-import { BookIcon, GitHubIcon } from '../ui/icons';
-import '../styles/base.css';
-import '../styles/palantir.css';
-
-deviceTier();
+import { NIGHT } from '../stone/worlds';
 
 /** The story it tells by itself until you choose: a voice agent's turn, from sleep to speech. */
-const TOUR = ['idle', 'connecting', 'listening', 'thinking', 'searching', 'speaking'];
-const BEAT_MS = 5200;
+const TOUR = ['idle', 'connecting', 'listening', 'thinking', 'searching', 'speaking'], BEAT_MS = 5200;
 const CODE = {
-  React: `import { PalantirMarble } from 'talking-marble/palantir';
+  react: `import { PalantirMarble } from 'talking-marble/palantir';
 
 <PalantirMarble
   state={agentState}
   audio={agentStream}
   size={320}
 />`,
-  HTML: `<script type="module">
+  html: `<script type="module">
   import 'talking-marble/palantir/element';
 </script>
 
 <palantir-marble state="listening" size="320">
 </palantir-marble>`,
 } as const;
-type Lang = keyof typeof CODE;
+type Way = keyof typeof CODE;
+const WAYS: { value: Way; label: string }[] = [{ value: 'react', label: 'React' }, { value: 'html', label: 'HTML' }];
 
 /** The stone, with a simulated voice where it hears one. On its own, so the voice re-renders nothing else. */
 const Stone = memo(function Stone({ state, emotion }: { state: string; emotion: string | null }) {
@@ -39,70 +40,41 @@ const Stone = memo(function Stone({ state, emotion }: { state: string; emotion: 
   return <PalantirMarble state={state} emotion={emotion ?? undefined} level={level} watch label="Palantir" />;
 });
 
-/** A row of choices; the chosen one is lit. */
-function Choices<T extends string | null>({ label, options, value, onPick }: { label: string; options: readonly T[]; value: T; onPick: (v: T) => void }) {
-  return (
-    <div className="choices">
-      <p className="choices__label" id={`choice-${label}`}>{label}</p>
-      <div className="choices__row" role="group" aria-labelledby={`choice-${label}`}>
-        {options.map(o => <button key={String(o)} type="button" className="chip" aria-pressed={o === value} onClick={() => onPick(o)}>{o ?? 'none'}</button>)}
-      </div>
-    </div>
-  );
-}
-
 function Page() {
-  const [state, setState] = useState('idle');
-  const [emotion, setEmotion] = useState<string | null>(null);
-  const [touring, setTouring] = useState(true);
-  const [lang, setLang] = useState<Lang>('React');
+  const [state, setState] = useState('idle'), [emotion, setEmotion] = useState<string | null>(null), [touring, setTouring] = useState(true), [way, setWay] = useState<Way>('react');
   useEffect(() => {
     if (!touring) return;
     const t = setInterval(() => { if (!document.hidden) setState(s => TOUR[(TOUR.indexOf(s) + 1) % TOUR.length]!); }, BEAT_MS);
     return () => clearInterval(t);
   }, [touring]);
-  return (
-    <div className="palantir" data-state={state}>
-      <Slab night />
-      <Bar page="palantir" />
-      <main id="main" tabIndex={-1}>
-        <section className="palantir__stage" aria-labelledby="palantir-title">
-          <div className="palantir__stone" data-testid="palantir">
-            <Stone state={state} emotion={emotion} />
-          </div>
-          <div className="palantir__words">
-            <p className="palantir__kind">Special edition</p>
-            <h1 id="palantir-title" className="palantir__title">Palantir Marble</h1>
-            <p className="palantir__does" aria-live="polite">{PALANTIR_LINES[state]}</p>
-            <Choices label="State" options={STATE_PICKS} value={state} onPick={s => { setTouring(false); setState(s); }} />
-            <Choices label="Emotion" options={EMOTION_PICKS} value={emotion} onPick={setEmotion} />
-          </div>
-        </section>
-        <section className="palantir__use" aria-labelledby="use-title">
-          <div className="palantir__say">
-            <h2 id="use-title">Give it your agent’s voice.</h2>
-            <p>The same states, feelings and settings as Talking Marble. Swap one tag.</p>
-            <div className="palantir__cmd"><code className="mono">npm i talking-marble</code><CopyButton text="npm i talking-marble" what="install command" /></div>
-            <div className="row">
-              <a className="btn" href={`${import.meta.env.BASE_URL}docs/`}><BookIcon />Docs</a>
-              <a className="btn" href={GITHUB}><GitHubIcon />GitHub</a>
-            </div>
-          </div>
-          <div className="palantir__code">
-            <div className="choices__row" role="group" aria-label="Code for">
-              {(['React', 'HTML'] as const).map(l => <button key={l} type="button" className="chip" aria-pressed={l === lang} onClick={() => setLang(l)}>{l}</button>)}
-            </div>
-            <CodeBlock label={lang === 'React' ? 'React' : 'Any framework, or none'} code={CODE[lang]} what={`${lang} code`} />
-          </div>
-          <p className="fine palantir__fine">
-            A fan-made tribute to the seeing-stones of Middle-earth, drawn from scratch in code. Not affiliated with or
-            endorsed by the Tolkien Estate, Middle-earth Enterprises, Warner Bros. or Palantir Technologies.
-          </p>
-        </section>
-      </main>
-      <Foot />
-    </div>
-  );
+  return <>
+    <Backdrop world={NIGHT} lamp=".globe" />
+    <Top />
+    <main id="main" tabIndex={-1}>
+      <section className="see" aria-labelledby="title">
+        <div className="see__side" data-read>
+          <p className="see__kind">Special edition</p>
+          <h1 id="title" className="title">Palantir<span className="sr"> Marble</span></h1>
+          <p className="lead" aria-live="polite">{PALANTIR_LINES[state]}</p>
+          <Field name="State"><Switch label="State" wheel options={STATE_CHOICES} value={state} onPick={s => { setTouring(false); setState(s); }} /></Field>
+          <Field name="Emotion"><Switch label="Emotion" wheel options={FEELINGS} value={emotion} onPick={setEmotion} /></Field>
+        </div>
+        <div className="globe" data-testid="palantir"><Stone state={state} emotion={emotion} /></div>
+      </section>
+      <section className="use" aria-labelledby="use">
+        <div className="use__say" data-read>
+          <h2 id="use" className="title">Swap one tag</h2>
+          <p className="lead">The same states, feelings and settings as Talking Marble.</p>
+          <div className="row"><Copy text="npm i talking-marble" what="install command" lit>Install</Copy><Button href={DOCS} icon={<BookIcon />}>Docs</Button></div>
+        </div>
+        <div className="use__code"><Switch label="Code for" options={WAYS} value={way} onPick={setWay} /><Code title={way === 'react' ? 'React' : 'Any framework, or none'} code={CODE[way]} /></div>
+      </section>
+      <p className="fine" data-read>
+        A fan-made tribute to the seeing-stones of Middle-earth, drawn from scratch in code. Not affiliated with or
+        endorsed by the Tolkien Estate, Middle-earth Enterprises, Warner Bros. or Palantir Technologies.
+      </p>
+    </main>
+    <div className="end"><Foot /></div>
+  </>;
 }
-
 createRoot(document.getElementById('root')!).render(<StrictMode><Page /></StrictMode>);
