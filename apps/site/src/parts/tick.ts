@@ -17,3 +17,5 @@ export function onTick(step: Step, draw = false) {
 /** Eases `from` toward `to`: `rate` is how much of the way it covers, 63 % every 1/rate seconds. */
 export const ease = (from: number, to: number, rate: number, dt: number) => (Math.abs(to - from) < 1e-4 ? to : to + (from - to) * Math.exp(-rate * dt));
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** From 0 to 1, starting and ending gently. */
+export const smooth = (t: number) => { const k = Math.min(1, Math.max(0, t)); return k * k * (3 - 2 * k); };

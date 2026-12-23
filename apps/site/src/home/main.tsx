@@ -3,14 +3,14 @@ import { lazy, StrictMode, Suspense, useEffect, useLayoutEffect, useRef, useStat
 import { createRoot } from 'react-dom/client';
 import { TalkingMarble } from 'talking-marble';
 import { colorsOf, paletteLabel, type Colors } from '../palettes';
-import { htmlCode, INSTALL, promptText, reactCode } from '../parts/code';
+import { presetsOf, waysFor } from '../parts/code';
 import { hexToLch, lchToHex } from '../parts/color';
 import { talks } from '../parts/film';
-import { Nav } from '../parts/Nav';
-import { Dial, Disc, Frame, Index, Rule, Slab, useCopy, useSmall, useTour, Words } from '../parts/parts';
-import { Rows } from '../parts/Rows';
+import { GITHUB, Nav } from '../parts/Nav';
+import { Clock } from '../parts/Clock';
+import { Disc, Frame, Index, Rule, Slab, useSmall, Words } from '../parts/parts';
 import { calm } from '../parts/tick';
-import { ON_DIAL, TOUR } from '../presets';
+import { useWays, WayPanel, WayRows, WaySheet } from '../parts/Ways';
 import { useSimulatedLevel } from '../simulated';
 import { Speech } from './Speech';
 import { createStage, CREATE, GET, HOME, MARBLES, PALANTIR, ui, type Stage } from './stage';
@@ -37,10 +37,10 @@ function useWorn(goal: Colors, atOnce: boolean) {
 }
 function One() {
   const s = ui.use(), own = s.scene === CREATE || s.scene === GET, goal = own ? s.mine : colorsOf(s.lead), worn = useWorn(goal, own && s.mixing);
-  const state = s.scene === HOME ? s.hero : s.scene === MARBLES ? s.state : s.scene === CREATE ? 'speaking' : 'listening', level = useSimulatedLevel(talks(state) && s.scene !== PALANTIR);
+  const state = s.scene === HOME ? s.hero : s.scene === MARBLES ? s.state : s.scene === CREATE ? s.pose : 'listening', emotion = s.scene === MARBLES ? s.emotion : own ? s.mood : 'none', level = useSimulatedLevel(talks(state) && s.scene !== PALANTIR);
   useLayoutEffect(() => { const r = document.documentElement.style; worn.forEach((c, i) => r.setProperty(`--p${i}`, c)); }, [worn]);
-  const presets = own ? { speaking: s.look, listening: s.look } : undefined;
-  return <div className="marble" data-marble="one"><TalkingMarble palette={worn} state={state} emotion={s.scene === MARBLES && s.emotion !== 'none' ? s.emotion : undefined} level={level} presets={presets} decorative /></div>;
+  const presets = own ? presetsOf(s.look) : undefined;
+  return <div className="marble" data-marble="one"><TalkingMarble palette={worn} state={state} emotion={emotion === 'none' ? undefined : emotion} level={level} presets={presets} decorative /></div>;
 }
 function Globe() {
   const s = ui.use(), on = s.scene === PALANTIR, [near, setNear] = useState(false), level = useSimulatedLevel(on && talks(s.night));
@@ -54,18 +54,17 @@ function anyColors(): Colors {
 }
 const DIALS = [['speed', 'Flow', 4, 2], ['turbulence', 'Folds', 1, 0.5], ['glow', 'Glow', 1, 0.4]] as const;
 
-type Ring = keyof typeof ON_DIAL;
-const RINGS = [{ value: 'state', label: 'State' }, { value: 'emotion', label: 'Emotion' }] as const, KNOBS = [{ value: 'colour', label: 'Colour' }, { value: 'motion', label: 'Motion' }] as const;
+const KNOBS = [{ value: 'colour', label: 'Colour' }, { value: 'motion', label: 'Motion' }] as const, ON_PHONE = [...KNOBS, { value: 'pair', label: 'State' }] as const;
 
 function Page() {
-  const root = useRef<HTMLDivElement>(null), sky = useRef<HTMLCanvasElement>(null), [stage, setStage] = useState<Stage | null>(null), s = ui.use(), small = useSmall(), { done, copy } = useCopy();
-  const [ring, setRing] = useState<Ring>('state'), [night, setNight] = useState<Ring>('state'), [mix, setMix] = useState<'colour' | 'motion'>('colour');
+  const root = useRef<HTMLDivElement>(null), sky = useRef<HTMLCanvasElement>(null), [stage, setStage] = useState<Stage | null>(null), s = ui.use(), small = useSmall();
+  const [mix, setMix] = useState<'colour' | 'motion' | 'pair'>('colour');
   useLayoutEffect(() => { const st = createStage(root.current!, sky.current!); setStage(st); return () => st.stop(); }, []);
   useEffect(() => { if (s.scene !== HOME || calm()) return; const i = HERO.findIndex(([h]) => h === s.hero), t = setTimeout(() => ui.set({ hero: HERO[(i + 1) % HERO.length]![0] }), HERO[i]![1]); return () => clearTimeout(t); }, [s.scene, s.hero]);
-  useTour(s.scene === MARBLES && s.tour, TOUR, s.state, state => ui.set({ state }), 3600);
-  useTour(s.scene === PALANTIR && s.nightTour, TOUR, s.night, night => ui.set({ night }), 4400);
   const go = (n: number) => stage?.pager.go(n), index = <Index value={s.lead} onPick={id => stage?.lead(id)} />;
-  const yours = { palette: s.lead, colors: s.mine === colorsOf(s.lead) ? null : s.mine, look: s.look };
+  const use = useWays(waysFor({ palette: s.lead, colors: s.mine === colorsOf(s.lead) ? null : s.mine, look: s.look, emotion: s.mood }));
+  const knob = !small && mix === 'pair' ? 'colour' : mix, change = <Words label="What to change" options={small ? ON_PHONE : KNOBS} value={knob} onPick={setMix} />;
+  const pose = <Clock slot="create" state={s.pose} emotion={s.mood} set={v => ui.set({ ...(v.state && { pose: v.state }), ...(v.emotion && { mood: v.emotion }) })} turns={small} />;
   return <>
     <canvas ref={sky} className="sky" aria-hidden="true" />
     <div ref={root} className="root">
@@ -76,30 +75,31 @@ function Page() {
         <section className="scene home" data-scene aria-label="Home">
           <Speech lips={() => stage?.lips() ?? null} /><i className="slot" data-slot="home" />
           <div className="foot"><h1 data-in="0">Talking<br />Marble</h1>
-            <div className="home__say" data-in="1"><p>A living marble for your voice agent.</p><div className="pair"><Slab onClick={() => go(MARBLES)}>Meet it</Slab><Frame onClick={() => copy('i', INSTALL)} label="Copy the install command">{done === 'i' ? 'Copied' : 'Install'}</Frame></div></div></div>
+            <div className="home__say"><p data-in="1">A living marble for your voice agent.</p><WayPanel use={use} />
+              <div className="trio" data-in="3"><Slab onClick={e => use.open(e.currentTarget)}>Guide</Slab><Frame href={GITHUB}>GitHub</Frame><Frame href="/docs/">Docs</Frame></div></div></div>
         </section>
         <section className="scene marbles" data-scene aria-label="Marbles">
-          <div className="centre" data-in="0"><Dial key={ring} label={ring === 'state' ? 'State' : 'Emotion'} options={ON_DIAL[ring]} value={s[ring]} onPick={v => ui.set({ [ring]: v, tour: false })} voice={talks(s.state)} turns={small} tours={s.tour}><i data-slot="marbles" /></Dial></div>
-          <div className="under" data-in="2"><Words label="The dial shows" options={RINGS} value={ring} onPick={r => { ui.set({ tour: false }); setRing(r); }} /></div>
+          <div className="centre" data-in="0"><Clock slot="marbles" state={s.state} emotion={s.emotion} set={ui.set} sweeps={s.scene === MARBLES} turns={small} /></div>
           <div className="foot"><h2 data-in="1" aria-live="polite">{paletteLabel(s.lead)}</h2>{small ? index : <div data-in="3"><Frame onClick={() => go(CREATE)}>Make it yours</Frame></div>}</div>
           {!small && index}
         </section>
         <section className="scene create" data-scene aria-label="Create">
-          <div className="create__two" data-in="0"><i className="slot" data-slot="create" />{mix === 'colour' ? <Disc colors={s.mine} onChange={mine => ui.set({ mine, mixing: true })} /> : <div className="rules">{DIALS.map(([k, name, max, rest]) => <Rule key={k} label={name} max={max} value={s.look[k] ?? rest} onChange={v => ui.set({ look: { ...s.look, [k]: v } })} />)}</div>}</div>
-          <div className="under" data-in="1"><Words label="What to change" options={KNOBS} value={mix} onPick={setMix} /></div>
+          <div className="create__two" data-in="0">{!small ? pose : knob === 'pair' ? pose : <i className="slot" data-slot="create" />}
+            {knob === 'pair' ? null : <div className="make">{knob === 'colour' ? <Disc colors={s.mine} onChange={mine => ui.set({ mine, mixing: true })} /> : <div className="rules">{DIALS.map(([k, name, max, rest]) => <Rule key={k} label={name} max={max} value={s.look[k] ?? rest} onChange={v => ui.set({ look: { ...s.look, [k]: v } })} />)}</div>}{!small && change}</div>}</div>
+          {small && <div className="under" data-in="1">{change}</div>}
           <div className="foot"><h2 data-in="1">Create</h2><div className="pair" data-in="2"><Slab onClick={() => go(GET)}>Use it</Slab><Frame onClick={() => ui.set({ mine: anyColors(), mixing: false })}>Shuffle</Frame></div></div>
         </section>
         <section className="scene get" data-scene aria-label="Install">
           <i className="slot" data-slot="get" /><div className="foot"><h2 data-in="0">Install</h2></div>
-          <Rows rows={[['Prompt', 'For Claude, Cursor or any AI', promptText(yours)], ['React', <code key="c">{INSTALL}</code>, reactCode(yours)], ['HTML', 'One tag, no build', htmlCode(yours)]]} />
+          <WayRows use={use} />
         </section>
         <section className="scene palantir" data-scene aria-label="Palantir">
-          <div className="centre" data-in="0"><Dial key={night} label={night === 'state' ? 'State' : 'Emotion'} options={ON_DIAL[night]} value={night === 'state' ? s.night : s.nightEmotion} onPick={v => ui.set({ [night === 'state' ? 'night' : 'nightEmotion']: v, nightTour: false })} voice={talks(s.night)} turns={small} tours={s.nightTour}><i data-slot="palantir" /></Dial></div>
-          <div className="under" data-in="2"><Words label="The dial shows" options={RINGS} value={night} onPick={r => { ui.set({ nightTour: false }); setNight(r); }} /></div>
+          <div className="centre" data-in="0"><Clock slot="palantir" state={s.night} emotion={s.nightEmotion} set={v => ui.set({ ...(v.state && { night: v.state }), ...(v.emotion && { nightEmotion: v.emotion }) })} sweeps={s.scene === PALANTIR} turns={small} /></div>
           <div className="foot"><h2 data-in="1">Palantir</h2><div data-in="3"><Slab href="/palantir/">See it</Slab></div></div>
         </section>
       </main>
     </div>
+    <WaySheet use={use} />
   </>;
 }
 createRoot(document.getElementById('root')!).render(<StrictMode><Page /></StrictMode>);

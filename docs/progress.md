@@ -7,8 +7,8 @@ The handoff note for the next session, agent or account. Keep it short; newest e
 
 - **Phase**: Live <!-- Setup · Building · Shipping · Live · Paused -->
 - **Milestone**: the new website (F-133), a finer marble (F-135) and a more real Palantir (F-136) are live since 2026-12-22 (0.30.1, https://talking-marble.vercel.app/), checked there on a laptop and a phone size. npm is still `talking-marble@0.1.0`, which has no Palantir and the old marble
-- **Next action**: push 0.30.3 (owner's OK), then the owner publishes `talking-marble@0.2.0` (`cd packages/react && pnpm publish --access public`, 2FA). Until then the Palantir code the site offers does not install
-- **In flight**: one commit not pushed. The packed package was tried in new apps: React 19 and 18 (Vite), Next.js 16 (server and client components), plain HTML pasted from the site, and Safari on a simulated iPhone 16
+- **Next action**: the owner looks at 0.31.0 (F-138 to F-141) and says whether it goes live (push `main`); and publishes `talking-marble@0.2.0` (`cd packages/react && pnpm publish --access public`, 2FA; the package is unchanged since 0.30.3, tried in new React, Next.js and HTML apps). Until then the Palantir code the site offers does not install
+- **In flight**: 0.31.0 is committed, not pushed. 0.30.3 is live
 
 ## Milestones
 
@@ -35,6 +35,10 @@ Statuses: proposed · approved · in progress · in review · done
 
 | ID | Owner's request (short) | Status | Commit |
 |----|-------------------------|--------|--------|
+| F-141 | State and emotion were separate views, so a pair was hard to choose; Create needs them too | built 0.31.0: one clock with two hands, both always in sight; the same clock in Create, and an emotion chosen there goes into the code | |
+| F-140 | The clock should move without a stop like a real one, and be easier to spot | built 0.31.0: a hand that sweeps 6 degrees a second, 60 marks, a bold crescent behind it, the word it is at grows | |
+| F-139 | Pressing one of the three in Install should open a pop-up with the whole prompt or code | built 0.31.0: the sheet, opening like a row of columns | |
+| F-138 | The first screen hides how to use it; not only npm; show GitHub, guide and docs | built 0.31.0: a panel with the line to copy for a prompt, React or HTML; Guide, GitHub, Docs instead of Meet it and Install | |
 | F-137 | It is hard to know the dial can be turned; keep its design, make it more intuitive | built 0.28.0: it goes round by itself until touched; a sweep across the marble turns it, a flick carries on | |
 | F-136 | The Palantir should be more real, and in our theme | built 0.30.0: polished crystal that mirrors a Greek colonnade at dusk, a burning edge to the pupil instead of a cut one, deeper fire without speckle; the same GPU cost | |
 | F-135 | A finer marble at every size, wherever it is integrated, still fast | built 0.29.0: a new material: ribbons and pools like a glass marble, colours mixed in OKLab so nothing turns grey, no grain, a whole circle down to 20 px; about 2.5 times less GPU work (720 px: 510 → 200 µs); the reference frames re-recorded | |
@@ -70,6 +74,7 @@ F-13 to F-109 (done, about earlier versions of the site) are in git: `git show 5
 ## Decisions
 
 <!-- - **YYYY-MM-DD** (owner): Decision. Why. Rejected: alternatives. Keep the ~15 most recent. -->
+- **2026-12-22** (agent, for the owner to confirm, F-140, F-141): State and emotion share one clock, states right and emotions left; a hand sweeps a true minute until touched, then the pair holds. Rejected: a switch between two dials (never a pair), two rings one inside the other (the marble would shrink by a third), a hand that goes on after you choose (it would undo the choice).
 - **2026-12-22** (owner, F-133): The website is drawn from six parts of Greek geometry (point, line, circle, slab, frame, flute) over real photographs of nature, after a prototype. Rejected: the liquid-colour site with pills, dots and rounded letters (0.26). Replaces F-132's look; the one-gesture pager stays.
 - **2026-12-22** (owner, F-135): The marble's material may change in the package. New: folded ribbons mixed in OKLab, no grain. Rejected: the original fBm pigment ("dirty teeth"), a 3D globe (F-121). `talking-marble@0.2.0` will look different from 0.1.0; its API is the same.
 - **2026-12-22** (agent, for the owner to confirm, F-136): The Palantir mirrors a Greek colonnade, not a ring of lights: real polish, in our own theme.
@@ -101,6 +106,7 @@ F-13 to F-109 (done, about earlier versions of the site) are in git: `git show 5
 ## Session log
 
 <!-- - **YYYY-MM-DD** (agent, tool): one line. Keep the last ~10. -->
+- **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Built F-138 to F-141 (0.31.0): the ways to use it in the first screen, the sheet, the two-handed clock, the clock in Create; Pearl's place is now light to its foot. All site specs pass; checked in Safari on a simulated iPhone 16.
 - **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Tried the 0.2.0 package as a stranger would. Found and fixed: it broke a Next.js build when used straight in a page (no "use client" on the component files; the build now checks it), the copied HTML stopped at a placeholder and lost the visitor's own motion, and a flick reported as one move was lost on a busy phone.
 - **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Built the owner's approved prototype into the whole site (F-133, F-134, F-137; 0.28.0), a new marble material (F-135, 0.29.0), a more real Palantir (F-136, 0.30.0), then every picture, card, the README and docs (0.30.1). The owner said go live: pushed to `main`, CI and Vercel green, live site checked.
 - **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Rewrote the whole website (F-132), 0.26.0; new specs for `/`, incl. every word's contrast on the real pixels, pills under their words, nothing covered at 8 sizes. Not pushed.

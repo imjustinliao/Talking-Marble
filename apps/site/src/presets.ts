@@ -26,9 +26,6 @@ export const ON_DIAL = {
   emotion: ['none', ...STATES.filter(s => s.kind === 'emotion').map(s => s.name)].map(value => ({ value, label: cap(value) })),
 };
 
-/** What a dial shows by itself until it is touched: a conversation, from hello to answer. */
-export const TOUR = ['idle', 'connecting', 'listening', 'thinking', 'searching', 'speaking'];
-
 /** What the Palantir does in each state, in a line. */
 export const PALANTIR_LINES: Record<string, string> = {
   idle: 'Black crystal, asleep. Pale veins drift inside.',

@@ -1,8 +1,7 @@
 // The six parts everything is made of, after Greek geometry: a point, a line, a circle, a slab, a frame, a flute.
 // One rule: the small marble (the point) rolls to whatever is chosen. Nothing else ever means "chosen".
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { calm, ease, onTick } from './tick';
-import { voiceLevel } from '../simulated';
 import { hexToLch, lchToHex, raw, type Lch } from './color';
 import type { PaletteName } from 'talking-marble';
 import { BUILT_INS, colorsOf, paletteLabel, type Colors } from '../palettes';
@@ -11,7 +10,7 @@ import { pen, strong, tick } from './draw';
 export interface Option<T extends string> { value: T; label: string }
 const press = (e: PointerEvent<HTMLElement>) => { const b = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--x', `${e.clientX - b.left}px`); e.currentTarget.style.setProperty('--y', `${e.clientY - b.top}px`); };
 /** Arrow keys in a group of choices. */
-function arrows<T extends string>(options: readonly Option<T>[], value: T, onPick: (v: T) => void) {
+export function arrows<T extends string>(options: readonly Option<T>[], value: T, onPick: (v: T) => void) {
   return (e: KeyboardEvent<HTMLElement>) => {
     const way = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0; if (!way) return;
     e.preventDefault(); const n = options[(options.findIndex(o => o.value === value) + way + options.length) % options.length]!; onPick(n.value);
@@ -24,7 +23,7 @@ export function Bead({ colors, className = '' }: { colors?: readonly string[]; c
   return <i className={`bead ${className}`} aria-hidden="true" style={colors && ({ '--p0': colors[0], '--p1': colors[1], '--p2': colors[2], '--p3': colors[3] } as CSSProperties)} />;
 }
 
-interface Act { children: ReactNode; onClick?: () => void; href?: string; label?: string }
+interface Act { children: ReactNode; onClick?: (e: MouseEvent<HTMLElement>) => void; href?: string; label?: string }
 function act(kind: string, { children, onClick, href, label }: Act) {
   const props = { className: kind, onPointerEnter: press, onPointerDown: press, 'aria-label': label };
   return href ? <a {...props} href={href}><span>{children}</span></a> : <button {...props} type="button" onClick={onClick}><span>{children}</span></button>;
@@ -34,16 +33,11 @@ export const Slab = (p: Act) => act('slab', p);
 /** The frame: four corner marks, for the other thing to do. Under a hand, the lines meet. */
 export const Frame = (p: Act) => act('frame', p);
 
-/** A small window: the dial turns under the thumb, and what stood beside it stands below. */
+/** A small window: the clock turns under the thumb, and what stood beside it stands below. */
 export function useSmall() {
   const q = '(max-width: 38rem), (max-width: 52rem) and (min-height: 34.01rem)', [on, set] = useState(() => matchMedia(q).matches);
   useEffect(() => { const m = matchMedia(q), f = () => set(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
   return on;
-}
-/** Until it is touched, a dial goes through its choices by itself: that is how you see that it turns. */
-export function useTour(on: boolean, order: readonly string[], value: string, go: (next: string) => void, ms: number) {
-  const next = useRef(go); next.current = go;
-  useEffect(() => { if (!on || calm()) return; const t = setTimeout(() => next.current(order[(order.indexOf(value) + 1) % order.length]!), ms); return () => clearTimeout(t); }, [on, value, ms]);
 }
 /** Copies, and says so for a moment. */
 export function useCopy() {
@@ -69,69 +63,6 @@ export function Index({ value, onPick }: { value: PaletteName; onPick: (id: Pale
   const all = BUILT_INS.map(id => ({ value: id, label: paletteLabel(id) }));
   return <div className="index" role="radiogroup" aria-label="Marble" data-in="2" onKeyDown={arrows(all, value, onPick)}>
     {all.map(o => <button key={o.value} type="button" role="radio" data-value={o.value} aria-checked={o.value === value} tabIndex={o.value === value ? 0 : -1} onClick={() => onPick(o.value)}><span>{o.label}</span><Bead colors={colorsOf(o.value)} /></button>)}
-  </div>;
-}
-
-/**
- * The circle: a dial around the marble. Its choices stand around it, and the point rolls to the one you take. On a phone
- * (`turns`) the dial itself turns instead, and the choice comes to the foot of it, under the thumb.
- */
-export function Dial<T extends string>({ label, options, value, onPick, voice, turns, tours, children }: { label: string; options: readonly Option<T>[]; value: T; onPick: (v: T) => void; voice?: boolean; turns?: boolean; /** It is going round by itself: slower, so it is seen to turn. */ tours?: boolean; children?: ReactNode }) {
-  const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), bead = useRef<HTMLElement>(null), now = useRef({ value, voice, options, turns, tours }); now.current = { value, voice, options, turns, tours };
-  const state = useRef({ at: options.findIndex(o => o.value === value), drawn: 0, held: null as number | null, swell: 0, roll: 0 });
-  const step = turns ? 44 : 360 / options.length;
-  useEffect(() => {
-    const s = state.current; s.at = Math.max(0, now.current.options.findIndex(o => o.value === now.current.value)); s.drawn = calm() ? 1 : 0;
-    return onTick((dt, t) => {
-      const el = box.current, c = canvas.current; if (!el || !c || !el.offsetWidth || getComputedStyle(el).visibility === 'hidden') { s.drawn = calm() ? 1 : 0; return; }
-      const { options: all, value: v, voice: on, turns: turning } = now.current, n = all.length, D = el.offsetWidth, R = D / 2, pad = 36, still = calm();
-      const goal = s.held ?? Math.max(0, all.findIndex(o => o.value === v)); let d = goal - s.at; d -= Math.round(d / n) * n; // the short way round
-      const go = still ? d : d - ease(d, 0, s.held !== null ? 22 : now.current.tours ? 3.2 : 7, dt); s.at = (s.at + go + n) % n; s.roll += go * (360 / n) * (R / 8);
-      s.drawn = still ? 1 : Math.min(1, s.drawn + dt / 1.5); s.swell = ease(s.swell, on && !still ? voiceLevel(t) : 0, 12, dt);
-      const each = turning ? 44 : 360 / n, start = turning ? 90 - s.at * each : -90, chosen = turning ? 90 : -90 + s.at * each;
-      const g = pen(c, D + pad * 2, D + pad * 2), ink = getComputedStyle(el).color, m = R + pad, k = 1 - (1 - s.drawn) ** 3; g.strokeStyle = ink; g.lineCap = 'butt';
-      // The compass goes round once, then the ticks follow it.
-      g.globalAlpha = 0.5; g.lineWidth = 1; g.beginPath(); g.arc(m, m, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); g.stroke();
-      const per = turning ? 8 : Math.round(112 / n), marks = turning ? Math.round(360 / (each / per)) : n * per, gap = turning ? each / per : 360 / marks;
-      for (let i = 0; i < marks; i++) {
-        let a = start + i * gap; const round = ((a + 90) % 360 + 360) % 360; if (round / 360 > k) continue; const major = i % per === 0;
-        let off = a - chosen; off -= Math.round(off / 360) * 360; const px = (off / 180) * Math.PI * R, len = tick(px, major, s.swell); a *= Math.PI / 180;
-        g.globalAlpha = Math.min(1, strong(px, major)); g.beginPath(); g.moveTo(m + Math.cos(a) * (R + 3), m + Math.sin(a) * (R + 3)); g.lineTo(m + Math.cos(a) * (R + 3 + len), m + Math.sin(a) * (R + 3 + len)); g.stroke();
-      }
-      const a = (chosen * Math.PI) / 180; if (bead.current) { bead.current.style.transform = `translate(${R + Math.cos(a) * R}px, ${R + Math.sin(a) * R}px) rotate(${s.roll}deg)`; bead.current.style.opacity = String(Math.max(0, k * 3 - 2)); }
-      el.querySelectorAll<HTMLElement>('[role="radio"]').forEach((b, i) => {
-        let from = i - s.at; from -= Math.round(from / n) * n; const deg = turning ? 90 - from * each : -90 + i * each, x = Math.cos((deg * Math.PI) / 180), y = Math.sin((deg * Math.PI) / 180), out = R + (turning ? 34 : 38 - Math.abs(y) * 10);
-        // Beside the chosen one, a long word moves in rather than leave a narrow screen.
-        const w = turning ? b.offsetWidth : 0, room = innerWidth / 2 - 6, over = turning ? Math.max(0, x * out + (w * (x + 1)) / 2 - room) - Math.max(0, -x * out + (w * (1 - x)) / 2 - room) : 0;
-        b.style.transform = `translate(${R + x * out - over}px, ${R + y * out}px) translate(${(x - 1) * 50}%, ${(y - 1) * 50}%)`;
-        const seen = turning ? Math.max(0, 1 - Math.max(0, Math.abs(from) - 0.15) * 0.08) * (Math.abs(from) > 1.4 ? Math.max(0, 1 - (Math.abs(from) - 1.4) * 4) : 1) : 1;
-        b.style.opacity = String(seen * Math.max(0, k * 2 - 1)); b.style.pointerEvents = seen < 0.2 ? 'none' : '';
-      });
-    });
-  }, []);
-  // It can be taken hold of and turned: by the ring, and where it turns under the thumb, by a sweep across the marble too.
-  const angle = (e: PointerEvent) => { const b = box.current!.getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2; return { deg: (Math.atan2(y, x) * 180) / Math.PI, far: Math.hypot(x, y) - b.width / 2 }; };
-  const grip = useRef<{ deg: number; at: number; x: number; y: number; ring: boolean; on: boolean; speed: number; last: number; when: number } | null>(null), n = options.length;
-  const hold = (e: PointerEvent<HTMLDivElement>) => {
-    const el = e.currentTarget, a = angle(e), ring = Math.abs(a.far) <= 34 && !(e.target as Element).closest('button'); el.toggleAttribute('data-own', ring); // else up and down still belong to the page
-    if (!ring && !turns) return; grip.current = { deg: a.deg, at: state.current.at, x: e.clientX, y: e.clientY, ring, on: ring, speed: 0, last: state.current.at, when: e.timeStamp };
-    if (ring) { el.setPointerCapture(e.pointerId); if (!turns) state.current.held = ((a.deg + 90) / step + n) % n; }
-  };
-  const turn = (e: PointerEvent<HTMLDivElement>) => {
-    const g = grip.current; if (!g) return; const a = angle(e), dx = e.clientX - g.x;
-    if (!g.on) { const dy = e.clientY - g.y; if (Math.hypot(dx, dy) < 6) return; if (Math.abs(dx) < Math.abs(dy)) { grip.current = null; return; } g.on = true; g.x = e.clientX; e.currentTarget.setPointerCapture(e.pointerId); return; }
-    let to: number; if (!turns) to = (a.deg + 90) / step; else if (g.ring) { let d = a.deg - g.deg; d -= Math.round(d / 360) * 360; to = g.at + d / step; } else to = g.at - dx / ((e.currentTarget.offsetWidth / 2) * ((step * Math.PI) / 180));
-    const s = Math.max(0.001, (e.timeStamp - g.when) / 1000); g.speed += ((to - g.last) / s - g.speed) * Math.min(1, s * 25); g.last = to; g.when = e.timeStamp; state.current.held = ((to % n) + n) % n;
-  };
-  const drop = (e: PointerEvent) => {
-    const g = grip.current; grip.current = null; const h = state.current.held; state.current.held = null; if (!g?.on || h === null) return;
-    const flick = turns && e.timeStamp - g.when < 90 ? Math.max(-1.4, Math.min(1.4, g.speed * 0.16)) : 0, rest = Math.round(h + flick); onPick(options[((rest % n) + n) % n]!.value);
-  };
-  return <div ref={box} className={`dial ${turns ? 'dial--turns' : ''}`} onPointerDown={hold} onPointerMove={turn} onPointerUp={drop} onPointerCancel={drop}>
-    <canvas ref={canvas} aria-hidden="true" />{children}<i ref={bead} className="dial__at"><Bead /></i>
-    <div role="radiogroup" aria-label={label} onKeyDown={arrows(options, value, onPick)}>
-      {options.map(o => <button key={o.value} type="button" role="radio" data-value={o.value} aria-checked={o.value === value} tabIndex={o.value === value ? 0 : -1} onClick={() => onPick(o.value)}>{o.label}</button>)}
-    </div>
   </div>;
 }
 

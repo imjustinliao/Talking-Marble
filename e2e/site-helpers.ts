@@ -123,6 +123,16 @@ export async function finger(page: Page) {
   return { async pull(a: readonly [number, number], b: readonly [number, number], steps = 12, lift = true) { await touch('touchStart', ...a); for (let i = 1; i <= steps; i++) { await touch('touchMove', a[0] + ((b[0] - a[0]) * i) / steps, a[1] + ((b[1] - a[1]) * i) / steps); await page.waitForTimeout(16); } if (lift) await touch('touchEnd'); }, lift: () => touch('touchEnd') };
 }
 
+/** Opens one of the ways in an Install scene, copies its last step from the sheet, closes it, and hands back what was copied. */
+export async function take(page: Page, name: 'Prompt' | 'React' | 'HTML') {
+  await scene(page, 'Install').getByRole('button', { name: new RegExp(`^${name}`) }).click();
+  const sheet = page.getByRole('dialog', { name: 'How to use it' }); await expect(sheet).toHaveAttribute('data-open', '');
+  await expect(sheet.getByRole('radio', { name, exact: true })).toHaveAttribute('aria-checked', 'true');
+  const shown = await sheet.locator('pre').last().textContent(), copy = sheet.getByRole('button', { name: /^Copy/ }).last();
+  await copy.click(); await expect(copy).toHaveText('Copied');
+  const text = await page.evaluate(() => navigator.clipboard.readText()); expect(text, 'what you see is what you copy').toBe(shown);
+  await page.keyboard.press('Escape'); await expect(sheet).toBeHidden(); return text;
+}
 /** Runs copied HTML's script just as it was pasted, on a stand-in for the element, and hands back what it set. It throws if a line does. */
 export function pasted(html: string): Record<string, any> {
   const script = /<script type="module">([\s\S]*)<\/script>/.exec(html)![1]!, element = {};

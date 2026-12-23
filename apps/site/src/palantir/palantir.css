@@ -1,13 +1,13 @@
 /* Closer than on the home page: the stone fills the middle of the screen. */
-.stone .centre { width: min(36vw, 60vh, 100vh - 310px); } .stone .dial [data-slot] { inset: 7%; } .stone h1 { font-size: clamp(60px, 8.4vw, 140px); }
+.stone .centre { width: min(36vw, 58vh, 100vh - 354px); } .stone .dial [data-slot] { inset: 7%; } .stone h1 { font-size: clamp(60px, 8.4vw, 140px); }
 .stone__say { display: grid; justify-items: start; gap: 22px; width: 15.5em; } .stone__say p { font-size: 20px; line-height: 1.35; min-height: 2.7em; display: flex; align-items: flex-end; text-wrap: balance; animation: said .9s var(--out); }
 @keyframes said { from { opacity: 0; } }
 .fine { position: absolute; right: var(--edge); bottom: 44px; width: calc((100% - 2 * var(--edge)) / 2); font-size: 14px; line-height: 1.45; opacity: .9; text-wrap: pretty; }
-@media (min-width: 38.01rem) and (max-width: 64rem) { .stone__say { width: 10em; } }
+@media (max-width: 80rem) { .stone__say { width: 11.5em; } } @media (min-width: 38.01rem) and (max-width: 64rem) { .stone__say { width: 10em; } }
 
 @media (max-width: 38rem), (max-width: 52rem) and (min-height: 34.01rem) { .stone h1 { font-size: min(18vw, 10vh); } .stone .centre { width: 100%; top: 0; } .fine { position: static; width: auto; font-size: 13px; } }
 @media (max-width: 38rem) { .stone__say { width: 100%; gap: 16px; } .stone__say p { align-items: flex-start; } }
 @media (max-width: 38rem) and (max-height: 42rem) { .get .fine { grid-row: 4; } }
 @media (max-width: 38rem) and (max-height: 46rem) { .stone__say { grid-template-columns: 1fr auto; align-items: end; } .stone__say p { font-size: 17px; min-height: 4.05em; align-items: flex-end; } }
-@media (min-width: 38.01rem) and (max-height: 34rem) { .stone h1, .get h2 { font-size: min(15vh, 6.4vw); } .stone .centre { left: 46%; top: calc(50% + var(--nav) / 2 + 7px); width: min(30vw, 100vh - var(--nav) - 112px); } .stone__say { width: 8em; gap: 14px; } .stone__say p { font-size: 16px; line-height: 1.25; } .fine { bottom: 12px; font-size: 12px; line-height: 1.35; } .get .flute { top: calc(50% + var(--nav) / 2 - 26px); } }
-@media (min-width: 38.01rem) and (max-width: 52rem) and (max-height: 34rem) { .stone .centre { left: 45%; width: min(25vw, 100vh - var(--nav) - 112px); } .stone__say p { display: none; } .stone__say { width: auto; } }
+@media (min-width: 38.01rem) and (max-height: 34rem) { .stone h1, .get h2 { font-size: min(15vh, 6.4vw); } .stone .centre { left: 47%; width: min(30vw, 100vh - var(--nav) - 128px); } .stone__say { width: 8em; gap: 14px; } .stone__say p { font-size: 16px; line-height: 1.25; } .fine { bottom: 12px; font-size: 12px; line-height: 1.35; } .get .flute { top: calc(50% + var(--nav) / 2 - 26px); } }
+@media (min-width: 38.01rem) and (max-width: 52rem) and (max-height: 34rem) { .stone .centre { left: 48%; width: min(25vw, 100vh - var(--nav) - 128px); } .stone__say p { display: none; } .stone__say { width: auto; } }

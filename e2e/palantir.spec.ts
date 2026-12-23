@@ -1,7 +1,7 @@
 // The Palantir special edition (F-119): the element beside the marble on one engine, and its page.
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../packages/react/test/page/fixture';
-import { axe, fits, open, pasted, pick, resting, scene, SIZES, trackErrors, weakWords } from './site-helpers';
+import { axe, fits, open, pasted, pick, resting, scene, SIZES, trackErrors, weakWords, take } from './site-helpers';
 
 const SITE = '/palantir/';
 /** Mean brightness (0–255) of the middle of an element, as painted. */
@@ -70,7 +70,7 @@ test('reduced motion holds the stone still; without WebGL2 a picture of it stand
   expect(await glow(page, a)).toBeGreaterThan(20);
 });
 
-test('its page: the stone tells its own story, then obeys the dial; one press copies the code for React or HTML', async ({ page, context }) => {
+test('its page: the stone tells its own story, then holds the pair you set; every way to use it opens in full', async ({ page, context }) => {
   test.setTimeout(60_000);
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const errors = trackErrors(page);
@@ -82,18 +82,15 @@ test('its page: the stone tells its own story, then obeys the dial; one press co
   await pick(page, 'Palantir', 'State', 'Speaking');
   await expect(stone).toHaveAttribute('aria-label', /^Palantir, speaking/);
   await expect(page.getByText('The Eye is on you')).toBeVisible();
-  await scene(page, 'Palantir').getByRole('radio', { name: 'Emotion' }).click();
   await pick(page, 'Palantir', 'Emotion', 'Surprised');
   await expect(stone).toHaveAttribute('aria-label', /surprised/);
-  await page.waitForTimeout(6000); // it no longer goes on by itself
+  await page.waitForTimeout(6000); // the pair stays
   await expect(stone).toHaveAttribute('data-state', 'speaking');
   await page.getByRole('button', { name: 'Install' }).click();
   await resting(page, 'Install');
-  for (const [name, has] of [['Prompt', 'seeing-stone'], ['React', "from 'talking-marble/palantir'"], ['HTML', '<palantir-marble']] as const) {
-    await scene(page, 'Install').getByRole('button', { name: new RegExp(`^${name}`) }).click();
-    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain(has);
-  }
-  expect(pasted(await page.evaluate(() => navigator.clipboard.readText())).state).toBe('listening'); // the HTML, the last one copied, runs as it is
+  expect(await take(page, 'Prompt')).toContain('seeing-stone');
+  expect(await take(page, 'React')).toContain("from 'talking-marble/palantir'");
+  const html = await take(page, 'HTML'); expect(html).toContain('<palantir-marble'); expect(pasted(html).state).toBe('listening'); // it runs as it is
   await expect(page.getByText(/Not affiliated/)).toBeVisible();
   expect(errors).toEqual([]);
 });

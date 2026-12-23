@@ -84,14 +84,16 @@ Nothing on the site is made of anything else. `/parts.html` shows them alone (de
 |------|----|----------|--------------|
 | **Point** | a small marble | the only mark that ever means "chosen": it rolls to whatever is | |
 | **Line** | a hairline with words on it (`Words`), or ticks (`Rule`) | two to four choices; a value | the ticks rise around the point |
-| **Circle** | ticks round the marble (`Dial`), or a colour disc (`Disc`) | its state or emotion; its colours | see "The dial" |
+| **Circle** | a clock round the marble (`Clock`), or a colour disc (`Disc`) | its state and emotion; its colours | see "The clock" |
 | **Slab** | cut white marble | the one thing to do on a screen | the marble's colours run through its veins |
 | **Frame** | four corner marks | the other thing to do | the lines meet |
 | **Flute** | ribbed glass, like a column | a panel to read or copy from; the passage between two places | |
 
 Square corners, one-pixel lines, one ink per place. Buttons are one to three words, never an arrow (F-125).
 
-**The dial** (F-137): it goes round by itself, state after state, until it is touched, so it is plain that it turns. After that it is yours: press a word, drag round the circle, or on a phone sweep across the marble (a flick carries on); arrow keys too. On a phone the ring turns and the choice comes to its foot. Up and down still turns the page.
+**The clock** (F-137, F-140, F-141): one circle with two hands, so a state and an emotion are set as a pair, like the time. States stand on the right, emotions on the left. It has 60 marks, one a second: a state is four of them, an emotion three, so one lap of exactly a minute passes all 7 states and all 9 choices of emotion. Until it is touched a hand sweeps without a stop, with a crescent behind it, and the marble does what it points at; once you press a word or drag a hand, the pair stays. On a phone the hands stand still at the top (emotion) and the foot (state) and each half turns under the thumb; a flick carries on. Arrow keys too. Up and down still turns the page. In Create it does not run by itself.
+
+**The sheet** (F-139): what to paste, step by step, on pale marble. It opens out of what was pressed as a row of columns, and closes the same way. The same three ways (Prompt, React, HTML; `waysFor` in `parts/code.ts`) feed it, the panel at the top of the home page and the lists in the Install scenes.
 
 ### Type and space
 
@@ -105,23 +107,23 @@ Wide; upright (a phone or a tablet: marble above, controls under the thumb); and
 
 | Scene | Place | What it says |
 |-------|-------|--------------|
-| Home | a statue | The name. A line leaves the statue's lips and reaches the marble: it is the marble's voice. Meet it, Install |
-| Marbles | each marble's own | The six marbles, by name; the dial for its state or emotion. Make it yours |
-| Create | light in shallow water | Its colours on a disc, or its motion on three rules; Shuffle, Use it |
-| Install | a stoa | Your marble as a prompt for an AI, React or HTML, one press to copy |
-| Palantir | a crater at night | The special edition, with the same dial; See it |
+| Home | a statue | The name. A line leaves the statue's lips and reaches the marble: it is the marble's voice. A glass panel with the line to copy for a prompt, React or HTML; Guide (the sheet), GitHub, Docs (F-138) |
+| Marbles | each marble's own | The six marbles, by name; the clock for its state and emotion. Make it yours |
+| Create | light in shallow water | The clock for its state and emotion beside its colours on a disc, or its motion on three rules (on a phone, one of the three at a time); Shuffle, Use it |
+| Install | a stoa | Your marble as a prompt for an AI, React or HTML; each opens the sheet |
+| Palantir | a crater at night | The special edition, with the same clock; See it |
 
 **One gesture, one scene** (F-130, `parts/pager.ts`): the page does not scroll. One number says how far it is from this scene to the next, and the photograph, marbles and words are all drawn from it, so nothing falls out of step. A step takes 1.2 s, a jump further 1.7 s, straight there. A scroll that has not stopped may go on only once the scene has been there for 0.6 s and the turning is not dying away, as the tail of a trackpad flick always is. A finger holds the page: pull a little and let go, and it returns. One place becomes the next through fluted glass, as a row of columns passes; the marble itself travels to where it stands next.
 
 ### `/docs/` and `/palantir/`
 
-Docs scroll: a sheet of pale stone over a photograph, with an index at the side and a window cut in it, through which you see the marble you try in its own place. Long code shows how it begins, the rest on request. The Palantir's page is two scenes of the same kind: the stone with its dial, then how to install it and the not-affiliated line.
+Docs scroll: a sheet of pale stone over a photograph, with an index at the side and a window cut in it, through which you see the marble you try in its own place. Long code shows how it begins, the rest on request. The Palantir's page is two scenes of the same kind: the stone with its clock, then how to install it and the not-affiliated line.
 
 How the film's stone maps to a voice agent: untouched, black with faint veins (idle); a hand over it, an ember wakes (connecting); fire winding inward (listening); the whole globe storming, light licking past the glass (thinking); the Eye opens and looks about (searching); the Eye fixed on you, flames on the voice (speaking); the slit snaps thin, with lightning and a shudder (error). The ring of lights seen on prop photos is a studio reflection and is left out on purpose. What its polished crystal does mirror is ours: a Greek colonnade at dusk, faint straight on and bright toward the edge (F-136).
 
 ### States every page handles
 
-No WebGL2: the photographs stay, still, and the marbles are their CSS pictures; every word and control works. Reduced motion: each scene is simply there, the dial waits, the page holds still. Every word is measured against the real pixels behind it: 4.5 : 1, or 3 : 1 for titles.
+No WebGL2: the photographs stay, still, and the marbles are their CSS pictures; every word and control works. Reduced motion: each scene is simply there, the clock waits, the page holds still. Every word is measured against the real pixels behind it: 4.5 : 1, or 3 : 1 for titles.
 
 ### Photographs
 

@@ -5,11 +5,11 @@ import { TalkingMarble, type PaletteName } from 'talking-marble';
 import { colorsOf, paletteLabel } from '../palettes';
 import { linear } from '../parts/color';
 import { pen, strong, tick } from '../parts/draw';
-import { plain, smooth, wear } from '../parts/film';
+import { plain, wear } from '../parts/film';
 import { Bead, Index } from '../parts/parts';
 import { PLACES, type Place, type PlaceName } from '../parts/places';
 import { createSky, type Lamp } from '../parts/sky';
-import { calm, ease, onTick } from '../parts/tick';
+import { calm, ease, onTick, smooth } from '../parts/tick';
 import { useSimulatedLevel, voiceLevel } from '../simulated';
 
 /** The photograph behind the sheet: the columns while the title stands on them, then the marble's own place. */
@@ -21,7 +21,7 @@ export function Sky({ lead }: { lead: PaletteName }) {
     const all = Object.keys(PLACES); let way = 1;
     const stop = onTick((dt, now) => {
       const over = top.getBoundingClientRect().bottom > 0, r = hole.getBoundingClientRect(), near = r.top < innerHeight && r.bottom > 0, still = calm();
-      const next: PlaceName = over ? 'columns' : want.current; root.dataset.ink = 'dark'; hole.dataset.ink = (PLACES[shown] as Place).foot ?? PLACES[shown].ink; if (!over) sky?.ready(next);
+      const next: PlaceName = over ? 'columns' : want.current; root.dataset.ink = 'dark'; hole.dataset.ink = PLACES[shown].ink; if (!over) sky?.ready(next);
       // Out of sight it changes at once; through the window it passes behind fluted glass.
       if (next !== shown && cross >= 1 && (!sky || sky.has(next) || over)) { way = all.indexOf(next) >= all.indexOf(shown) ? 1 : -1; was = shown; shown = next; cross = near && !over && !still ? 0 : 1; }
       if (cross < 1) cross = Math.min(1, cross + dt / 1.35);

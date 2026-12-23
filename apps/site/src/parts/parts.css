@@ -12,7 +12,7 @@ html { background: #4d5659; -webkit-text-size-adjust: 100%; } body { color: var(
 .sky { position: fixed; inset: 0; width: 100%; height: 100%; }
 button, a { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 1px solid currentColor; outline-offset: 6px; }
-.label, .slab, .frame, .words button, .dial button, .nav nav a, .nav__menu, .menu__x, .menu p a, .index button, .rule__head, .rows b, .rows i { font: var(--label); letter-spacing: var(--track); text-transform: uppercase; font-style: normal; }
+.label, .slab, .frame, .words button, .dial button, .nav nav a, .nav__menu, .menu__x, .menu p a, .index button, .rule__head { font: var(--label); letter-spacing: var(--track); text-transform: uppercase; font-style: normal; }
 
 /* White words over a bright photograph keep a breath of shade around them. */
 [data-ink='light'] :is(.words, .dial, .nav, .index, .frame) { text-shadow: 0 0 14px rgb(0 0 0 / .42); }
@@ -61,15 +61,19 @@ h1, h2 { font: 400 clamp(64px, 10.4vw, 176px)/.86 var(--display); letter-spacing
 .words [aria-checked='true'], .words button:hover { opacity: 1; }
 .words__at { position: absolute; left: -6.5px; bottom: -7px; transition: transform .7s var(--out); }
 
-/* The circle */
+/* The circle: a clock */
 .dial { position: relative; aspect-ratio: 1; touch-action: none; }
-.dial canvas { position: absolute; left: -36px; top: -36px; width: calc(100% + 72px); height: calc(100% + 72px); pointer-events: none; }
-.dial__at, .rule__line > i { position: absolute; left: -7.5px; top: -7.5px; pointer-events: none; } .dial__at .bead, .rule__line .bead { width: 15px; height: 15px; }
-.dial button { position: absolute; left: 0; top: 0; padding: 10px 6px; white-space: nowrap; opacity: 0; } .dial button { color: color-mix(in srgb, var(--ink) 92%, transparent); transition: color .3s; }
+.dial canvas { position: absolute; left: -40px; top: -40px; width: calc(100% + 80px); height: calc(100% + 80px); pointer-events: none; }
+.rule__line > i { position: absolute; left: -7.5px; top: -7.5px; pointer-events: none; } .rule__line .bead { width: 15px; height: 15px; }
+[data-hand] { position: absolute; left: -12px; top: -12px; pointer-events: none; } [data-hand] .bead { width: 24px; height: 24px; box-shadow: inset -2px -2px 5px rgb(0 0 0 / .26), 0 2px 10px rgb(0 0 0 / .34); }
+.dial button { position: absolute; left: 0; top: 0; padding: 10px 6px; white-space: nowrap; opacity: 0; transform-origin: 0 0; }
 .dial button::before { content: ''; position: absolute; inset: -6px 0; }
-.dial button[aria-checked='true'], .dial button:hover { color: var(--ink); }
+@media (hover: hover) { .dial button:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 7px; } }
 .dial::before { content: ''; position: absolute; inset: -34px; border-radius: 50%; cursor: grab; } .dial:active::before { cursor: grabbing; } .dial--turns { cursor: grab; } .dial--turns:active { cursor: grabbing; }
 .dial [data-slot] { position: absolute; inset: 14%; pointer-events: none; }
+
+.dial__of { position: absolute; left: 50%; top: -88px; font: 400 23px/1 var(--display); translate: 14px 0; } [data-ring='emotion'] .dial__of { left: auto; right: 50%; translate: -14px 0; }
+.dial--turns .dial__of { top: calc(100% + 80px); translate: -50% 0; font-size: 20px; } .dial--turns [data-ring='emotion'] .dial__of { top: -100px; right: auto; left: 50%; translate: -50% 0; }
 
 /* The line, as a rule */
 .rule__head { display: flex; justify-content: space-between; } .rule__head span:last-child { font-variant-numeric: tabular-nums; opacity: .8; }
@@ -85,11 +89,34 @@ h1, h2 { font: 400 clamp(64px, 10.4vw, 176px)/.86 var(--display); letter-spacing
 .flute { position: relative; border: 1px solid color-mix(in srgb, var(--ink) 34%, transparent); }
 .plain .flute { backdrop-filter: blur(22px) brightness(.62); -webkit-backdrop-filter: blur(22px) brightness(.62); background: repeating-linear-gradient(90deg, rgb(255 255 255 / .07) 0 1px, transparent 1px 14px); }
 .rows { display: grid; } .rows button { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 24px; padding: 22px 28px; text-align: left; border-top: 1px solid rgb(255 255 255 / .22); transition: background .35s, padding .5s var(--out); } .rows button:first-child { border-top: 0; }
-.rows em { font: 400 30px/1.1 var(--display); } .rows small { grid-row: 2; font-size: 16px; line-height: 1.35; opacity: .92; } .rows code { font: 14px/1.4 var(--code); white-space: nowrap; } .rows b { grid-row: 1 / 3; grid-column: 2; }
-@media (hover: hover) { .rows button:hover { background: rgb(255 255 255 / .12); padding-left: 38px; } }
+.rows em { font: 400 30px/1.1 var(--display); } .rows small { grid-row: 2; font-size: 16px; line-height: 1.35; opacity: .92; } .rows code { font: 14px/1.4 var(--code); white-space: nowrap; } .rows .plus { grid-row: 1 / 3; grid-column: 2; }
+/* A cross of two hairlines: there is more behind this. Under a hand it turns a quarter and its arms grow. */
+.plus { width: 22px; height: 22px; background: linear-gradient(currentColor 0 0) 50% / 100% 1px no-repeat, linear-gradient(currentColor 0 0) 50% / 1px 100% no-repeat; transition: rotate .6s var(--out), scale .6s var(--out); }
+@media (hover: hover) { .rows button:hover { background: rgb(255 255 255 / .12); padding-left: 38px; } .rows button:hover .plus { rotate: 90deg; scale: 1.35; } }
+
+/* The same glass with one line on it, to copy */
+.way { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px 24px 16px; } .way .words { display: flex; } .way p { font-size: 15.5px; line-height: 1.3; opacity: .94; }
+.way__line { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 44px; margin: 0 -24px; padding: 0 24px; text-align: left; transition: background .35s; } .way__line code { font: 16px/1.3 var(--code); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .way__line b { font: var(--label); letter-spacing: var(--track); text-transform: uppercase; }
+@media (max-width: 22rem) { .way__line { gap: 10px; } .way__line code { font-size: 13.5px; } }
+@media (hover: hover) { .way__line:hover { background: rgb(255 255 255 / .12); } }
+
+/* The sheet: every step in full, on pale stone. It opens the way one place becomes the next, as a row of columns does. */
+@property --rib { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+.how { width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 24px var(--edge); overflow: auto; overscroll-behavior: contain; color: var(--deep); background: transparent; transition: background .42s; } .how::backdrop { background: none; } .how[open] { display: grid; }
+.how[data-open] { background: rgb(10 20 26 / .58); transition-duration: .7s; }
+.how__sheet { outline: none; margin: auto; width: min(760px, 100%); background: linear-gradient(rgb(241 243 243 / .6) 0 0), #f1f3f3 url(/places/slab.webp) 50% 0 / cover; box-shadow: 0 40px 90px rgb(0 0 0 / .34); --rib: 0%; -webkit-mask: repeating-linear-gradient(90deg, #000 0 var(--rib), transparent var(--rib) 8.3334%); mask: repeating-linear-gradient(90deg, #000 0 var(--rib), transparent var(--rib) 8.3334%); translate: var(--dx) var(--dy); transition: --rib .4s cubic-bezier(.5, 0, .75, .3), translate .42s cubic-bezier(.5, 0, .75, .3); }
+.how[data-open] .how__sheet { --rib: 8.34%; translate: 0 0; transition: --rib .85s var(--out), translate .85s var(--out); }
+.how header { display: flex; align-items: flex-end; justify-content: space-between; padding: 22px 40px 0; } .how__x { font: var(--label); letter-spacing: var(--track); text-transform: uppercase; padding: 14px 0; margin-bottom: 1px; }
+.how__body { overflow: hidden; } .how__body > div { padding: 34px 40px 40px; display: grid; gap: 26px; animation: told .6s var(--out) backwards; } .how[data-open] .how__body > div { animation-delay: .08s; }
+@keyframes told { from { opacity: 0; transform: translateY(14px); } }
+.how h2 { font-size: 56px; line-height: 1; } .how section { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 12px 24px; } .how pre { grid-column: 1 / -1; } .how section p { font-size: 18px; line-height: 1.35; text-wrap: pretty; } .how section b { font: 400 24px/1 var(--display); margin-right: 12px; }
+.how pre { padding: 20px 24px; background: #e2e6e7; font: 13.5px/1.62 var(--code); white-space: pre-wrap; overflow-wrap: anywhere; } .how pre code { font: inherit; }
+.how section :is(.slab, .frame) { min-height: 44px; min-width: 112px; }
+.tok--comment { color: #56656d; } .tok--str { color: #12665c; } .tok--kw { color: #8c2f5e; } .tok--tag { color: #7c4a10; } .tok--attr { color: #35508c; } .tok--punct { color: #56656d; }
 
 @media (max-width: 52rem) {
   :root { --edge: 24px; --nav: 72px; --label: 500 12.5px/1 var(--text); } .nav > nav { display: none; } .nav__menu { display: block; }
+  .how { padding: 0; } .how__sheet { min-height: 100%; } .how header { padding: 12px var(--edge) 0; } .how__body > div { padding: 26px var(--edge) 36px; gap: 22px; } .how h2 { font-size: 44px; } .how section p { font-size: 17px; } .how pre { margin-inline: calc(var(--edge) * -1); padding: 18px var(--edge); font-size: 12.5px; line-height: 1.6; }
   h1 { font-size: min(21.5vw, 12.5vh); } h2 { font-size: min(18vw, 10vh); } .rows button { padding: 17px 20px; } .rows em { font-size: 26px; } .rows code { font-size: 13px; }
 }
 @media (max-width: 38rem), (max-width: 52rem) and (min-height: 34.01rem) { .index { display: flex; width: 100%; justify-content: space-between; } .index button { padding: 6px 0; } .index button::before { display: none; } .index span { position: absolute; width: 1px; overflow: hidden; clip-path: inset(50%); } .index .bead { width: 34px; height: 34px; } .index [aria-checked='true'] .bead { outline: 1px solid var(--ink); outline-offset: 5px; } }

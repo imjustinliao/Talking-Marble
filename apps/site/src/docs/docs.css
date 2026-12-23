@@ -28,7 +28,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 56px; }
 .code { margin: 0; } .code figcaption { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--deep); font: var(--label); letter-spacing: var(--track); text-transform: uppercase; } .code button { font: var(--label); letter-spacing: var(--track); text-transform: uppercase; padding: 16px 0 16px 24px; } .code button:hover { opacity: .7; }
 .code pre { position: relative; padding: 24px 28px; background: #e2e6e7; white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.7 var(--code); tab-size: 2; } .prose .code pre code { font: inherit; }
 .code pre[data-open='false'] { max-height: 21.5em; overflow: hidden; -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); } .code .code__more { padding: 14px 0; }
-.tok--comment { color: #56656d; } .tok--str { color: #12665c; } .tok--kw { color: #8c2f5e; } .tok--tag { color: #7c4a10; } .tok--attr { color: #35508c; } .tok--punct { color: #56656d; }
 
 /* The window */
 .prose > .hole { --ink: #fff; position: relative; height: min(68vh, 620px); margin-bottom: 0; padding: 0; background: none; color: var(--ink); transition: color .8s; box-shadow: inset 0 14px 22px -14px rgb(17 34 43 / .5), inset 14px 0 22px -18px rgb(17 34 43 / .5); } .prose > .hole[data-ink='dark'] { --ink: var(--deep); } .hole + * { padding-top: 32px !important; }

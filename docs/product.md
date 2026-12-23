@@ -102,7 +102,8 @@ Stable IDs by area. The boxes are acceptance items: tick one only after it was c
 
 ### SITE-11: The site by six parts (owner, 2026-12-22, F-127 to F-137; replaces SITE-02, 03, 09 and 10)
 - [x] One gesture, one scene, never past one, never an empty screen (F-127, F-130)
-- [x] All seven states and eight emotions can be tried on the marble and on the Palantir (F-129), on a dial that shows it turns (F-137)
+- [x] All seven states and eight emotions can be tried on the marble and on the Palantir (F-129), as a pair, on a clock whose hand sweeps once a minute (F-137, F-140, F-141)
+- [x] The first screen says how to use it: a prompt, React or HTML, with the guide, GitHub and the docs (F-138); each way opens in full (F-139)
 - [x] Choosing a marble goes straight to it, in its own place (F-130)
 - [x] Your own colours and motion, copied as a prompt, React or HTML
 - [x] Nothing overlaps on any screen from 360 × 640 up (F-134)

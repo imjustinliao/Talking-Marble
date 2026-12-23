@@ -6,7 +6,7 @@ import { createPager } from './pager';
 import { PLACES, type Place, type PlaceName } from './places';
 import { voiceLevel } from '../simulated';
 import { createSky, type Lamp, type Panel } from './sky';
-import { calm, ease, onTick } from './tick';
+import { calm, ease, onTick, smooth } from './tick';
 
 export interface Spot { x: number; y: number; size: number; alpha: number }
 export interface Script {
@@ -25,7 +25,6 @@ export interface Script {
   /** Places to fetch once the page is up. */
   soon?: readonly PlaceName[];
 }
-export const smooth = (t: number) => { const k = Math.min(1, Math.max(0, t)); return k * k * (3 - 2 * k); };
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const talks = (state: string) => state === 'speaking' || state === 'listening';
 
@@ -84,8 +83,8 @@ export function createFilm(root: HTMLElement, canvas: HTMLCanvasElement, script:
     if (moving) { was = script.place(a); shown = script.place(b); cross = 1; way = Math.sign(b - a); }
     else if (want !== shown && cross >= 1) { if (!sky || sky.has(want)) { was = shown; shown = want; cross = calm() ? 1 : 0; } else sky.ready(want); }
     if (cross < 1) cross = Math.min(1, cross + dt / 1.35);
-    const mix = moving ? t : cross < 1 ? smooth(cross) : 1, name = mix > 0.5 ? shown : was, place: Place = PLACES[name], foot = place.foot ?? place.ink; wear(name);
-    if (root.dataset.ink !== place.ink) root.dataset.ink = place.ink; if (root.dataset.foot !== foot) root.dataset.foot = foot;
+    const mix = moving ? t : cross < 1 ? smooth(cross) : 1, name = mix > 0.5 ? shown : was, place: Place = PLACES[name]; wear(name);
+    if (root.dataset.ink !== place.ink) root.dataset.ink = place.ink;
     if (!sky) { if (document.body.dataset.place !== shown) { document.body.dataset.place = shown; document.body.style.background = plain(shown); } return; }
     if (calm() && !moving && performance.now() - drawnAt < 200) return; drawnAt = performance.now();
     const panels: Panel[] = [...root.querySelectorAll<HTMLElement>('[data-flute]')].map(el => { const r = el.getBoundingClientRect(), on = el.closest<HTMLElement>('.scene')?.style.visibility === 'visible' ? +(el.style.opacity || 1) : 0; return { x: r.left, y: r.top, w: r.width, h: r.height, on, dim: 1 }; });

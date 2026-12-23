@@ -1,7 +1,7 @@
 // The home page (F-133): five places and one marble going from each to the next, one a gesture. Its words are ordinary
 // HTML, its marbles are the real component, and it holds up without motion, without WebGL and on a phone.
 import { devices, expect, test, type Page } from '@playwright/test';
-import { axe, finger, fits, flick, noWebGL, open as start, pasted, pick, radio, resting, scene, SIZES, trackErrors, weakWords } from './site-helpers';
+import { axe, finger, fits, flick, noWebGL, open as start, pasted, pick, radio, resting, scene, SIZES, take, trackErrors, weakWords } from './site-helpers';
 
 const SCENES = ['Home', 'Marbles', 'Create', 'Install', 'Palantir'], HASH = ['', 'marbles', 'create', 'install', 'palantir'];
 const MARBLES = ['Pearl', 'Ember', 'Lagoon', 'Ink', 'Rose', 'Aurora'];
@@ -169,15 +169,60 @@ test('marbles and palantir: every state and every emotion is on the dial and wor
     await page.goto('about:blank'); await open(page, name);
     await expect(marble(page, id)).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
     const all = (group: string) => scene(page, name).getByRole('radiogroup', { name: group, exact: true }).getByRole('radio');
-    await expect(all('State')).toHaveText(STATES);
+    await expect(all('State')).toHaveText(STATES); await expect(all('Emotion')).toHaveText(FEELINGS); // both at once
     for (const s of STATES) { await pick(page, name, 'State', s); await expect(marble(page, id)).toHaveAttribute('data-state', s.toLowerCase()); }
-    await scene(page, name).getByRole('radio', { name: 'Emotion' }).click();
-    await expect(all('Emotion')).toHaveText(FEELINGS);
     for (const f of FEELINGS) { await pick(page, name, 'Emotion', f); await expect(radio(page, name, 'Emotion', f)).toHaveAttribute('aria-checked', 'true'); }
+    await pick(page, name, 'State', 'Thinking'); await pick(page, name, 'Emotion', 'Happy'); // a pair: neither undoes the other
+    await page.waitForTimeout(4500);
+    for (const [group, word] of [['State', 'Thinking'], ['Emotion', 'Happy']] as const) await expect(radio(page, name, group, word)).toHaveAttribute('aria-checked', 'true');
   }
 });
 
-test('create: colour and motion reach the prompt and the code you copy', async ({ page, context }) => {
+test('the clock keeps time: its hand sweeps evenly, once a minute, until it is touched, and either hand can be dragged', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, 'Marbles'); await page.waitForTimeout(1800);
+  const at = (ring: string) => scene(page, 'Marbles').locator('.dial').evaluate((el, ring) => { const m = new DOMMatrix(getComputedStyle(el.querySelector(`[data-hand="${ring}"]`)!).transform), R = (el as HTMLElement).offsetWidth / 2; return { deg: (Math.atan2(m.f - R, m.e - R) * 180) / Math.PI, t: performance.now() }; }, ring);
+  const seen = [await at('state')]; for (let i = 0; i < 5; i++) { await page.waitForTimeout(700); seen.push(await at('state')); }
+  for (let i = 1; i < seen.length; i++) { const speed = (seen[i]!.deg - seen[i - 1]!.deg) / ((seen[i]!.t - seen[i - 1]!.t) / 1000); expect(speed, 'degrees a second').toBeGreaterThan(5); expect(speed).toBeLessThan(7); }
+  const box = (await scene(page, 'Marbles').locator('.dial').boundingBox())!, R = box.width / 2, spot = (deg: number) => [box.x + R + Math.cos((deg * Math.PI) / 180) * R, box.y + R + Math.sin((deg * Math.PI) / 180) * R] as const;
+  await page.mouse.move(...spot(108)); await page.mouse.down(); for (const d of [120, 140, 160, 179]) await page.mouse.move(...spot(d), { steps: 3 }); await page.mouse.up(); // the left hand, up to nine o'clock
+  await expect(radio(page, 'Marbles', 'Emotion', 'Curious')).toHaveAttribute('aria-checked', 'true');
+  await page.waitForTimeout(900); const a = await at('state'); await page.waitForTimeout(900); expect(Math.abs((await at('state')).deg - a.deg), 'it holds still now').toBeLessThan(0.5);
+});
+
+test('home says how to use it: a line to copy for each way, the guide in full, the code and the docs', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page); const home = scene(page, 'Home');
+  await expect(home.getByText('npm i talking-marble')).toBeVisible();
+  for (const [name, has] of [['Prompt', 'Install it with: npm i talking-marble'], ['HTML', 'esm.sh/talking-marble/element'], ['React', 'npm i talking-marble']] as const) {
+    await home.getByRole('radio', { name }).click(); await home.getByRole('button', { name: /Copy$/ }).click(); await expect(home.getByText('Copied')).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(has);
+  }
+  await expect(home.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/imjustinliao/Talking-Marble');
+  await expect(home.getByRole('link', { name: 'Docs' })).toHaveAttribute('href', '/docs/');
+  const guide = home.getByRole('button', { name: 'Guide' }), sheet = page.getByRole('dialog', { name: 'How to use it' });
+  await guide.click(); await expect(sheet.getByRole('heading')).toHaveText('In React'); await expect(sheet.locator('pre')).toHaveCount(2);
+  await page.keyboard.press('Tab'); await expect(sheet.getByRole('radio', { name: 'React' })).toBeFocused(); await page.keyboard.press('ArrowRight'); await expect(sheet.getByRole('heading')).toHaveText('In any page');
+  await page.mouse.wheel(0, 600); await page.waitForTimeout(900); await resting(page, 'Home'); // the page behind it stays
+  for (const close of [() => sheet.getByRole('button', { name: 'Close' }).click(), () => page.mouse.click(30, 450)]) { await close(); await expect(sheet).toBeHidden(); await expect(guide).toBeFocused(); await guide.click(); await expect(sheet).toBeVisible(); }
+});
+
+test('the sheet fits every window, whichever way it shows, and axe finds nothing in it', async ({ page }) => {
+  test.setTimeout(75_000); await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [name, w, h] of SIZES) {
+    await page.setViewportSize({ width: w, height: h }); await page.goto('about:blank'); await open(page, 'Install');
+    const sheet = page.getByRole('dialog', { name: 'How to use it' });
+    for (const way of ['Prompt', 'React', 'HTML']) {
+      await scene(page, 'Install').getByRole('button', { name: new RegExp(`^${way}`) }).click(); await expect(sheet).toHaveAttribute('data-open', '');
+      expect(await sheet.evaluate(d => { const s = d.firstElementChild!.getBoundingClientRect(); return { wide: d.scrollWidth <= innerWidth, left: s.left >= 0, right: s.right <= innerWidth, all: [...d.querySelectorAll('pre, button')].every(e => { const r = e.getBoundingClientRect(); return r.left >= -0.5 && r.right <= innerWidth + 0.5; }) }; }), `${name}, ${way}`).toEqual({ wide: true, left: true, right: true, all: true });
+      if (w === 390 || w === 1366) await axe(page, `${way} ${w}`);
+      await page.keyboard.press('Escape'); await expect(sheet).toBeHidden();
+    }
+  }
+});
+
+test('create: colour, motion and feeling reach the prompt and the code you copy', async ({ page, context }) => {
   test.setTimeout(60_000);
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -191,13 +236,12 @@ test('create: colour and motion reach the prompt and the code you copy', async (
   const flow = page.getByRole('slider', { name: 'Flow' }); await flow.focus(); for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight');
   await expect(flow).toHaveAttribute('aria-valuenow', '2.5');
   await resting(page, 'Create'); // arrows turned the rule, not the page
+  await pick(page, 'Create', 'State', 'Thinking'); await expect(marble(page)).toHaveAttribute('data-state', 'thinking'); await pick(page, 'Create', 'Emotion', 'Calm');
   await page.getByRole('button', { name: 'Use it' }).click();
   await resting(page, 'Install');
   for (const [name, has] of [['Prompt', 'npm i talking-marble'], ['React', '<TalkingMarble'], ['HTML', '<talking-marble']] as const) {
-    const row = scene(page, 'Install').getByRole('button', { name: new RegExp(`^${name}`) });
-    await row.click(); await expect(row).toContainText('Copied');
-    const text = await page.evaluate(() => navigator.clipboard.readText());
-    for (const part of [has, color, 'speed: 2.5']) expect(text, `${name}: ${part}`).toContain(part);
+    const text = await take(page, name);
+    for (const part of [has, color, 'speed: 2.5', 'emotion="calm"']) expect(text, `${name}: ${part}`).toContain(part);
     if (name === 'HTML') { const marble = pasted(text); expect(marble.state).toBe('listening'); expect(marble.presets.speaking).toEqual({ speed: 2.5 }); }
   }
   await pages(page).getByRole('link', { name: 'Create' }).click(); await resting(page, 'Create');
@@ -216,7 +260,7 @@ test('by keyboard: arrows turn a dial or move a colour without leaving the scene
   await page.keyboard.press('ArrowDown'); await page.waitForTimeout(300);
   await resting(page, 'Marbles');
   const stops: string[] = []; for (let i = 0; i < 3; i++) { await page.keyboard.press('Tab'); stops.push(await page.evaluate(() => document.activeElement!.textContent!)); }
-  expect(stops).toEqual(['State', 'Make it yours', 'Pearl']);
+  expect(stops).toEqual(['None', 'Make it yours', 'Pearl']);
   await pages(page).getByRole('link', { name: 'Create' }).click(); await resting(page, 'Create');
   const first = page.getByRole('slider', { name: 'First colour' }), was = await first.getAttribute('aria-valuetext');
   await first.focus(); await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowRight');
