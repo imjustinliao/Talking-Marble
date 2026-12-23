@@ -7,7 +7,7 @@ Two things are designed here: **the orb** (the product, what developers ship) an
 ## Feel
 
 - **Orb**: alive, tactile, calm. A lit sphere of flowing pigment that never visibly loops or jumps. It reacts to voice without twitching. Never: a jittery audio visualiser, a neon "AI" glow, bars or waveforms.
-- **Site** (F-120): an experience, not a brochure. Glass, living marble and daylight; big quiet words cut like stone; one scene a scroll. Never: pure black, flat colour, a generic AI landing page.
+- **Site** (F-132): an experience, not a brochure. Living colour, liquid glass, one marble; big soft words; one scene a gesture. Never: pure black, a 3D room for its own sake, grey boxes, a generic AI landing page.
 
 ## The orb
 
@@ -70,54 +70,61 @@ The six existing palettes, each ground plus three pigments: Pearl (default), Emb
 
 ## The site
 
-Rebuilt from nothing on 2026-12-22 (F-120, owner: "ignore all previous old design think from scratch… my theme should be about liquid glass, marble nature, and luminosity… a website that's about experience… for builders"). It replaces the dark stage, the walk, Create's steps and the Franklin Gothic. Pages: `/`, `/docs/`, `/palantir/`.
+Rebuilt from nothing on 2026-12-22 (F-132, owner: "from scratch, make me feel the wow"; what they disliked: cheap buttons that did not match each other, glass that did not fit its colours, no design system, a whole room in 3D). It replaces the stone world (F-120). Pages: `/`, `/docs/`, `/palantir/`.
 
-**The idea**: a marble resting on a floor of living stone. When it speaks, its colours run through the stone's veins. Three materials carry everything: glass (the controls), marble (the ground) and light (the day).
+**The idea**: the page is the pigment the marble is made of. One pour of liquid colour fills the screen, in the colours of the marble you chose. Choose another and its colour is poured over the page, from where you pressed. Nothing is a 3D room: the liquid is flat, soft and slow, and the only object on it is the marble.
 
-### Language
+### The one rule for controls
 
-- **Light is the theme.** The page runs through a day: morning at the top, day while it speaks, noon over the six, a low gold sun over yours, night for the Palantir (the only dark moment, which is what makes it special), dawn at the guide.
-- **Colour**: ink `#1b2229` on stone by day, pale ink on slate by night. No accent colour of its own: every saturated colour comes from a marble, its light, or the veins it lights.
-- **Type**: Marcellus, drawn after Roman letters cut in stone, for the few large words; the system font for everything read or pressed. Sentence case, no kickers, no · separators.
-- **Liquid glass**: controls are lenses lying on the world. The world's shader bends its own stone inside every `[data-glass]` box, so it works in every browser; the hairline rim is CSS, so it stays sharp. The chosen option is a flat bright bead that slides. Chosen looks the same everywhere, in a switch or a chip: flat `--bead`, no shadow, no tint (F-123). **Buttons are short**: an icon, a word or two, or both; never an arrow (F-125).
-- **Composition** (F-131): never crowded, never an awkward hole. One figure (the marble) and one group of words, balanced on the same line across the screen; `styles` alone is symmetrical, everything on the middle line. Three sizes with a clear jump between them: a great word, a sentence, a control. At most four things in a scene; whatever else there is waits behind a press. Inside the group 12 or 24 px; all the rest of the space goes around it. Upright screens: the words stand on the tube, from the thumb up, and the marble has all the rest. After Apple's layout guidance (group what belongs together, give what matters room) and the figure and ground, scale and asymmetrical balance of a first-year design course.
-- **Interaction**: hover changes the light on a thing, never its place. The pointer moves the camera a little; a press on the stone sends a ripple through its veins; the marble itself is a button.
-- **Copy** is for builders, not only developers: plain, short, what it does.
+**Glass is something to press. White is what is on, or what to press first. A dark groove is where a choice lives.** Nothing else looks pressable, and nothing pressable looks different. Everything comes from `apps/site/src/kit/kit.tsx`:
 
-### `/`: six scenes, one day
+| Piece | Looks | Answers a hand by |
+|-------|-------|-------------------|
+| `Button`, `Copy` | clear glass that bends the liquid under it; `lit` is white, one a scene | ink in the marble's three pigments spreads from the very point you touched, and the label turns dark on it |
+| `Switch` | a groove with a white pill under the chosen word; the pill stretches as it slides | pressing a word, arrow keys; as a `wheel` (more choices than fit) also by dragging, round and round, with dots for how many there are |
+| `Toggle`, `Slider` | the same groove, the same white | the knob |
+| Panel (code, chat, call) | dark milky glass | nothing: it holds things to read |
 
-| Scene | Light | Camera | What it says |
-|-------|-------|--------|--------------|
-| `top` | morning | level | The marble stands between "Talking" and "Marble" |
-| `talk` | day | its own angle on each state: close, from above, far away, on the floor | It plays through a conversation by itself (listening, thinking, searching, speaking, 3.6 s each) in one great word; State and Feeling let you choose any |
-| `styles` | noon | from high above | The six built-in palettes, laid on the stone. The mouse is a drop of glass that says "Choose one", then the marble's name (`home/Choose.tsx`); choosing one takes you to it, in `create` |
-| `create` | gold | level | Your marble, and one bar: State, Feeling, Colours, Motion |
-| `guide` | evening | level | Your marble's code: a prompt for an AI first, then React, then any website; Docs, GitHub |
-| `palantir` | night | low | The special edition, last: the Eye, its fire in the veins, a door to its own page |
+Buttons are short: an icon, a word or two, or both; never an arrow (F-125). A word in a wheel is there and can be read, or it is not there: never cut in half.
 
-**A pager** (F-130, `src/world/pager.ts`): the page does not scroll. There is one number, how far from this scene to the next, and camera, light, marbles and words are all drawn from it, so nothing can fall out of step. One gesture moves it to the next scene and no further, and nothing is kept for later. It answers at once; a step takes 1.3 s, a jump across the room 1.7 s, straight there. A scroll that has not stopped may only go on once the scene has been there for 0.6 s and the turning is not dying away, which the tail of a trackpad flick always is. A finger holds the page directly: pull a little and let go, it returns; it can be caught on its way. The pager knows no browser, so `e2e/pager.spec.ts` plays it hundreds of ragged flicks. Why: the earlier versions guessed when a flick had ended and queued the next step, and a real trackpad fooled them.
+### Colour
 
-**Words** hand over: the old drift off with the page while the new ones come, always some on the screen.
+Worked out from the marble in OKLCH (`stone/worlds.ts`), not picked by hand: the liquid takes the marble's deepest pigment and a neighbour of it, and is lit by whichever of its other pigments lies furthest round the colour wheel. So the marble always stands out from its page (Itten's contrast of hue): Pearl lies on sea green, Ember on red, Lagoon on petrol, Ink on indigo, Rose on plum, Aurora on violet. A marble with no colour yet lies on quicksilver. The Palantir has its own night: near-black violet with embers in it.
 
-**The bar** (F-129, `home/Dock.tsx`): what you can change, each key saying what it is set to; pressing one opens that group alone, always in the same place. Nothing else on the screen moves.
+Words are white. The liquid knows where they are (`data-read`) and there it lies calmer and never brighter than its middle tone, so every word keeps 4.5 : 1 on every marble's colour; the edge of the calm follows the folds, so it is never seen. A test measures it on the real pixels.
 
-**The run**: instead of a navbar, a glass tube with a marble in it, in your marble's own colours. It rolls to where you are; each dot is a scene, named on hover. At the right edge; on upright phones, under the thumb. Above: the name, pause, and Get it. The pause button stops all motion.
+### Type
 
-**Low screens**: what is taller than the screen (Create, Guide) scrolls in its own place, and at its end the next gesture moves on. A test checks that every control can be reached from 375 × 667 up, a phone on its side included.
+One family, Google Sans Flex, wide and fully rounded (`wdth 110, ROND 100`), like something poured. Three sizes with a clear jump: a giant or a title, a sentence, a control. On `/` the titles are cast in glass by the same shader, and melt as they leave. The marble is the dot of the i in "Talking", and the o of "Docs". Sentence case, no · separators.
 
-### `/docs/`
+### Composition (F-131)
 
-The same marble slab, lying flat and still behind the words, under one bead of glass. A props table, the palettes as live marbles that re-tint the page, the preset format, audio, accessibility, performance and recipes. A slim numbered index at the side (top on phones); code and tables on frosted sheets.
+Never crowded, never an awkward hole. One figure (the marble) and one group of words on the same middle line; Choose alone is symmetrical, a wave of six. Each control has its name over it. Inside the group a small gap; all the rest of the space goes around it. Upright screens: title and marble above, controls under the thumb, the way round at the foot.
 
-### `/palantir/`: the special edition (F-119)
+### `/`: six scenes
 
-The home page's night, closer: one stone on dark slate, its fire warming the floor behind it, state by state. Until you choose, it tells its own story (idle to speaking, 5.2 s a state). Beside it: a line on what the stone is doing, State and Emotion; below, the code for React or HTML, and the not-affiliated line. The Eye follows the pointer.
+| Scene | What it says |
+|-------|--------------|
+| Home | The name, with the marble as the dot of its i. It listens, thinks and speaks by itself. Make yours, Install |
+| Choose | Six marbles. The pointer over one is a round glass that magnifies it and says Choose; choosing takes you to it (F-128, F-130) |
+| Customize | The marble's name; State, Emotion, Seen in (Marble, Chat, Call) and Halo, each a labelled switch. The arrows roll the next marble in |
+| Create | Four drops of colour with Hue, Vivid and Light; Speed, Folds, Veins, Breath, Glow and Voice; Shuffle, Reset, Use it. The page takes the colour as you mix it |
+| Guide | Your marble as a prompt for an AI, React or HTML, ready to copy; Docs |
+| Palantir | The special edition by night: State, Emotion, a door to its own page |
+
+**A pager** (F-130, `home/pager.ts`): the page does not scroll. There is one number, how far from this scene to the next, and liquid, marbles, glass and words are all drawn from it, so nothing can fall out of step. One gesture moves it to the next scene and no further, and nothing is kept for later. A step takes 1.2 s, a jump further 1.7 s, straight there. A scroll that has not stopped may only go on once the scene has been there for 0.6 s and the turning is not dying away, which the tail of a trackpad flick always is. A finger holds the page directly: pull a little and let go, it returns. The pager knows no browser, so `e2e/pager.spec.ts` plays hundreds of ragged flicks through it.
+
+**Between scenes** the marble itself travels to its next place, so there is always something to follow; words melt first and the next ones pour in after. A test flicks as fast as a hand can and checks that a marble is always in sight.
+
+### `/docs/` and `/palantir/`
+
+They scroll, so their glass is the browser's own (`html.plain` in `kit.css`), with the same rules, colours and ink. Docs: a reading sheet of dark glass and an index with a white pill that travels as you read; pressing a palette pours it over the page. Palantir: the stone tells its own story (idle to speaking, 5.2 s a state) until you choose; below, "Swap one tag" with the code, and the not-affiliated line. On a phone the stone and its State switch share the first screen.
 
 How the film's stone maps to a voice agent: untouched, black with faint veins (idle); a hand over it, an ember wakes (connecting); fire winding inward (listening); the whole globe storming, light licking past the glass (thinking); the Eye opens and looks about (searching); the Eye fixed on you, flames on the voice (speaking); the slit snaps thin, with lightning and a shudder (error). The ring of lights seen on prop photos is a studio reflection and is left out on purpose.
 
 ### States every screen handles
 
-No WebGL2: the stone becomes a plain gradient, the glass frosted, the marbles their CSS pictures; every word and control stays. Reduced motion: each shot is a still, and each step is a cut. A slow device draws the world smaller, down to half. Copy → a check for a moment.
+No WebGL2: a still colour, the browser's own glass, the marbles their CSS pictures; every word and control stays. Reduced motion: each scene is simply there, and then holds still. A slow device draws the liquid coarser; it is soft, so it hardly shows. Copy → a check for a moment. Every scene fits with nothing cut or covered from 360 × 640 up, a phone on its side included.
 
 ## Requirements
 
@@ -125,14 +132,14 @@ No WebGL2: the stone becomes a plain gradient, the glass frosted, the marbles th
 - [ ] Side by side with the original orb at the same palette and time, the web orb is visually indistinguishable
 
 ### DES-02: States read at a glance
-- [ ] Each of the seven states is distinguishable at 20, 48 and 240 px, on the dark stage, while the material stays the same
+- [ ] Each of the seven states is distinguishable at 20, 48 and 240 px, on the site's liquid, while the material stays the same
 
 ### DES-03: Reacts like a voice, not a meter
 - [ ] With real speech, the orb swells and settles smoothly, with no visible flicker
 
 ## References
 
-- F-120: RISD's foundation year (Drawing, Design, Spatial Dynamics: a material's potential; force, energy and time in space), https://www.risd.edu/academics/experimental-and-foundation-studies/foundation-year-program; Awwwards' Sites of the Day, December 2026, https://www.awwwards.com/websites/sites_of_the_day/ (objects in real light, large type, light grounds). Inspiration only.
+- F-132, F-120: RISD's foundation year (Drawing, Design, Spatial Dynamics: a material's potential; force, energy and time in space), https://www.risd.edu/academics/experimental-and-foundation-studies/foundation-year-program; Awwwards' Sites of the Day, December 2026, https://www.awwwards.com/websites/sites_of_the_day/ (objects in real light, large type, light grounds). Inspiration only.
 
 - The original orb (the owner's earlier, private work): the shader, palettes, fallback and halo, ported in M1–M3; its look at rest is pinned by `e2e/fixtures/fidelity/`.
 - Its native version: the voice level and swirl behavior (ported), and a glass shell (for the later SwiftUI port).

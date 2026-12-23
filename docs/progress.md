@@ -6,8 +6,8 @@ The handoff note for the next session, agent or account. Keep it short; newest e
 ## Now
 
 - **Phase**: Building <!-- Setup · Building · Shipping · Live · Paused -->
-- **Milestone**: 0.25.1, the redesign (F-120) with its motion written again from nothing (F-130), and the Palantir (F-119), in owner review. Live site: still 0.19.6, the dark one. npm: `talking-marble@0.1.0`
-- **Next action**: the owner tries scrolling at http://localhost:5173, then says go live: merge `redesign/light` into `main` and push. Then the owner publishes `talking-marble@0.2.0` (adds the Palantir) from `packages/react`: `pnpm publish --access public`, npm 2FA
+- **Milestone**: 0.26.0, the website rebuilt from nothing (F-132), and the Palantir (F-119), in owner review. Live site: still 0.19.6, the dark one. npm: `talking-marble@0.1.0`
+- **Next action**: the owner looks at http://localhost:5173, then says go live: merge `redesign/light` into `main` and push. Then the owner publishes `talking-marble@0.2.0` (adds the Palantir) from `packages/react`: `pnpm publish --access public`, npm 2FA
 - **In flight**: branch `redesign/light`, local only
 
 ## Milestones
@@ -35,6 +35,7 @@ Statuses: proposed · approved · in progress · in review · done
 
 | ID | Owner's request (short) | Status | Commit |
 |----|-------------------------|--------|--------|
+| F-132 | Check every UI bug; Customize was clearer on the live site; buttons look cheap and do not match; no design system; not a whole 3D space; from scratch, wow, study Dr Anderson and Awwwards | built 0.26.0: all site code deleted and rewritten (the package untouched): the page is the marble's own pigment, one rule for every control, Customize with labelled switches | |
 | F-131 | Never too condensed, never awkward empty space: study the theory (RISD, Apple) and apply it | built 0.25.0: rules in design.md › Composition; every scene recomposed, the guide cut to half its parts | |
 | F-130 | Choosing a marble should go straight to it; scrolling too fast still goes past; rethink from scratch, not from the old code | built 0.25.0: `world/pager.ts`, `gestures.ts`, `stage.ts` written new, the old engine deleted; six scenes instead of nine | |
 | F-129 | There are more states: show them in Create and the Palantir; the earlier pop-ups were better than everything on the screen | built 0.25.0: one bar, one group open at a time, all 7 states and 8 feelings | |
@@ -161,6 +162,7 @@ Statuses: open · in progress · done · won't do (why). Remove done rows once t
 ## Decisions
 
 <!-- - **YYYY-MM-DD** (owner): Decision. Why. Rejected: alternatives. Keep the ~15 most recent. -->
+- **2026-12-22** (owner, F-132): The website is written again from nothing around one idea, the marble's pigment filling the page, and one rule for controls (glass = press, white = on). Why: piecemeal fixes kept leaving mismatched parts. Rejected: the stone world in 3D (0.21 to 0.25), Marcellus. Agent's choices to confirm: Google Sans Flex, and each marble's page colour.
 - **2026-12-22** (owner, F-130): The page's motion is one position that everything is drawn from, written new. Why: patches on the old engine kept failing on a real trackpad. Rejected: another tuning pass; free scrolling. Cost: each scene is seen for at least 0.6 s, even by someone in a hurry (the tube goes anywhere at once).
 - **2026-12-22** (owner, F-127): The home page moves scene by scene, not freely. Why: with a free scroll, any timing of the words fails at some speed. Rejected: words that scroll with the page. Cost: no free scroll or browser find across scenes; keys, links and the tube reach every scene.
 - **2026-12-22** (owner, F-121): The marble stays the flat, painted one; the refracting glass globe (0.21.0, in git at `2561d02`) looked weird in 3D. Glass is for the controls only.
@@ -181,13 +183,14 @@ Statuses: open · in progress · done · won't do (why). Remove done rows once t
 ## Blockers and waiting on the owner
 
 - The launch film (`public/film`) still shows the first version's look; only the README links to it, and says so.
-- F-120: try the home page on a real phone (only tested on this Mac and emulated devices).
+- F-132: try the home page on a real phone and with a real trackpad (only tested on this Mac with recorded-style flicks and emulated devices).
 - F-119: open `/palantir/` on a real low-end phone (only tested on this Mac and emulated phones): the stone should move smoothly in every state.
 
 
 ## Session log
 
 <!-- - **YYYY-MM-DD** (agent, tool): one line. Keep the last ~10. -->
+- **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Rewrote the whole website (F-132), 0.26.0; new specs for `/`, incl. every word's contrast on the real pixels, pills under their words, nothing covered at 8 sizes. Not pushed.
 - **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Rebuilt the site from scratch and made the marble a glass globe (F-120, F-121), 0.21.0; removed the old design and its specs, took the globe back out and steadied the words while scrolling (0.22.0); one flat pill, short buttons, a film camera (0.23.1); one gesture, one scene (0.24.0); not pushed.
 - **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Built the Palantir Marble edition (F-119) on `edition/palantir`, 0.20.0; not pushed.
 - **2026-11-24** (Claude Opus 5.5, Claude Code desktop): Picked up from "Repository review - v0" after the owner's Vercel deploy; checked the live site. Built F-83 to F-93 (0.14.0 to 0.17.0): searching, eight emotions, Name step, docs, README, the switch-bar loop, then a full test, consistency, refactor and deploy pass.
@@ -196,4 +199,3 @@ Statuses: open · in progress · done · won't do (why). Remove done rows once t
 - **2026-11-23** (Claude Sonnet 5.5, Claude Code desktop): Resumed after the usage-limit stop; Site session had finished M12. Verified (60 unit, typecheck, build, 83 e2e) and merged `milestone/camera` at 0.10.5. Not pushed.
 - **2026-11-23** (Claude Opus 5.5, Claude Code desktop): Fresh-eyes review of M1: fixed 7 bugs (stretching, dev warning, freeze on scroll, style.transform, invalid presets, context release, dt cap) + source condition rename + palette slots; halo and context-loss recovery handed to M3. Contracts frozen at 0.1.1.
 - **2026-11-23** (Claude Opus 5.5, Claude Code desktop): M1 built: core/, package (6.4 kB gzip), bare site, 9 unit tests + Playwright render test green. Docs upgraded to skill 0.5.0 (live preview).
-- **2026-11-23** (Claude Opus 5.5, Claude Code desktop): Setup done: docs, plan, throwaway prototype at localhost:4173. Starting M1.

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/media/demo.webp" alt="A marble on pale stone moving through idle, listening, thinking, searching and speaking, its colours flowing and pulsing with a voice" width="640" />
+  <img src="docs/media/demo.webp" alt="A marble on flowing sea-green liquid moving through idle, listening, thinking, searching and speaking, its colours flowing and pulsing with a voice" width="640" />
 </p>
 
 <h1 align="center">Talking Marble</h1>
@@ -203,7 +203,7 @@ Complete, tested recipes for ElevenLabs and LiveKit are in the [docs](https://ta
 
 ## Make it your own
 
-<p align="center"><img src="docs/media/site.png" alt="The Talking Marble website: a marble on a sunlit stone floor, between the words Talking and Marble" /></p>
+<p align="center"><img src="docs/media/site.png" alt="The Talking Marble website: its name in white glass on flowing sea-green liquid, a pastel marble as the dot of the i" /></p>
 
 The [website](https://talking-marble.vercel.app/) lets you hear it speak, choose from six styles, and make your own: pick its colours, shape how it moves, then copy the code.
 

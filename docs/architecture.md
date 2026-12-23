@@ -21,17 +21,19 @@ packages/react/            the npm package `talking-marble` (TypeScript, React)
   src/edition.ts           what an edition is: another shader, parameters and reactions on the same engine
   src/palantir/            the Palantir edition, shipped only by `talking-marble/palantir` and `talking-marble/palantir/element`
 apps/site/                 the site: showcase, playground, install, docs (Vite + React), deployed on Vercel
-  src/world/               the home page's stone world (F-120): `views.ts` camera and light per stop, `shaders.ts` + `draw.ts`
-                           one WebGL2 pass, `pager.ts` where the visitor is (no DOM), `gestures.ts` wheel, finger and keys to it,
-                           `stage.ts` draws camera, words, glass boxes and marbles from that one place, `World.tsx`
-  src/ui/Frame.tsx         what every other page shares: the stone slab, the bar, the footer
+  src/kit/                 the design system (F-132): `kit.tsx` every control, `kit.css` tokens and plain glass, `tick.ts` the one clock
+  src/stone/               the liquid and the glass, in WebGL2: `shaders.ts`, `stone.ts` draws them, `worlds.ts` a page's colours
+                           from a marble's, `pieces.ts` finds `[data-glass]` and its ink
+  src/home/                `/`: `pager.ts` where the visitor is (no DOM), `gestures.ts` wheel, finger and keys to it, `stage.ts`
+                           moves everything from that one place, `scenes.ts` what has been chosen, a file for each larger scene
+  src/docs/, src/palantir/ the two pages that scroll; `kit/Backdrop.tsx` puts the liquid behind them
 ```
 
 The renderer and audio code know nothing about React, so other entries are thin wrappers: the Web Component (`talking-marble/element`) already is one. Each later port (SwiftUI, React Native, Compose, Flutter) is a small renderer: it translates `orb.frag.glsl` to its shader language and reads the same JSON; `packages/core/spec.md` keeps the behavior identical.
 
 `packages/core/spec.md` is the one extra Markdown file allowed outside `docs/`: it ships with the core as its contract.
 
-**The site's world** (F-120): one opaque canvas behind the page draws stone, light, the marbles' coloured light and the glass boxes (`[data-glass]`); the marbles in it are real `<TalkingMarble>` elements placed by projecting the scene. A slow device draws the world smaller (to 0.3 at worst) and, if still far behind, only while the page moves.
+**The site's liquid** (F-132): one opaque canvas behind the page. A small soft field (at most 1000 px) is painted about 30 times a second, then laid on the screen; every `[data-glass]` box is drawn over it as glass that bends that field, at the box's own place, and on `/` the titles too. The marbles are real `<TalkingMarble>` elements moved to `[data-slot]` boxes, so the CSS layout alone says where things go. A slow device paints the field coarser. Canvas at most 4096 px a side.
 
 **Editions** (F-119): `createOrb` takes an optional `Edition` (its fragment shader, preset tables, clocks and gaze, fallback). The shared context keeps one compiled program per shader; an edition's compiles on first use, in the background where the browser can (`KHR_parallel_shader_compile`), with the CSS picture shown until it is ready. Edition code and data sit in their own entry points, so the main ones never carry them (minified and gzipped: `index` 11.5 kB, `palantir` 16.0 kB including the shared engine).
 
@@ -47,9 +49,9 @@ The renderer and audio code know nothing about React, so other entries are thin 
 | Component | React, peer dependency `>=18` | Covers today's apps; React 19.3 for development |
 | Library build | tsdown (ESM, `.d.ts`) | Current standard for TS libraries (0.23, active 2026-11) |
 | Site | Vite 8 + React | The playground is all React; one tool for dev and build |
-| Site type | Libre Franklin from Google Fonts (OFL), weights 300–800, `display=swap`; the system font for body text | The owner's MoMA-like, magazine type (F-73); the site only, never the package. Falls back to Franklin Gothic / Helvetica if blocked. Self-hosting is the alternative if a third-party request is unwanted |
+| Site type | Google Sans Flex from Google Fonts (OFL), `wdth 110, ROND 100, wght 400–800`, `display=swap` | One rounded, wide family for everything (F-132); the site only, never the package. Falls back to the system font if blocked. Self-hosting is the alternative if a third-party request is unwanted |
 | Unit tests | Vitest 5 | Level math, easing, preset validation, prop handling |
-| Browser tests | Playwright 1.65 | Renders in a real browser, canvas not blank, a screenshot per state (the site is dark only, F-77) |
+| Browser tests | Playwright 1.65 | Renders in a real browser, canvas not blank, a screenshot per state  |
 | Package checks | publint, `@arethetypeswrong/cli` | Catch broken exports and types before publishing |
 | Releases | Changesets | Versioning and the changelog |
 | CI and hosting | GitHub Actions for checks (Node 24); Vercel (Hobby, free) hosts the site; npm trusted publishing (OIDC) | Owner's choice, F-81: one host for this and later projects; Hobby is free and permanent for non-commercial, open-source use; no npm token stored anywhere |
@@ -137,7 +139,7 @@ In the workspace, the site imports the package's TypeScript source through the `
 
 ### Link previews, SEO and AI-SEO (SITE-08)
 
-- All tags are static in `apps/site/index.html` (unfurlers don't run JS), absolute from `https://talking-marble.vercel.app/`: Open Graph with `og-image.jpg` (1200×630) and `og-video.mp4` (1200×630, H.264, faststart, no audio, a 6 s seamless loop idle → listening → thinking → searching → speaking), X `summary_large_image`, a canonical, JSON-LD `WebSite` + `SoftwareSourceCode`, `sitemap.xml`, and `llms.txt` (llmstxt.org) linked as `rel="alternate"`. `apps/site/scripts/render-media.mjs` renders the icons, card and video from the live orb.
+- All tags are static in `apps/site/index.html` (unfurlers don't run JS), absolute from `https://talking-marble.vercel.app/`: Open Graph with `og-image.jpg` (1200×630) and `og-video.mp4` (1200×630, H.264, faststart, no audio, a 6 s seamless loop of the home page itself), X `summary_large_image`, a canonical, JSON-LD `WebSite` + `SoftwareSourceCode`, `sitemap.xml`, and `llms.txt` (llmstxt.org) linked as `rel="alternate"`. `apps/site/scripts/render-media.mjs` renders the icons, card and video from the live orb.
 - The launch film (F-114) is `apps/site/public/film/launch.mp4` (1080p60 H.264, faststart, about 11 MB) with `launch-poster.jpg`. No page links to it since F-120 (it shows the first version); the README does, from jsDelivr (`cdn.jsdelivr.net/gh/imjustinliao/Talking-Marble@main/...`, free for public GitHub repositories, files up to 20 MB) and falls back to the site's own copy on Vercel. A new film: re-encode with `ffmpeg -crf 22 -movflags +faststart`, keep it under 20 MB.
 - The README's pictures live in `docs/media/` (an animated WebP that plays on GitHub, the same clip as MP4, stills of the states, emotions and palettes, and a shot of the site), rendered from the live orb by `apps/site/scripts/render-readme.mjs` (`pnpm --filter site readme-media`); re-run it when the look, states or emotions change.
 - File names are stable; platforms cache by URL, so a re-render that must show in cached previews needs new names or each platform's re-scrape tool.
