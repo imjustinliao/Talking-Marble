@@ -21,21 +21,22 @@ packages/react/            the npm package `talking-marble` (TypeScript, React)
   src/edition.ts           what an edition is: another shader, parameters and reactions on the same engine
   src/palantir/            the Palantir edition, shipped only by `talking-marble/palantir` and `talking-marble/palantir/element`
 apps/site/                 the site: showcase, playground, install, docs (Vite + React), deployed on Vercel
-  src/kit/                 the design system (F-132): `kit.tsx` every control, `kit.css` tokens and plain glass, `tick.ts` the one clock
-  src/stone/               the liquid and the glass, in WebGL2: `shaders.ts`, `stone.ts` draws them, `worlds.ts` a page's colours
-                           from a marble's, `pieces.ts` finds `[data-glass]` and its ink
-  src/home/                `/`: `pager.ts` where the visitor is (no DOM), `gestures.ts` wheel, finger and keys to it, `stage.ts`
-                           moves everything from that one place, `scenes.ts` what has been chosen, a file for each larger scene
-  src/docs/, src/palantir/ the two pages that scroll; `kit/Backdrop.tsx` puts the liquid behind them
+  src/parts/               everything the three pages share (F-133): `parts.tsx` the six parts, `pager.ts` where the visitor is
+                           (no DOM), `gestures.ts` wheel, finger and keys to it, `film.ts` moves everything from that one place,
+                           `sky.ts` the photograph behind (WebGL2), `places.ts` how each is framed, `code.ts` what is copied
+  src/home/                `/`: `main.tsx` its five scenes, `stage.ts` which place each is in, `Speech.tsx` the voice's line
+  src/docs/, src/palantir/ the other two pages
+  public/places/           the photographs, each also in a small size (`-s`) for phones
+  media.html, parts.html   development only: the pictures' layouts, and the parts alone
 ```
 
 The renderer and audio code know nothing about React, so other entries are thin wrappers: the Web Component (`talking-marble/element`) already is one. Each later port (SwiftUI, React Native, Compose, Flutter) is a small renderer: it translates `orb.frag.glsl` to its shader language and reads the same JSON; `packages/core/spec.md` keeps the behavior identical.
 
 `packages/core/spec.md` is the one extra Markdown file allowed outside `docs/`: it ships with the core as its contract.
 
-**The site's liquid** (F-132): one opaque canvas behind the page. A small soft field (at most 1000 px) is painted about 30 times a second, then laid on the screen; every `[data-glass]` box is drawn over it as glass that bends that field, at the box's own place, and on `/` the titles too. The marbles are real `<TalkingMarble>` elements moved to `[data-slot]` boxes, so the CSS layout alone says where things go. All marbles in view are drawn at one shared size and scaled (`stage.ts` › `putAll`): the package draws them on one surface, and two sizes in a frame would rebuild it every frame (it cost 400 to 1000 ms a move). A slow device paints the field coarser. Canvas at most 4096 px a side.
+**The site's sky** (F-133): one canvas behind the page draws the photograph of the place, its sea, sand or cloud drifting, the marble's light falling on it, and the fluted glass (`data-flute` panels, and the passage from one place to another). The marbles are real `<TalkingMarble>` elements moved to `[data-slot]` boxes, so the CSS layout alone says where things go. All marbles in view are drawn at one shared size and scaled (`film.ts`): the package draws them on one surface, and two sizes in a frame would rebuild it every frame (it cost 400 to 1000 ms a move). Without WebGL2 the photographs are plain CSS backgrounds.
 
-**Editions** (F-119): `createOrb` takes an optional `Edition` (its fragment shader, preset tables, clocks and gaze, fallback). The shared context keeps one compiled program per shader; an edition's compiles on first use, in the background where the browser can (`KHR_parallel_shader_compile`), with the CSS picture shown until it is ready. Edition code and data sit in their own entry points, so the main ones never carry them (minified and gzipped: `index` 11.5 kB, `palantir` 16.0 kB including the shared engine).
+**Editions** (F-119): `createOrb` takes an optional `Edition` (its fragment shader, preset tables, clocks and gaze, fallback). The shared context keeps one compiled program per shader; an edition's compiles on first use, in the background where the browser can (`KHR_parallel_shader_compile`), with the CSS picture shown until it is ready. Edition code and data sit in their own entry points, so the main ones never carry them (minified and gzipped, engine included, 0.30: `index` 13.4 kB, `element` 14.2 kB, `palantir` 18.5 kB).
 
 ## Stack
 
@@ -49,7 +50,7 @@ The renderer and audio code know nothing about React, so other entries are thin 
 | Component | React, peer dependency `>=18` | Covers today's apps; React 19.3 for development |
 | Library build | tsdown (ESM, `.d.ts`) | Current standard for TS libraries (0.23, active 2026-11) |
 | Site | Vite 8 + React | The playground is all React; one tool for dev and build |
-| Site type | Google Sans Flex from Google Fonts (OFL), `wdth 110, ROND 100, wght 400–800`, `display=swap` | One rounded, wide family for everything (F-132); the site only, never the package. Falls back to the system font if blocked. Self-hosting is the alternative if a third-party request is unwanted |
+| Site type | Italiana and Ysabeau Office from Google Fonts (OFL), `display=swap` | A Greek-inscription display face and a quiet humanist text face (F-133); the site only, never the package. Falls back to system fonts if blocked. Self-hosting is the alternative if a third-party request is unwanted |
 | Unit tests | Vitest 5 | Level math, easing, preset validation, prop handling |
 | Browser tests | Playwright 1.65 | Renders in a real browser, canvas not blank, a screenshot per state  |
 | Package checks | publint, `@arethetypeswrong/cli` | Catch broken exports and types before publishing |
@@ -141,7 +142,7 @@ In the workspace, the site imports the package's TypeScript source through the `
 
 - All tags are static in `apps/site/index.html` (unfurlers don't run JS), absolute from `https://talking-marble.vercel.app/`: Open Graph with `og-image.jpg` (1200×630) and `og-video.mp4` (1200×630, H.264, faststart, no audio, a 6 s seamless loop of the home page itself), X `summary_large_image`, a canonical, JSON-LD `WebSite` + `SoftwareSourceCode`, `sitemap.xml`, and `llms.txt` (llmstxt.org) linked as `rel="alternate"`. `apps/site/scripts/render-media.mjs` renders the icons, card and video from the live orb.
 - The launch film (F-114) is `apps/site/public/film/launch.mp4` (1080p60 H.264, faststart, about 11 MB) with `launch-poster.jpg`. No page links to it since F-120 (it shows the first version); the README does, from jsDelivr (`cdn.jsdelivr.net/gh/imjustinliao/Talking-Marble@main/...`, free for public GitHub repositories, files up to 20 MB) and falls back to the site's own copy on Vercel. A new film: re-encode with `ffmpeg -crf 22 -movflags +faststart`, keep it under 20 MB.
-- The README's pictures live in `docs/media/` (an animated WebP that plays on GitHub, the same clip as MP4, stills of the states, emotions and palettes, and a shot of the site), rendered from the live orb by `apps/site/scripts/render-readme.mjs` (`pnpm --filter site readme-media`); re-run it when the look, states or emotions change.
+- The README's pictures live in `docs/media/` (an animated WebP that plays on GitHub, the same clip as MP4, stills of the states, emotions and palettes, and a shot of the site), rendered from the live orb by `apps/site/scripts/render-readme.mjs` (`pnpm --filter site readme-media`); re-run it when the look, states or emotions change. Run the two media scripts one after the other: each regenerates the package's sources, which reloads the other's pages.
 - File names are stable; platforms cache by URL, so a re-render that must show in cached previews needs new names or each platform's re-scrape tool.
 - `robots.txt` and `sitemap.xml` sit at the Vercel host's root; submit the sitemap in Google Search Console once.
 
@@ -157,5 +158,5 @@ Checked on 2026-11-23 against each SDK's latest package types and official docs,
 | Autoplay policy blocks the `AudioContext` | Resume on the next user gesture; the `level` prop always works |
 | Battery on phones | 30 fps cap, pause off screen and in hidden tabs, `paused` prop, `powerPreference: 'low-power'` |
 | Port drift between platforms | `packages/core/` holds the one shader and the preset values; ports are checked against screenshots of the web orb |
-| Smoothness on every device (F-106, F-108) | Only marbles on screen draw; a marble hidden behind the demo pauses; large marbles at 1.5× density; the stage marble at its on-screen size; while the page scrolls only the side marbles sliding past hold their frame (the one in front keeps moving, F-112); the renderer lowers its resolution in steps under sustained load and restores it with headroom; low-power devices (few cores, little memory, data saver, phones, or slow frames once settled) get the light effects only |
-| Bundle size | Budget: about 15 kB gzipped for the React entry (measured 14.4 kB at 0.15.0; not yet enforced in CI) |
+| Smoothness on every device (F-106, F-108, F-135) | Only marbles on screen draw, at most 30 frames a second; large marbles at 1.5× density; the shader costs about 0.2 ms at 720 px on this Mac's GPU (0.5 before 0.29); the renderer lowers its resolution in steps under sustained load and restores it with headroom; the site draws all marbles in view at one size |
+| Bundle size | Budget: about 15 kB gzipped for the React entry (measured 13.4 kB at 0.30; not yet enforced in CI) |

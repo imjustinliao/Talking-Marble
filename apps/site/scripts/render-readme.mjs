@@ -30,7 +30,6 @@ const TIMELINE = [ // [start second, state, caption]
   [4.6, 'searching', 'searching'], [6.4, 'speaking', 'speaking'], [9.0, 'idle', 'idle'],
 ];
 
-
 const run = (args) => execFileSync(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y', ...args], { stdio: 'inherit' });
 
 execFileSync('pnpm', ['--filter', 'talking-marble', 'gen'], { cwd: repo, stdio: 'inherit' });
@@ -56,13 +55,13 @@ async function open(query, viewport) {
 
 try {
   // 1. Stills: every state, every emotion, every palette, named.
-  for (const [set, size] of [['states', 120], ['emotions', 130], ['palettes', 120]]) {
+  for (const [set, size, density] of [['states', 120, 1.5], ['emotions', 130, 1.5], ['palettes', 120, 1]]) { // palettes: photographs edge to edge, heavy
     const page = await open(`mode=grid&set=${set}&size=${size}&level=0`, { width: 1400, height: 900 });
     const png = join(tmp, `${set}.png`);
     await page.locator('#frame').screenshot({ path: png });
     await page.close();
-    // Half the 2× render: sharp on retina screens, light to load.
-    run(['-i', png, '-vf', 'scale=iw/2*1.5:-1:flags=lanczos', join(out, `${set}.png`)]);
+    // Less than the 2× render: sharp on retina screens, light to load.
+    run(['-i', png, '-vf', `scale=iw/2*${density}:-1:flags=lanczos`, join(out, `${set}.png`)]);
   }
 
   // 2. The clip, frame by frame.
@@ -93,7 +92,7 @@ try {
   // 3. The website, as it opens.
   const web = await browser.newPage({ viewport: { width: 1280, height: 760 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
   await web.goto(`http://127.0.0.1:${port}/`);
-  await web.locator('[data-marble="pearl"] [data-talking-marble][data-ready="true"]').waitFor();
+  await web.locator('[data-marble="one"] [data-talking-marble][data-ready="true"]').waitFor();
   await web.evaluate(() => document.fonts.ready);
   await web.waitForTimeout(2500);
   await web.screenshot({ path: join(out, 'site.png') });

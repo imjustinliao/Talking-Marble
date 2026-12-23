@@ -57,7 +57,7 @@ function Media() {
   if (mode === 'hero') {
     // The README's clip: one marble on the stage, its state's name under it.
     return (
-      <div id="frame" className="hero" style={{ background: plain('home') }}>
+      <div id="frame" className="hero" style={{ background: plain('pearl') }}>
         <TalkingMarble size={size} state={state} level={level} palette={palette} decorative />
         <p className="hero__caption">{caption ?? state}</p>
       </div>

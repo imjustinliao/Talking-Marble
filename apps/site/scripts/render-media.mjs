@@ -21,8 +21,8 @@ const port = Number(process.env.MEDIA_PORT ?? 5176);
 const ffmpeg = process.env.FFMPEG ?? 'ffmpeg';
 const { chromium } = createRequire(join(repo, 'package.json'))('@playwright/test');
 
-/** The page's own sea green, behind the marble on icons that must be opaque (theme-color in index.html). */
-const GROUND = '#16726c';
+/** Deep water, behind the marble on icons that must be opaque (as site.webmanifest). */
+const GROUND = '#1d3f47';
 
 // Video: a seamless loop of the home page, its marble listening, thinking and speaking (docs/architecture.md › Link previews).
 const VIDEO = { width: 1200, height: 630, fps: 30, seconds: 6, fade: 0.5 };
@@ -111,9 +111,9 @@ try {
     const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: density });
     if (clock) await page.clock.install({ time: 0 });
     await page.goto(`http://127.0.0.1:${port}/`);
-    await page.addStyleTag({ content: '.top, .nav, .intro .row { display: none !important }' });
+    await page.addStyleTag({ content: '.nav, .slab, .frame { display: none !important }' });
     await page.evaluate(() => document.fonts.ready);
-    await page.locator('[data-marble="pearl"] [data-talking-marble][data-ready="true"]').waitFor();
+    await page.locator('[data-marble="one"] [data-talking-marble][data-ready="true"]').waitFor();
     if (clock) await page.clock.runFor(3500); else await page.waitForTimeout(3500);
     return page;
   };

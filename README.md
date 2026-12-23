@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/media/demo.webp" alt="A marble on flowing sea-green liquid moving through idle, listening, thinking, searching and speaking, its colours flowing and pulsing with a voice" width="640" />
+  <img src="docs/media/demo.webp" alt="A marble of pink, turquoise and gold over the sea at dusk, moving through idle, listening, thinking, searching and speaking, its colours flowing and pulsing with a voice" width="640" />
 </p>
 
 <h1 align="center">Talking Marble</h1>
@@ -42,7 +42,7 @@ It is only the visual. You bring your own voice AI (OpenAI Realtime, ElevenLabs,
 
 <p align="center"><a href="https://cdn.jsdelivr.net/gh/imjustinliao/Talking-Marble@main/apps/site/public/film/launch.mp4"><img src="apps/site/public/film/launch-poster.jpg" alt="The launch film's title: the words Talking Marble over misty mountains at night" width="640" /></a></p>
 
-35 seconds, with sound: the marble through all seven states.
+35 seconds, with sound: the marble through all seven states. It was made with the first version; the marble has grown finer since.
 
 ## Install
 
@@ -98,7 +98,7 @@ The marble's material never changes between states. Only its energy, motion and 
 
 ### States
 
-<p align="center"><img src="docs/media/states.png" alt="Seven marbles in a row, one per state: idle, connecting, listening, thinking, searching, speaking and error" /></p>
+<p align="center"><img src="docs/media/states.png" alt="Seven marbles before a row of Greek columns, one per state: idle, connecting, listening, thinking, searching, speaking and error" /></p>
 
 | State | When to use it | How it looks |
 |-------|----------------|--------------|
@@ -114,7 +114,7 @@ The marble's material never changes between states. Only its energy, motion and 
 
 An emotion adds a tone on top of any state, so `speaking` can be happy, calm or concerned without you designing new states.
 
-<p align="center"><img src="docs/media/emotions.png" alt="Eight marbles in two rows, each speaking with a different emotion: muted, happy, calm, excited, curious, surprised, concerned and sad" /></p>
+<p align="center"><img src="docs/media/emotions.png" alt="Eight marbles before a row of Greek columns, each speaking with a different emotion: muted, happy, calm, excited, curious, surprised, concerned and sad" /></p>
 
 ```tsx
 <TalkingMarble state="speaking" emotion="happy" audio={stream} />
@@ -124,7 +124,7 @@ An emotion adds a tone on top of any state, so `speaking` can be happy, calm or 
 
 ### Palettes
 
-<p align="center"><img src="docs/media/palettes.png" alt="Six marbles in a row, one per palette: pearl, ember, lagoon, ink, rose and aurora" /></p>
+<p align="center"><img src="docs/media/palettes.png" alt="Six marbles, each in its own place: pearl over the sea at dusk, ember over dunes, lagoon over open water, ink over a peak in the clouds, rose over pale dunes and aurora under northern lights" /></p>
 
 Pick one by name, or pass your own four colours (the ground first, then three pigments):
 
@@ -203,9 +203,9 @@ Complete, tested recipes for ElevenLabs and LiveKit are in the [docs](https://ta
 
 ## Make it your own
 
-<p align="center"><img src="docs/media/site.png" alt="The Talking Marble website: its name in white glass on flowing sea-green liquid, a pastel marble as the dot of the i" /></p>
+<p align="center"><img src="docs/media/site.png" alt="The Talking Marble website: a marble statue whose voice, a thin line from its lips, reaches a living marble" /></p>
 
-The [website](https://talking-marble.vercel.app/) lets you hear it speak, choose from six styles, and make your own: pick its colours, shape how it moves, then copy the code.
+The [website](https://talking-marble.vercel.app/) lets you meet all six marbles, turn through every state and emotion, and make your own: mix its colours, shape how it moves, then copy it as a prompt for your AI or as code.
 
 In code, a state or emotion of your own is plain data. Give any subset of the settings; the rest stay at their resting values:
 
@@ -222,7 +222,9 @@ Every setting, with its range, is listed under [Preset format](https://talking-m
 
 ## Special edition: Palantir Marble
 
-A seeing-stone of black crystal, drawn in 3D: dark at rest, fire when it listens and thinks, and an Eye that opens to search and to speak. Same props, states and emotions, in its own import, so the marble's bundle stays as small as it was.
+<p align="center"><a href="https://talking-marble.vercel.app/palantir/"><img src="apps/site/public/og-palantir.jpg" alt="A globe of black crystal with a burning eye open inside it, over a volcano at night, and the word Palantir" width="640" /></a></p>
+
+A seeing-stone of polished black crystal, drawn in 3D: dark at rest, fire when it listens and thinks, and an Eye that opens to search and to speak. Same props, states and emotions, in its own import, so the marble's bundle stays as small as it was.
 
 ```tsx
 import { PalantirMarble } from 'talking-marble/palantir';
@@ -266,7 +268,7 @@ Also exported: `palettes`, `states`, `emotions` and each emotion by name, `resol
 - **No flashing.** Changes ease in, never strobe.
 - **Every marble on a page shares one WebGL context**, draws at most 30 frames a second, and stops while off screen or in a background tab.
 - **Smooth on slower devices**: if frames start arriving late, it lowers its drawing resolution in steps, down to half, and sharpens again once there is headroom. Its size on the page never changes.
-- **Sharp at any size**, from a 20 px icon to full screen. Large marbles draw at up to 1.5× pixel density (their soft pigment looks the same) and small ones at up to 2×.
+- **Sharp at any size**, from a 20 px icon to full screen. Large marbles draw at up to 1.5× pixel density (they look the same) and small ones at up to 2×.
 - **Server rendering** works: on the server, and where WebGL is unavailable, it shows a CSS picture of the marble.
 
 It runs wherever a modern browser does: phones, tablets, laptops and desktops, and desktop apps built on web technology such as Electron and Tauri. Native versions for iOS, Android, React Native and Flutter are planned.
@@ -299,4 +301,4 @@ pnpm test && pnpm typecheck && pnpm test:e2e
 
 ## Licence
 
-[MIT](LICENSE) © Justin Liao
+[MIT](LICENSE) © Justin Liao. The website's photographs are from [Unsplash](https://unsplash.com/license), credited in [docs/design.md](docs/design.md#photographs).

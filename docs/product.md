@@ -20,7 +20,7 @@ Developers building voice AI apps (OpenAI Realtime, ElevenLabs, LiveKit and so o
 
 - v1: the web/React component on npm, and one site in `apps/site` (showcase, playground, install, docs) deployed on Vercel (owner, F-81), running on the real package.
 - Platforms (owner, F-78: "all possible devices, web or app, phone or laptop or anything… this is for voice interface applications"): cover as many as possible. v1 is web/React. Electron and Tauri apps get it for free because they run on web tech. Later ports: SwiftUI (iOS, macOS, visionOS, plus a simplified watchOS version), React Native, Android Compose and Flutter. Keep the shader and the presets in a platform-neutral `packages/core` so each port only needs a small renderer.
-- Design bar: liquid glass, marble and light (owner, F-120; docs/design.md), generous spacing, and copy that's plain and literal (no taglines like "spin the words"). It has to look good on a phone as well as desktop.
+- Design bar: Greek, minimal, nature (owner, F-133; docs/design.md; before it liquid glass, F-120), generous spacing, and copy that's plain and literal (no taglines like "spin the words"). It has to look good on a phone as well as desktop.
 
 ## MVP features
 
@@ -99,6 +99,14 @@ Stable IDs by area. The boxes are acceptance items: tick one only after it was c
 - [ ] **Create your own** in steps: Name, Colours, Motion, Try it, Code, with Export preset (replaces SITE-04's playground; F-86)
 - [ ] **Guide**: numbered steps for install, usage with your marble, voice SDK snippets and the docs (replaces SITE-05's tabs)
 - [ ] The ink floor as the scene's texture (F-23)
+
+### SITE-11: The site by six parts (owner, 2026-12-22, F-127 to F-137; replaces SITE-02, 03, 09 and 10)
+- [x] One gesture, one scene, never past one, never an empty screen (F-127, F-130)
+- [x] All seven states and eight emotions can be tried on the marble and on the Palantir (F-129), on a dial that shows it turns (F-137)
+- [x] Choosing a marble goes straight to it, in its own place (F-130)
+- [x] Your own colours and motion, copied as a prompt, React or HTML
+- [x] Nothing overlaps on any screen from 360 × 640 up (F-134)
+- [ ] Tried on a real phone and a real trackpad (owner)
 
 ### SITE-08: Deploy
 - [ ] One site in `apps/site`, deployed on Vercel at talking-marble.vercel.app (F-81; GitHub Actions runs the checks)
