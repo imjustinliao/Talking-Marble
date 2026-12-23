@@ -41,6 +41,16 @@ test('a link to a section opens the docs at that section (the Install shot links
   await expect(page.locator('h2#presets')).toBeInViewport();
 });
 
+test.describe('on a sharp screen', () => {
+  test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+  test('the ruler beside the index is as long as the index, and stops before the foot of the page (F-144)', async ({ page }) => {
+    await page.goto('/docs/'); await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, document.documentElement.scrollHeight); }); await page.waitForTimeout(600);
+    const [ruler, index, foot] = await page.evaluate(() => ['.contents canvas', '.contents', '.docs__foot'].map(s => { const r = document.querySelector(s)!.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, width: r.width }; }));
+    expect(ruler!.width).toBeCloseTo(30, 0); expect(ruler!.top).toBeCloseTo(index!.top, 0); expect(ruler!.bottom).toBeCloseTo(index!.bottom, 0);
+    expect(ruler!.bottom).toBeLessThan(foot!.top);
+  });
+});
+
 test('the preset format lists every field in packages/core, with its range and default (SITE-06)', async ({ page }) => {
   await page.goto('/docs/');
   const table = page.getByRole('region', { name: 'Preset fields' });

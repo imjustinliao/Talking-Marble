@@ -11,7 +11,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 56px; }
 .prose { grid-area: 1 / 2; min-width: 0; display: flow-root; } .prose > * { padding: 0 var(--edge) 28px 0; } .prose > h2:first-child { border-top: 0; }
 
 /* Where you are: a rule down the side, and the point rolling on it. */
-.contents { position: sticky; top: 56px; display: grid; justify-items: start; padding-left: 40px; } .contents canvas { position: absolute; left: 0; top: 0; } .contents > i { position: absolute; left: 2px; top: -7px; }
+.contents { position: sticky; top: 56px; display: grid; justify-items: start; padding-left: 40px; } .contents canvas { position: absolute; left: 0; top: 0; width: 30px; height: 100%; } .contents > i { position: absolute; left: 2px; top: -7px; }
 .contents a { padding: 11px 0; font: var(--label); line-height: 1.3; letter-spacing: var(--track); text-transform: uppercase; opacity: .78; transition: opacity .3s; } .contents a:hover, .contents [aria-current] { opacity: 1; }
 
 .prose h2 { font-size: clamp(44px, 5.4vw, 84px); line-height: .95; padding-top: 104px; padding-bottom: 36px; } .prose > h2:first-child { padding-top: 80px; }
