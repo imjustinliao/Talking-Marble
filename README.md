@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://talking-marble.vercel.app/"><strong>Website</strong></a> ·
   <a href="https://talking-marble.vercel.app/docs/"><strong>Docs</strong></a> ·
-  <a href="https://talking-marble.vercel.app/#make"><strong>Make your own</strong></a> ·
+  <a href="https://talking-marble.vercel.app/#create"><strong>Create your own</strong></a> ·
   <a href="https://cdn.jsdelivr.net/gh/imjustinliao/Talking-Marble@main/apps/site/public/film/launch.mp4"><strong>Launch film</strong></a>
 </p>
 

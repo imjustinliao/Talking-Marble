@@ -12,14 +12,14 @@ html[data-world="loading"] .world { opacity: 0; }
 .ball--palantir { pointer-events: none; }
 .ball:focus-visible { outline-width: 3px; outline-offset: 6px; }
 
-/* Shots: tall sections that only give the scroll its length. Their panes stand still on the screen; the engine brings
+/* Shots: tall sections that only give the scroll its length: about one swipe a scene. Their panes stand still on the screen; the engine brings
    one shot's words up at a time (world/engine.ts), and until it does only the first is there. */
 .shot { position: relative; }
-.shot--top { height: 150svh; }
-.shot--speak { height: 420svh; }
-.shot--styles { height: 190svh; }
-.shot--make { height: 190svh; }
-.shot--palantir { height: 200svh; }
+.shot--top { height: 130svh; }
+.shot--speak { height: 340svh; }
+.shot--styles { height: 110svh; }
+.shot--create { height: 120svh; }
+.shot--palantir { height: 120svh; }
 .shot--guide { height: 130svh; }
 .pane { position: fixed; inset: 0 0 auto; height: 100svh; pointer-events: none; }
 .shot:not(.shot--top) .pane { visibility: hidden; }
@@ -52,12 +52,12 @@ html:not([data-world="on"]) [data-glass] { background: rgba(255, 255, 255, 0.55)
 
 /* Speak: one great word, its tail passing behind the glass */
 .words { position: absolute; left: var(--gutter); top: 50%; font-size: min(13.6vw, 29vh); line-height: 1; letter-spacing: -0.045em; }
-.words span { position: absolute; left: 0; top: 0; transform: translateY(-56%); opacity: 0; transition: opacity 0.16s ease; white-space: nowrap; }
-.words span[data-on] { opacity: 1; transition: opacity 0.4s ease 0.14s; }
+.words span { position: absolute; left: 0; top: 0; transform: translateY(-56%); opacity: 0; transition: opacity 0.45s ease; white-space: nowrap; }
+.words span[data-on] { opacity: 1; transition: opacity 0.9s ease 0.7s; }
 .speak { position: absolute; left: var(--gutter); right: var(--gutter); top: 0; bottom: 0; }
 .speak__title { position: absolute; top: calc(50% - min(13.6vw, 29vh) * 0.5 - 84px); font-size: clamp(22px, 2vw, 30px); letter-spacing: -0.015em; }
-.speak__lines p { opacity: 0; transition: opacity 0.16s ease; grid-area: 1 / 1; }
-.speak__lines p[data-on] { opacity: 1; transition: opacity 0.4s ease 0.14s; }
+.speak__lines p { opacity: 0; transition: opacity 0.45s ease; grid-area: 1 / 1; }
+.speak__lines p[data-on] { opacity: 1; transition: opacity 0.9s ease 0.95s; }
 .speak__lines { display: grid; position: absolute; top: calc(50% + min(13.6vw, 29vh) * 0.5 + 20px); font-size: clamp(18px, 1.5vw, 22px); line-height: 1.4; max-width: 22em; }
 .speak .pick { position: absolute; left: 0; bottom: max(5.5vh, 32px); }
 
@@ -66,18 +66,18 @@ html:not([data-world="on"]) [data-glass] { background: rgba(255, 255, 255, 0.55)
 .styles p { max-width: 23em; }
 .styles__name { position: absolute; left: 0; right: 0; bottom: max(3vh, 20px); text-align: center; font-size: clamp(28px, 2.6vw, 40px); line-height: 1.1; }
 
-/* Make */
-.make { position: absolute; right: var(--gutter); top: 50%; transform: translateY(-46%); width: min(500px, 42vw); display: grid; gap: var(--s3); }
+/* Create */
+.create { position: absolute; right: var(--gutter); top: 50%; transform: translateY(-46%); width: min(500px, 42vw); display: grid; gap: var(--s3); }
 .panel { border-radius: 32px; padding: 26px; display: grid; gap: 22px; }
-.make__colours { display: grid; grid-template-columns: repeat(4, 1fr); justify-items: center; }
-.make__dials { display: grid; gap: 6px; }
+.create__colours { display: grid; grid-template-columns: repeat(4, 1fr); justify-items: center; }
+.create__dials { display: grid; gap: 6px; }
 .dial { display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 14px; font-size: 15px; font-weight: 500; }
 .dial input { -webkit-appearance: none; appearance: none; height: 40px; width: 100%; background: none; cursor: pointer; }
 .dial input::-webkit-slider-runnable-track { height: 8px; border-radius: 8px; background: linear-gradient(90deg, var(--m1), var(--m2)) 0 / var(--at) 100% no-repeat, var(--hair); }
 .dial input::-moz-range-track { height: 8px; border-radius: 8px; background: linear-gradient(90deg, var(--m1), var(--m2)) 0 / var(--at) 100% no-repeat, var(--hair); }
 .dial input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -9px; border-radius: 50%; border: 0; background: radial-gradient(circle at 34% 28%, #fff 0 14%, rgba(255, 255, 255, 0.72) 40%, rgba(255, 255, 255, 0.9)); box-shadow: 0 2px 7px rgba(27, 34, 41, 0.32), inset 0 -4px 7px -3px var(--m2), inset 0 0 0 1px rgba(255, 255, 255, 0.9); }
 .dial input::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; border: 0; background: radial-gradient(circle at 34% 28%, #fff 0 14%, rgba(255, 255, 255, 0.72) 40%, rgba(255, 255, 255, 0.9)); box-shadow: 0 2px 7px rgba(27, 34, 41, 0.32), inset 0 -4px 7px -3px var(--m2); }
-.make__feel { display: flex; flex-wrap: wrap; gap: 8px; }
+.create__feel { display: flex; flex-wrap: wrap; gap: 8px; }
 
 
 /* The colour picker: four beads */
@@ -86,7 +86,7 @@ html:not([data-world="on"]) [data-glass] { background: rgba(255, 255, 255, 0.55)
 .cpick__swatch span { display: block; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at 33% 25%, rgba(255, 255, 255, 0.95) 0 7%, transparent 24%), radial-gradient(circle at 66% 82%, rgba(255, 255, 255, 0.55), transparent 42%), var(--c); box-shadow: 0 12px 16px -10px var(--c), 0 3px 8px -3px rgba(27, 34, 41, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.5), inset 0 -8px 14px -7px rgba(27, 34, 41, 0.38); transition: box-shadow 0.25s; }
 .cpick__swatch:hover span, .cpick__swatch[aria-expanded="true"] span { box-shadow: 0 12px 16px -10px var(--c), 0 3px 8px -3px rgba(27, 34, 41, 0.45), inset 0 0 0 3px rgba(255, 255, 255, 0.95), inset 0 -8px 14px -7px rgba(27, 34, 41, 0.38); }
 .cpick__label { font-size: 14px; color: var(--ink-2); }
-.cpick__pop { position: absolute; z-index: 9; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); width: 236px; padding: 14px; border-radius: 24px; display: grid; gap: 12px; background: rgba(250, 250, 249, 0.94); color: #1b2229; box-shadow: 0 24px 60px -20px rgba(27, 34, 41, 0.55), inset 0 0 0 1px #fff; }
+.cpick__pop { position: absolute; z-index: 9; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); width: 236px; padding: 14px; border-radius: 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; background: #fafaf9; color: #1b2229; box-shadow: 0 24px 60px -20px rgba(27, 34, 41, 0.55), inset 0 0 0 1px #fff; }
 .cpick__pop.is-above { top: auto; bottom: calc(100% + 10px); }
 .cpick:first-child .cpick__pop { left: 0; transform: none; }
 .cpick:nth-child(4) .cpick__pop { left: auto; right: 0; transform: none; }
@@ -108,7 +108,7 @@ html:not([data-world="on"]) [data-glass] { background: rgba(255, 255, 255, 0.55)
 .guide { position: absolute; left: var(--gutter); top: 50%; transform: translateY(-47%); width: min(660px, 56vw); display: grid; gap: 20px; justify-items: start; }
 .guide__panel { width: 100%; justify-items: start; gap: 18px; }
 .guide__say { font-size: 17px; }
-.code { width: 100%; min-width: 0; max-height: min(30vh, 290px); overflow: auto; font: 13.5px/1.65 var(--mono); padding: 16px 18px; border-radius: 18px; background: rgba(255, 255, 255, 0.5); color: #232b33; white-space: pre; scrollbar-width: thin; }
+.code { width: 100%; min-width: 0; max-height: clamp(110px, 100vh - 610px, 290px); overflow: auto; font: 13.5px/1.65 var(--mono); padding: 16px 18px; border-radius: 18px; background: rgba(255, 255, 255, 0.5); color: #232b33; white-space: pre; scrollbar-width: thin; }
 .code--prose { font: 15px/1.6 var(--ui); white-space: pre-wrap; }
 .code--line { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 4px 18px; }
 .foot { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 18px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--ink-2); }
@@ -136,7 +136,7 @@ html:not([data-world="on"]) [data-glass] { background: rgba(255, 255, 255, 0.55)
   .pick button { padding: 0 10px; }
   .styles { flex-direction: column; align-items: start; gap: 8px; top: 66px; right: 60px; }
   .styles__name { bottom: 84px; }
-  .make { left: var(--gutter); right: var(--gutter); width: auto; top: auto; bottom: 84px; transform: none; gap: 14px; }
+  .create { left: var(--gutter); right: var(--gutter); width: auto; top: auto; bottom: 84px; transform: none; gap: 14px; }
   .panel { padding: 18px; gap: 14px; border-radius: 28px; }
   .cpick__swatch { width: 52px; height: 52px; }
   .dial input { height: 34px; }
@@ -148,5 +148,5 @@ html:not([data-world="on"]) [data-glass] { background: rgba(255, 255, 255, 0.55)
 }
 @media (max-aspect-ratio: 9/10) and (min-width: 700px) {
   .title { font-size: 20vw; } .words { font-size: 17vw; }
-  .make, .guide { max-width: 620px; margin: 0 auto; }
+  .create, .guide { max-width: 620px; margin: 0 auto; }
 }

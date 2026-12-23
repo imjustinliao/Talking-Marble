@@ -22,7 +22,7 @@ packages/react/            the npm package `talking-marble` (TypeScript, React)
   src/palantir/            the Palantir edition, shipped only by `talking-marble/palantir` and `talking-marble/palantir/element`
 apps/site/                 the site: showcase, playground, install, docs (Vite + React), deployed on Vercel
   src/world/               the home page's stone world (F-120): `views.ts` camera and light per stop, `shaders.ts` + `draw.ts`
-                           one WebGL2 pass, `engine.ts` ties scroll, words, glass boxes and marbles together, `World.tsx`
+                           one WebGL2 pass, `film.ts` the camera's moves, `engine.ts` ties scroll, words, glass boxes and marbles together, `World.tsx`
   src/ui/Frame.tsx         what every other page shares: the stone slab, the bar, the footer
 ```
 

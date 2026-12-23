@@ -6,9 +6,9 @@ The handoff note for the next session, agent or account. Keep it short; newest e
 ## Now
 
 - **Phase**: Building <!-- Setup · Building · Shipping · Live · Paused -->
-- **Milestone**: 0.22.0, the redesign (F-120) with the flat marble back (F-121) and calmer words (F-122), in owner review. Live site: still 0.19.6, the dark one. npm: `talking-marble@0.1.0`
-- **Next action**: owner looks at http://localhost:5173 and says release. Then: merge `redesign/light` into `main` and push (deploys; the owner asked for this, then paused it for F-121 and F-122), and the owner publishes `talking-marble@0.2.0` (the Palantir) from `packages/react`: `pnpm publish --access public`, npm 2FA
-- **In flight**: branch `redesign/light`, on top of `edition/palantir`; local only
+- **Milestone**: 0.23.0, the redesign (F-120), the Palantir (F-119) and the film camera (F-126), in owner review. Live site: still 0.19.6, the dark one. npm: `talking-marble@0.1.0`
+- **Next action**: the owner tries the new motion at http://localhost:5173, then says go live: merge `redesign/light` into `main` and push. Then the owner publishes `talking-marble@0.2.0` (adds the Palantir) from `packages/react`: `pnpm publish --access public`, npm 2FA
+- **In flight**: branch `redesign/light`, local only
 
 ## Milestones
 
@@ -35,10 +35,14 @@ Statuses: proposed · approved · in progress · in review · done
 
 | ID | Owner's request (short) | Status | Commit |
 |----|-------------------------|--------|--------|
+| F-126 | Scrolling still throws everything at you, too quick and sudden; redo the motion: animated, with camera angles, but smooth like a movie | built 0.23.0: the scroll picks the scene, a film camera moves there in its own time (`world/film.ts`) | |
+| F-125 | No arrows in buttons, they look ugly; never much text in a button: an icon, a word, or both | built 0.23.0: Get it, Styles, Use it, Copy, Look (an eye); start over is an icon | |
+| F-124 | The colour picker spills out of its panel | built 0.23.0, with a test | |
+| F-123 | Tab "Make" is called "Create"; the chosen pill was flat in the nav but shaded and pink-edged in the switches | built 0.23.0: `#create`; one flat pill everywhere | |
 | F-122 | Scrolling fast is glitchy: the text shows in a weird way | built 0.22.0: words stand still, one shot at a time, none while flying past | |
 | F-121 | Upgrade the marble to a glass globe; then, having seen it: "I like the previous one, flat; 3D looks a bit weird" | built 0.21.0, taken out 0.22.0: the package's marble is the published one again; the Palantir stays 3D | |
-| F-120 | Redesign the site from scratch: no pure black, textures; liquid glass, marble, luminosity; an experience for builders, one-page scroll, Palantir inside it as the special edition | built 0.22.0 on `redesign/light`, not pushed | |
-| F-119 | Special edition "Palantir Marble": a 3D seeing-stone after The Lord of the Rings, reactions true to the film, for voice agents, fast on every device; no ring of lights (a reflection) | built 0.20.0, not pushed: own shader, states, emotions, imports and page | |
+| F-120 | Redesign the site from scratch: no pure black, textures; liquid glass, marble, luminosity; an experience for builders, one-page scroll, Palantir inside it as the special edition | built 0.23.0 | |
+| F-119 | Special edition "Palantir Marble": a 3D seeing-stone after The Lord of the Rings, reactions true to the film, for voice agents, fast on every device; no ring of lights (a reflection) | built 0.23.0: own shader, states, emotions, imports and page | |
 | F-118 | The side index's travel is a bit too fast; optimise performance again for all devices and systems | built 0.19.6: calmer travel (1.5 s a view, at most 3.6 s); the demo reads the page far less (layout reads while scrolling 384 → 103 ms per test run); on low-power devices the fog and the logo marble hold still while scrolling. At a 4× slowed CPU: intro 60 fps, walk at rest 58, trips 40–51, scrolling 35 | |
 | F-117 | No black cut: one flow from view 1 to 5; going back from 3 to 2 lands at the walk's end, not its start; clicks travel smoothly backward or forward | built 0.19.5: index clicks travel the path (eased, 0.7–2.6 s), arriving at the near end of a view | |
 | F-116 | Moving between views is not smooth back and forth (Guide back up, all six back to the walk) | built 0.19.2: the whole scene follows one gliding position (camera, fades, gathering, panels); (a fade-through for far jumps was tried and removed, F-117); marbles walked past show only as they near their place in the rows. Largest single-frame move scrolling from all six back: 995 → 277 px; the index jump Guide → top: 8 panel switches → 1 | |
@@ -189,7 +193,7 @@ Statuses: open · in progress · done · won't do (why). Remove done rows once t
 ## Session log
 
 <!-- - **YYYY-MM-DD** (agent, tool): one line. Keep the last ~10. -->
-- **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Rebuilt the site from scratch and made the marble a glass globe (F-120, F-121), 0.21.0; removed the old design and its specs, took the globe back out and steadied the words while scrolling (0.22.0); not pushed.
+- **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Rebuilt the site from scratch and made the marble a glass globe (F-120, F-121), 0.21.0; removed the old design and its specs, took the globe back out and steadied the words while scrolling (0.22.0); one flat pill, short buttons, a film camera (0.23.0); not pushed.
 - **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Built the Palantir Marble edition (F-119) on `edition/palantir`, 0.20.0; not pushed.
 - **2026-11-24** (Claude Opus 5.5, Claude Code desktop): Picked up from "Repository review - v0" after the owner's Vercel deploy; checked the live site. Built F-83 to F-93 (0.14.0 to 0.17.0): searching, eight emotions, Name step, docs, README, the switch-bar loop, then a full test, consistency, refactor and deploy pass.
 - **2026-11-23** (owner): Second push: 0.11.0 to 0.13.1 published as one clean commit on top of 0.8.5, because one local commit mentioned another project; the local archive branches of the step-by-step history were deleted 2026-11-24 at the owner's request (never pushed, not needed). Hosting moved to Vercel (F-81).

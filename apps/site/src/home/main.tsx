@@ -1,11 +1,11 @@
-import { StrictMode, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { StrictMode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { resolveState, type OrbPreset } from 'talking-marble';
 import { CopyButton } from '../components/CopyButton';
 import { highlight } from '../components/Highlight';
 import { BUILT_INS, colorsOf, paletteLabel, type Colors } from '../palettes';
 import { ColorPicker } from '../ui/ColorPicker';
-import { ArrowIcon, BookIcon, GitHubIcon, PauseIcon, PlayIcon, ResetIcon, XIcon } from '../ui/icons';
+import { BookIcon, EyeIcon, GitHubIcon, PauseIcon, PlayIcon, ResetIcon, XIcon } from '../ui/icons';
 import { World, type Role } from '../world/World';
 import { travel, type Cast, type Scene, type ShotId } from '../world/engine';
 import { INSTALL, htmlCode, promptText, reactCode, type Made } from './code';
@@ -17,7 +17,7 @@ const GITHUB = 'https://github.com/imjustinliao/Talking-Marble';
 const NAMES = BUILT_INS.map(paletteLabel);
 
 const NAV: { id: ShotId; label: string }[] = [
-  { id: 'speak', label: 'Speak' }, { id: 'styles', label: 'Styles' }, { id: 'make', label: 'Make' }, { id: 'palantir', label: 'Palantir' }, { id: 'guide', label: 'Guide' },
+  { id: 'speak', label: 'Speak' }, { id: 'styles', label: 'Styles' }, { id: 'create', label: 'Create' }, { id: 'palantir', label: 'Palantir' }, { id: 'guide', label: 'Guide' },
 ];
 const DOING = [
   { state: 'listening', word: 'Listening', line: 'You talk, and it leans in. Long, slow swells follow your voice.' },
@@ -64,8 +64,11 @@ function Shot({ id, back, children, label }: { id: ShotId; back?: ReactNode; chi
   );
 }
 
+/** To a part of the page; Speak opens on its first word. */
+const visit = (id: string) => travel(id, id === 'top' ? 0 : id === 'speak' ? 0.125 : 0.5);
+
 function Home() {
-  const [scene, setScene] = useState<Scene>({ shot: 'top', step: 0, six: false, home: true, palantir: false, live: true });
+  const [scene, setScene] = useState<Scene>({ shot: 'top', step: 0, six: false, home: true, palantir: false, dark: false, live: true });
   const [chosen, setChosen] = useState(0);
   const [custom, setCustom] = useState<Colors | null>(null);
   const [look, setLook] = useState<Record<string, number>>({});
@@ -81,7 +84,7 @@ function Home() {
   // What the marble is doing: the page's story, until the visitor changes it.
   const hero = useMemo<Role>(() => {
     const state = shot === 'speak' ? DOING[step]!.state : shot === 'styles' || shot === 'palantir' ? 'idle' : voice ? 'speaking' : 'idle';
-    const own = shot === 'make' || shot === 'guide';
+    const own = shot === 'create' || shot === 'guide';
     const presets: Record<string, OrbPreset> | undefined = Object.keys(look).length ? { [state]: look } : undefined;
     return { state, emotion: own ? feeling : null, presets, talks: state === 'speaking' || state === 'listening' };
   }, [shot, step, voice, look, feeling]);
@@ -92,7 +95,10 @@ function Home() {
   }), [chosen, colors, paused, hero.state, eye]);
   const made: Made = { palette: BUILT_INS[chosen]!, colors: custom, look, feeling };
 
+  // The page renders after load, so the browser's own jump to a link's #part missed it: make it now.
+  useLayoutEffect(() => { const id = location.hash.slice(1); if (id) visit(id); }, []);
   useEffect(() => { document.documentElement.dataset.shot = shot; }, [shot]);
+  useEffect(() => { document.documentElement.classList.toggle('night', scene.dark); }, [scene.dark]); // the ink turns when the light does
   const pick = useCallback((i: number) => { setChosen(i); setCustom(null); }, []);
   const talk = useCallback(() => setVoice(v => !v), []);
   // A link to a part of the page takes the camera there.
@@ -100,7 +106,7 @@ function Home() {
     const id = e.currentTarget.hash.slice(1);
     if (!id || e.metaKey || e.ctrlKey) return;
     e.preventDefault();
-    travel(id);
+    visit(id);
     history.replaceState(null, '', id === 'top' ? location.pathname : `#${id}`);
   };
   const tint = { '--m0': mine[0], '--m1': mine[1], '--m2': mine[2], '--m3': mine[3] } as CSSProperties;
@@ -123,8 +129,8 @@ function Home() {
           <div className="intro">
             <p className="lede">A living marble for anything you build that talks.</p>
             <div className="row">
-              <a className="btn btn--solid" href="#guide" onClick={go}>Put it in your app</a>
-              <a className="btn" data-glass="" href="#styles" onClick={go}>See the six</a>
+              <a className="btn btn--solid" href="#guide" onClick={go}>Get it</a>
+              <a className="btn" data-glass="" href="#styles" onClick={go}>Styles</a>
             </div>
           </div>
         </Shot>
@@ -137,7 +143,7 @@ function Home() {
             <p aria-live="polite"><span className="sr-only">{DOING[step]!.word}. {DOING[step]!.line}</span></p>
             <div className="speak__lines" aria-hidden="true">{DOING.map((d, i) => <p key={d.state} data-on={i === step || undefined}>{d.line}</p>)}</div>
             <Pick label="What the marble is doing" options={DOING.map(d => ({ id: d.state, label: d.word }))} value={DOING[step]!.state}
-              onPick={s => { const el = document.getElementById('speak')!, hold = el.offsetHeight / innerHeight - 1; travel('speak', hold * (DOING.findIndex(d => d.state === s) * 0.25 + 0.13)); }} />
+              onPick={s => travel('speak', (DOING.findIndex(d => d.state === s) + 0.5) / DOING.length)} />
           </div>
         </Shot>
 
@@ -149,14 +155,14 @@ function Home() {
           <p className="styles__name" aria-live="polite">{custom ? 'Yours' : NAMES[chosen]}</p>
         </Shot>
 
-        <Shot id="make" label="Make your own">
-          <div className="make">
+        <Shot id="create" label="Create your own">
+          <div className="create">
             <h2>Then make it yours.</h2>
             <div className="panel" data-glass="">
-              <div className="make__colours">
+              <div className="create__colours">
                 {COLOURS.map((l, i) => <ColorPicker key={l} label={l} value={mine[i]!} onChange={hex => { const next = [...mine] as Colors; next[i] = hex; setCustom(next); }} />)}
               </div>
-              <div className="make__dials">
+              <div className="create__dials">
                 {DIALS.map(d => {
                   const v = look[d.key] ?? REST[d.key]!;
                   return (
@@ -167,12 +173,12 @@ function Home() {
                   );
                 })}
               </div>
-              <div className="make__feel" role="group" aria-label="A feeling">
+              <div className="create__feel" role="group" aria-label="A feeling">
                 {FEELINGS.map(f => <button key={f} type="button" className="chip" aria-pressed={feeling === f} onClick={() => setFeeling(feeling === f ? null : f)}>{f[0]!.toUpperCase() + f.slice(1)}</button>)}
               </div>
               <div className="row">
-                <a className="btn btn--solid" href="#guide" onClick={go}>Use this one</a>
-                <button type="button" className="btn btn--plain" disabled={!custom && !feeling && !Object.keys(look).length} onClick={() => { setCustom(null); setLook({}); setFeeling(null); }}><ResetIcon />Start over</button>
+                <a className="btn btn--solid" href="#guide" onClick={go}>Use it</a>
+                <button type="button" className="btn btn--round" aria-label="Start over" title="Start over" disabled={!custom && !feeling && !Object.keys(look).length} onClick={() => { setCustom(null); setLook({}); setFeeling(null); }}><ResetIcon /></button>
               </div>
             </div>
           </div>
@@ -183,29 +189,29 @@ function Home() {
             <h2><span className="sr-only">Palantir: </span>A seeing-stone, with a fire at its heart.</h2>
             <p>The special edition. Black crystal, real flame, and an Eye that turns to follow you.</p>
             <Pick label="What the Palantir is doing" options={EYE} value={eye} onPick={setEye} />
-            <a className="link" href={`${base}palantir/`}>Look closer<ArrowIcon /></a>
+            <a className="btn" data-glass="" href={`${base}palantir/`} aria-label="Look closer at the Palantir"><EyeIcon />Look</a>
           </div>
         </Shot>
 
         <Shot id="guide" label="Guide">
           <div className="guide">
             <h2>Put it in what you’re building.</h2>
-            <Pick label="How you build" options={[{ id: 'ai', label: 'With AI' }, { id: 'react', label: 'React' }, { id: 'web', label: 'Any website' }]} value={way} onPick={setWay} />
+            <Pick label="How you build" options={[{ id: 'ai', label: 'AI' }, { id: 'react', label: 'React' }, { id: 'web', label: 'HTML' }]} value={way} onPick={setWay} />
             <div className="panel guide__panel" data-glass="">
               {way === 'ai' && <>
                 <p className="guide__say">Copy this and paste it into Claude, Cursor, Lovable or whatever you build with. Your marble is already in it.</p>
                 <pre className="code code--prose" tabIndex={0} aria-label="Prompt">{promptText(made)}</pre>
-                <CopyButton className="btn btn--solid" text={promptText(made)} what="prompt" label="Copy the prompt" />
+                <CopyButton className="btn btn--solid" text={promptText(made)} what="prompt" label="Copy" />
               </>}
               {way === 'react' && <>
                 <div className="code code--line"><code>{INSTALL}</code><CopyButton text={INSTALL} what="install command" /></div>
                 <pre className="code" tabIndex={0} aria-label="React code"><code>{highlight(reactCode(made))}</code></pre>
-                <CopyButton className="btn btn--solid" text={reactCode(made)} what="React code" label="Copy the code" />
+                <CopyButton className="btn btn--solid" text={reactCode(made)} what="React code" label="Copy" />
               </>}
               {way === 'web' && <>
                 <p className="guide__say">Plain HTML, Vue, Svelte, Framer, Webflow: paste this where the marble should live.</p>
                 <pre className="code" tabIndex={0} aria-label="HTML code"><code>{highlight(htmlCode(made))}</code></pre>
-                <CopyButton className="btn btn--solid" text={htmlCode(made)} what="HTML code" label="Copy the code" />
+                <CopyButton className="btn btn--solid" text={htmlCode(made)} what="HTML code" label="Copy" />
               </>}
             </div>
             <div className="row">

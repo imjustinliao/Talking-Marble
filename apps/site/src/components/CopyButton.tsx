@@ -36,8 +36,8 @@ export function CopyButton({ text, what, className = 'icon-btn', label }: { text
   };
   return (
     <button type="button" className={className} onClick={onClick} data-status={status} title={status === 'idle' ? `Copy ${what}` : undefined}>
-      {label}
       {status === 'copied' ? <CheckIcon /> : <CopyIcon />}
+      {label && <span aria-hidden="true">{label}</span>}
       <span className="sr-only" aria-live="polite">{status === 'copied' ? 'Copied' : status === 'failed' ? 'Copy failed' : `Copy ${what}`}</span>
     </button>
   );

@@ -92,7 +92,7 @@ function Page() {
           <div className="palantir__say">
             <h2 id="use-title">Give it your agent’s voice.</h2>
             <p>The same states, feelings and settings as Talking Marble. Swap one tag.</p>
-            <CopyButton className="btn btn--solid" text="npm i talking-marble" what="install command" label="npm i talking-marble" />
+            <div className="palantir__cmd"><code className="mono">npm i talking-marble</code><CopyButton text="npm i talking-marble" what="install command" /></div>
             <div className="row">
               <a className="btn" href={`${import.meta.env.BASE_URL}docs/`}><BookIcon />Docs</a>
               <a className="btn" href={GITHUB}><GitHubIcon />GitHub</a>

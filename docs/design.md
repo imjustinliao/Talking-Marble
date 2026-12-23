@@ -79,7 +79,7 @@ Rebuilt from nothing on 2026-12-22 (F-120, owner: "ignore all previous old desig
 - **Light is the theme.** The page runs through a day: morning at the top, day while it speaks, noon over the six, a low gold sun over yours, night for the Palantir (the only dark moment, which is what makes it special), dawn at the guide.
 - **Colour**: ink `#1b2229` on stone by day, pale ink on slate by night. No accent colour of its own: every saturated colour comes from a marble, its light, or the veins it lights.
 - **Type**: Marcellus, drawn after Roman letters cut in stone, for the few large words; the system font for everything read or pressed. Sentence case, no kickers, no · separators.
-- **Liquid glass**: controls are lenses lying on the world. The world's shader bends its own stone inside every `[data-glass]` box, so it works in every browser; the hairline rim is CSS, so it stays sharp. The chosen option is a bright bead that slides.
+- **Liquid glass**: controls are lenses lying on the world. The world's shader bends its own stone inside every `[data-glass]` box, so it works in every browser; the hairline rim is CSS, so it stays sharp. The chosen option is a flat bright bead that slides. Chosen looks the same everywhere, in the nav, a switch or a chip: flat `--bead`, no shadow, no tint (F-123). **Buttons are short**: an icon, a word or two, or both; never an arrow (F-125).
 - **Layout**: one gutter (`--gutter`), an 8/16/24/40 scale, words at the left and the marble at the right, the marble overlapping at most the edge of a word. Upright screens: marble above, words below, nav under the thumb.
 - **Interaction**: hover changes the light on a thing, never its place. The pointer moves the camera a little; a press on the stone sends a ripple through its veins; the marble itself is a button.
 - **Copy** is for builders, not only developers: plain, short, what it does.
@@ -91,11 +91,11 @@ Rebuilt from nothing on 2026-12-22 (F-120, owner: "ignore all previous old desig
 | `top` | morning | The marble stands between "Talking" and "Marble" |
 | `speak` | day | Listening, Thinking, Searching, Speaking: one great word each, the camera walking round the marble; the voice runs through the veins |
 | `styles` | noon, from above | The six built-in palettes, laid on the stone; press one to choose it, and it follows you down the page |
-| `make` | gold | Four colour beads, four dials (Flow, Folds, Ribbons, Glow), five feelings |
+| `create` | gold | Four colour beads, four dials (Flow, Folds, Ribbons, Glow), five feelings |
 | `palantir` | night | The special edition: the Eye, its fire in the veins, a door to its own page |
 | `guide` | dawn | Your marble's code: a prompt for an AI first, then React, then any website; Docs, GitHub |
 
-The camera and the light move between stops tied to the scroll (`src/world/views.ts`); words are ordinary HTML that fades in and out with its shot. **Words never move** (F-122): they stand still on the screen while the camera travels, only one shot's at a time, and none while the page is scrolled fast: you see the journey, then the words of the place you land. In `speak` a word and its line change together. The nav travels the same path at a calm pace, and any scroll of the visitor's own takes over. The pause button stops all motion.
+**A film camera** (F-126, `src/world/film.ts`): the scroll only picks the scene, about one swipe each; the camera then makes one move there in its own time, 1.7 to 2.8 seconds, starting and stopping softly, however fast the page was scrolled. A new destination on the way bends the same move. Within a scene the scroll leans the camera a little. **Words never move** (F-122): they fade as the camera sets off and come into focus as it settles, the great word first; never two scenes' at once. In `speak` a word and its line change together. The nav travels the same path at a calm pace, and any scroll of the visitor's own takes over. The pause button stops all motion.
 
 ### `/docs/`
 

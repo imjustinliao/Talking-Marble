@@ -57,8 +57,8 @@ export function stopsFor(tall: boolean): Stop[] {
     }))),
     { shot: 'styles', at: 0, view: view('noon', { eye: [0, 24, 9], at: [0, 0.4, 0], fov: 33, shift: [0, 0.07], spread: 1, veins: 0.5 }) },
     { shot: 'styles', at: 1, view: view('noon', { eye: [0, 23.4, 8.4], at: [0, 0.4, 0], fov: 33, shift: [0, 0.07], spread: 1, veins: 0.5 }) },
-    { shot: 'make', at: 0, view: view('gold', { eye: around(-18, 15, 2.6), at: [0, 1, 0], fov: 30, shift: [0, -0.65] }) },
-    { shot: 'make', at: 1, view: view('gold', { eye: around(-10, 14.6, 2.4), at: [0, 1, 0], fov: 30, shift: [0, -0.65] }) },
+    { shot: 'create', at: 0, view: view('gold', { eye: around(-18, 15, 2.6), at: [0, 1, 0], fov: 30, shift: [0, -0.65] }) },
+    { shot: 'create', at: 1, view: view('gold', { eye: around(-10, 14.6, 2.4), at: [0, 1, 0], fov: 30, shift: [0, -0.65] }) },
     { shot: 'palantir', at: 0, view: view('night', { eye: around(16, 16.4, 1.9, P), at: P, fov: 30, shift: [0, -0.38], source: 1 }) },
     { shot: 'palantir', at: 1, view: view('night', { eye: around(4, 14.6, 1.7, P), at: P, fov: 30, shift: [0, -0.38], source: 1 }) },
     { shot: 'guide', at: 0, view: view('dawn', { eye: around(26, 22, 2.8), at: [0, 1, 0], fov: 30, shift: [0, -0.79] }) },
@@ -72,26 +72,11 @@ export function stopsFor(tall: boolean): Stop[] {
     }))),
     { shot: 'styles', at: 0, view: view('noon', { eye: [0.6, 16.4, 9.4], at: [0, 0.4, 0], fov: 32, shift: [0, 0.16], spread: 1, veins: 0.55 }) },
     { shot: 'styles', at: 1, view: view('noon', { eye: [-0.6, 15.8, 8.6], at: [0, 0.4, 0], fov: 32, shift: [0, 0.16], spread: 1, veins: 0.55 }) },
-    { shot: 'make', at: 0, view: view('gold', { eye: around(-24, 7.8, 2.0), at: [0, 1, 0], fov: 27, shift: [-0.42, 0.02] }) },
-    { shot: 'make', at: 1, view: view('gold', { eye: around(-14, 7.4, 1.8), at: [0, 1, 0], fov: 27, shift: [-0.42, 0.02] }) },
+    { shot: 'create', at: 0, view: view('gold', { eye: around(-24, 7.8, 2.0), at: [0, 1, 0], fov: 27, shift: [-0.42, 0.02] }) },
+    { shot: 'create', at: 1, view: view('gold', { eye: around(-14, 7.4, 1.8), at: [0, 1, 0], fov: 27, shift: [-0.42, 0.02] }) },
     { shot: 'palantir', at: 0, view: view('night', { eye: around(20, 10, 1.9, P), at: P, fov: 27, shift: [0.45, 0], source: 1 }) },
     { shot: 'palantir', at: 1, view: view('night', { eye: around(4, 8.6, 1.6, P), at: P, fov: 27, shift: [0.45, 0], source: 1 }) },
     { shot: 'guide', at: 0, view: view('dawn', { eye: around(30, 11.5, 2.2), at: [0, 1, 0], fov: 27, shift: [0.5, 0.04] }) },
     { shot: 'guide', at: 1, view: view('dawn', { eye: around(24, 11, 2.0), at: [0, 1, 0], fov: 27, shift: [0.5, 0.04] }) },
   ];
-}
-
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-const mix3 = (a: readonly number[], b: readonly number[], t: number): V3 => [mix(a[0]!, b[0]!, t), mix(a[1]!, b[1]!, t), mix(a[2]!, b[2]!, t)];
-export function between(a: View, b: View, t: number): View {
-  if (t <= 0) return a;
-  if (t >= 1) return b;
-  // The light turns a little ahead of the camera into the night, and a little behind it out: no grey middle.
-  return {
-    eye: mix3(a.eye, b.eye, t), at: mix3(a.at, b.at, t), fov: mix(a.fov, b.fov, t),
-    shift: [mix(a.shift[0], b.shift[0], t), mix(a.shift[1], b.shift[1], t)],
-    spread: mix(a.spread, b.spread, t), veins: mix(a.veins, b.veins, t), source: mix(a.source, b.source, t),
-    sun: mix3(a.sun, b.sun, t), sunC: mix3(a.sunC, b.sunC, t), sky: mix3(a.sky, b.sky, t), haze: mix3(a.haze, b.haze, t),
-    shade: mix3(a.shade, b.shade, t), night: mix(a.night, b.night, t),
-  };
 }

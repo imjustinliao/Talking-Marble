@@ -34,7 +34,7 @@ Key facts:
 ## Site
 
 - [Palettes](https://talking-marble.vercel.app/#styles): the six built-in palettes, laid out on stone; press one to choose it
-- [Make it yours](https://talking-marble.vercel.app/#make): four colours, four dials and a feeling, then copy the code
+- [Create your own](https://talking-marble.vercel.app/#create): four colours, four dials and a feeling, then copy the code
 - [Guide](https://talking-marble.vercel.app/#guide): install and usage with your marble, for React or the Web Component, and a prompt for your AI coding agent
 
 - [Palantir Marble](https://talking-marble.vercel.app/palantir/): the special edition; try its states and emotions, copy the code

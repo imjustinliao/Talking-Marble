@@ -27,6 +27,7 @@ export function ColorPicker({ label, value, onChange }: { label: string; value: 
   const [hsv, setHsv] = useState(() => hexToHsv(value));
   const [hex, setHex] = useState(value);
   const [above, setAbove] = useState(false);
+  const keyed = useRef(false); // opened from the keyboard: only then does focus move into the panel
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const field = useRef<HTMLDivElement>(null);
@@ -45,7 +46,7 @@ export function ColorPicker({ label, value, onChange }: { label: string; value: 
   useLayoutEffect(() => {
     if (!open || !root.current) return;
     setAbove(innerHeight - root.current.getBoundingClientRect().bottom < 300);
-    field.current?.focus();
+    if (keyed.current) field.current?.focus();
   }, [open]);
   useEffect(() => {
     if (!open) return;
@@ -69,11 +70,11 @@ export function ColorPicker({ label, value, onChange }: { label: string; value: 
     commit({ ...hsv, ...moves[e.key] });
   };
   const onPopKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); trigger.current?.focus(); }
+    if (open && e.key === 'Escape') { e.stopPropagation(); setOpen(false); trigger.current?.focus(); }
   };
 
   return (
-    <div className="cpick" ref={root}>
+    <div className="cpick" ref={root} onKeyDown={onPopKey}>
       <button
         ref={trigger}
         type="button"
@@ -83,13 +84,13 @@ export function ColorPicker({ label, value, onChange }: { label: string; value: 
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? `${id}-pop` : undefined}
-        onClick={() => setOpen(o => !o)}
+        onClick={e => { keyed.current = e.detail === 0; setOpen(o => !o); }}
       >
         <span />
       </button>
       <span className="cpick__label" aria-hidden="true">{label}</span>
       {open && (
-        <div id={`${id}-pop`} className={`cpick__pop glass ${above ? 'is-above' : ''}`} role="dialog" aria-label={`${label} color`} onKeyDown={onPopKey}>
+        <div id={`${id}-pop`} className={`cpick__pop glass ${above ? 'is-above' : ''}`} role="dialog" aria-label={`${label} color`}>
           <div
             ref={field}
             className="cpick__field"

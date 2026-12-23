@@ -245,7 +245,7 @@ export function Docs() {
           <p>
             A palette is four colours: a ground and three pigments that swirl through it. Six are built in; try one here and
             the page follows it. Or pass your own four, or make one on the home page with{' '}
-            <a href={`${base}#make`}>Make it yours</a>, which writes the code for you.
+            <a href={`${base}#create`}>Create your own</a>, which writes the code for you.
           </p>
           <PaletteChooser />
           <Code title="Palettes and halo" lang="tsx" code={PALETTES} />
