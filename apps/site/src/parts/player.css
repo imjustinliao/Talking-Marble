@@ -1,0 +1,31 @@
+/* The circle, to press. Under a hand sixty ticks go round it, as round a marble that hears you. */
+@property --turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.play { position: relative; flex: none; display: grid; place-items: center; width: 64px; height: 64px; border: 1px solid; border-radius: 50%; } .play .icon { width: 20px; height: 20px; }
+.play__ring { position: absolute; inset: -11px; width: calc(100% + 22px); height: calc(100% + 22px); --turn: 0deg; -webkit-mask: conic-gradient(#000 var(--turn), transparent 0); mask: conic-gradient(#000 var(--turn), transparent 0); transition: --turn .5s ease-in; } .play__ring circle { fill: none; stroke: currentColor; stroke-width: 6; stroke-dasharray: 1.1 4.9; transform: rotate(-90deg); transform-origin: center; }
+@media (hover: hover) { .play:hover .play__ring { --turn: 360deg; transition: --turn 1.1s var(--out); } } .play:focus-visible .play__ring { --turn: 360deg; }
+
+/* Where a row has no room for it, it stands over the name: on a tablet, and beside the clock on a phone held sideways. */
+@media (min-width: 38.01rem) and (max-width: 52rem) and (min-height: 34.01rem) { .scene .name { flex-direction: column-reverse; align-items: flex-start; gap: 26px; } }
+@media (max-width: 38rem) and (max-height: 40rem) { .home .name { flex-direction: column-reverse; align-items: flex-start; gap: 14px; } .play { width: 52px; height: 52px; } }
+@media (min-width: 38.01rem) and (max-height: 34rem) { .scene .name { gap: 24px; } .play { width: 56px; height: 56px; } .scene:not(.home) > .foot .name { flex-direction: column-reverse; align-items: flex-start; gap: 18px; } }
+
+/* The room goes dark: its words and its marble go out, the place stays. */
+.root { transition: color .8s, opacity .5s; } [data-film] .root { opacity: 0; } [data-film='still'] .marble > * { display: none !important; }
+.cinema { width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 0; overflow: hidden; color: #fff; background: transparent; transition: background .42s; } .cinema::backdrop { background: none; } .cinema[open] { display: grid; place-items: center; }
+.cinema[data-open] { background: rgb(9 15 19 / .84); transition-duration: .8s; }
+.cinema .cinema__box { outline: none; } .cinema__box { --w: min(100vw - 2 * var(--edge), (100dvh - 176px) * 16 / 9); width: var(--w); display: grid; gap: 18px; }
+.cinema header, .cinema footer { position: relative; display: flex; align-items: center; justify-content: space-between; opacity: 0; transition: opacity .3s; } .cinema[data-open] :is(header, footer) { opacity: 1; transition: opacity .7s .25s; }
+.cinema footer { gap: 14px; } .cinema footer .rule__line { flex: 1; margin-inline: 10px 14px; } .cinema time { font: var(--label); letter-spacing: .04em; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 84px; text-align: right; }
+.cinema header .sign { margin-right: -12px; } .cinema footer .sign:first-child { margin-left: -12px; } .cinema footer .sign:last-child { margin: 0 -12px 0 -10px; }
+.cinema__screen { position: relative; aspect-ratio: 16 / 9; translate: var(--dx) var(--dy); transition: translate .42s cubic-bezier(.5, 0, .75, .3); cursor: pointer; } .cinema[data-open] .cinema__screen { translate: 0 0; transition: translate .85s var(--out); }
+.cinema__screen > canvas { position: absolute; inset: -30% -20%; width: 140%; height: 160%; filter: blur(56px); -webkit-mask: radial-gradient(closest-side, #000 55%, transparent); mask: radial-gradient(closest-side, #000 55%, transparent); opacity: 0; transition: opacity .4s; pointer-events: none; } .cinema[data-open] .cinema__screen > canvas { opacity: .42; transition: opacity 1.6s .3s; }
+/* One film becomes the other the way one place does: as a row of columns. */
+.cinema video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; --rib: 0%; -webkit-mask: repeating-linear-gradient(90deg, #000 0 var(--rib), transparent var(--rib) 8.3334%); mask: repeating-linear-gradient(90deg, #000 0 var(--rib), transparent var(--rib) 8.3334%); transition: --rib .4s cubic-bezier(.5, 0, .75, .3); }
+.cinema[data-open] video { transition: --rib 0s .9s; } .cinema[data-open] video[data-chosen] { --rib: 8.34%; z-index: 1; transition: --rib .85s var(--out); }
+.cinema__screen .play { position: absolute; z-index: 2; left: 50%; top: 50%; width: 88px; height: 88px; margin: -44px; background: rgb(9 15 19 / .34); opacity: 0; transition: opacity .3s; pointer-events: none; } .cinema__screen .play .icon { width: 26px; height: 26px; } .cinema[data-open] [data-on='false'] .play { opacity: 1; transition: opacity .4s .5s; }
+.cinema__box:fullscreen { width: 100%; align-content: center; justify-items: stretch; padding: 0 28px; background: #05090c; } .cinema__box:fullscreen .cinema__screen { width: min(100%, (100dvh - 132px) * 16 / 9); justify-self: center; } .cinema__box:fullscreen { gap: 8px; }
+/* A phone held upright: the film from edge to edge, its line under it, then the rest. */
+@media (max-width: 38rem) {
+  .cinema__box { --w: 100%; } .cinema :is(header, footer) { padding-inline: var(--edge); } .cinema footer { flex-wrap: wrap; } .cinema footer .rule__line { order: -1; flex: 1 0 100%; margin: 0 0 6px; } .cinema time { flex: 1; text-align: left; }
+}
+@media (max-height: 34rem) { .cinema__box { --w: min(100vw - 2 * var(--edge), (100dvh - 118px) * 16 / 9); gap: 4px; } .cinema .words button { padding-block: 6px 2px; } .cinema .words { padding-bottom: 9px; } }

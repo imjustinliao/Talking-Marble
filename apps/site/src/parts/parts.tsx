@@ -6,6 +6,7 @@ import { hexToLch, lchToHex, raw, type Lch } from './color';
 import type { PaletteName } from 'talking-marble';
 import { BUILT_INS, colorsOf, paletteLabel, type Colors } from '../palettes';
 import { pen, strong, tick } from './draw';
+import { Icon, type Sign } from './Icon';
 
 export interface Option<T extends string> { value: T; label: string }
 const press = (e: PointerEvent<HTMLElement>) => { const b = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--x', `${e.clientX - b.left}px`); e.currentTarget.style.setProperty('--y', `${e.clientY - b.top}px`); };
@@ -23,10 +24,11 @@ export function Bead({ colors, className = '' }: { colors?: readonly string[]; c
   return <i className={`bead ${className}`} aria-hidden="true" style={colors && ({ '--p0': colors[0], '--p1': colors[1], '--p2': colors[2], '--p3': colors[3] } as CSSProperties)} />;
 }
 
-interface Act { children: ReactNode; onClick?: (e: MouseEvent<HTMLElement>) => void; href?: string; label?: string }
-function act(kind: string, { children, onClick, href, label }: Act) {
-  const props = { className: kind, onPointerEnter: press, onPointerDown: press, 'aria-label': label };
-  return href ? <a {...props} href={href}><span>{children}</span></a> : <button {...props} type="button" onClick={onClick}><span>{children}</span></button>;
+/** A word, a sign, or both. With a sign alone it is square, and `label` is its name. */
+interface Act { children?: ReactNode; icon?: Sign; onClick?: (e: MouseEvent<HTMLElement>) => void; href?: string; label?: string }
+function act(kind: string, { children, icon, onClick, href, label }: Act) {
+  const props = { className: children ? kind : `${kind} ${kind}--sign`, onPointerEnter: press, onPointerDown: press, 'aria-label': label, title: children ? undefined : label }, face = <span>{icon && <Icon name={icon} />}{children}</span>;
+  return href ? <a {...props} href={href}>{face}</a> : <button {...props} type="button" onClick={onClick}>{face}</button>;
 }
 /** The slab: cut stone, for the one thing to do. Under a hand, colour runs through its veins. */
 export const Slab = (p: Act) => act('slab', p);
@@ -66,22 +68,23 @@ export function Index({ value, onPick }: { value: PaletteName; onPick: (id: Pale
   </div>;
 }
 
+interface Along { label: string; min?: number; max?: number; value: number; onChange: (v: number) => void; /** How it is said aloud. */ text?: string; /** How far an arrow key goes. */ step?: number; /** Where it is this very moment (0 to 1), for what moves by itself. */ live?: () => number }
 /** The line, as a rule: the marble rides on it and the ticks rise to meet it. */
-export function Rule({ label, min = 0, max = 1, value, onChange }: { label: string; min?: number; max?: number; value: number; onChange: (v: number) => void }) {
-  const canvas = useRef<HTMLCanvasElement>(null), bead = useRef<HTMLElement>(null), box = useRef<HTMLDivElement>(null), goal = useRef(0), at = useRef<number | null>(null); goal.current = (value - min) / (max - min);
+export function Track({ label, min = 0, max = 1, value, onChange, text, step = (max - min) / 40, live }: Along) {
+  const canvas = useRef<HTMLCanvasElement>(null), bead = useRef<HTMLElement>(null), box = useRef<HTMLDivElement>(null), goal = useRef(0), at = useRef<number | null>(null), now = useRef(live); goal.current = (value - min) / (max - min); now.current = live;
   useEffect(() => onTick(dt => {
     const c = canvas.current, el = box.current; if (!c || !el || !el.offsetWidth || getComputedStyle(el).visibility === 'hidden') return;
-    at.current = at.current === null || calm() ? goal.current : ease(at.current, goal.current, 18, dt); const w = el.offsetWidth, g = pen(c, w, 44), x0 = at.current * (w - 1), y = 34; g.strokeStyle = getComputedStyle(el).color; g.lineWidth = 1;
+    const to = now.current?.() ?? goal.current; at.current = at.current === null || calm() ? to : ease(at.current, to, 18, dt); const w = el.offsetWidth, g = pen(c, w, 44), x0 = at.current * (w - 1), y = 34; g.strokeStyle = getComputedStyle(el).color; g.lineWidth = 1;
     g.globalAlpha = 0.5; g.beginPath(); g.moveTo(0, y + 0.5); g.lineTo(w, y + 0.5); g.stroke();
     const n = Math.round(w / 8 / 10) * 10; for (let i = 0; i <= n; i++) { const x = Math.round((i / n) * (w - 1)) + 0.5, d = x - x0, major = i % 10 === 0; g.globalAlpha = Math.min(1, strong(d, major)); g.beginPath(); g.moveTo(x, y - 3); g.lineTo(x, y - 3 - tick(d, major, 0)); g.stroke(); }
     if (bead.current) bead.current.style.transform = `translate(${x0}px, ${y}px) rotate(${(x0 / 8) * 57}deg)`;
-  }), []);
+  }, 'over'), []);
   const set = (e: PointerEvent<HTMLDivElement>) => { const b = e.currentTarget.getBoundingClientRect(); onChange(Math.round((min + Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)) * (max - min)) * 100) / 100); };
-  const key = (e: KeyboardEvent) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!d) return; e.preventDefault(); onChange(Math.round(Math.min(max, Math.max(min, value + (d * (max - min)) / 40)) * 100) / 100); };
-  return <div className="rule"><div className="rule__head"><span>{label}</span><span>{Math.round(goal.current * 100)}</span></div>
-    <div ref={box} className="rule__line" data-own role="slider" tabIndex={0} aria-label={label} aria-valuemin={min} aria-valuemax={max} aria-valuenow={value} onKeyDown={key}
-      onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); set(e); }} onPointerMove={e => { if (e.buttons) set(e); }}><canvas ref={canvas} aria-hidden="true" /><i ref={bead}><Bead /></i></div></div>;
+  const key = (e: KeyboardEvent) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!d) return; e.preventDefault(); onChange(Math.round(Math.min(max, Math.max(min, value + d * step)) * 100) / 100); };
+  return <div ref={box} className="rule__line" data-own role="slider" tabIndex={0} aria-label={label} aria-valuemin={min} aria-valuemax={max} aria-valuenow={value} aria-valuetext={text} onKeyDown={key}
+    onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); set(e); }} onPointerMove={e => { if (e.buttons) set(e); }}><canvas ref={canvas} aria-hidden="true" /><i ref={bead}><Bead /></i></div>;
 }
+export const Rule = (p: Along) => <div className="rule"><div className="rule__head"><span>{p.label}</span><span>{Math.round(((p.value - (p.min ?? 0)) / ((p.max ?? 1) - (p.min ?? 0))) * 100)}</span></div><Track {...p} /></div>;
 
 // The disc of colour: hue goes round it; from white in the middle, through the fullest colour half way, to dark at the rim.
 const MID = 0.76, FULL = 0.17, RIM = 0.36;

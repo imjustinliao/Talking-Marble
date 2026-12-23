@@ -10,6 +10,7 @@ import { GITHUB, Nav } from '../parts/Nav';
 import { Clock } from '../parts/Clock';
 import { Disc, Frame, Index, Rule, Slab, useSmall, Words } from '../parts/parts';
 import { calm } from '../parts/tick';
+import { PlayButton, Player, useFilm } from '../parts/Player';
 import { useWays, WayPanel, WayRows, WaySheet } from '../parts/Ways';
 import { useSimulatedLevel } from '../simulated';
 import { Speech } from './Speech';
@@ -63,7 +64,7 @@ function Page() {
   useEffect(() => { if (s.scene !== HOME || calm()) return; const i = HERO.findIndex(([h]) => h === s.hero), t = setTimeout(() => ui.set({ hero: HERO[(i + 1) % HERO.length]![0] }), HERO[i]![1]); return () => clearTimeout(t); }, [s.scene, s.hero]);
   const go = (n: number) => stage?.pager.go(n), index = <Index value={s.lead} onPick={id => stage?.lead(id)} />;
   const use = useWays(waysFor({ palette: s.lead, colors: s.mine === colorsOf(s.lead) ? null : s.mine, look: s.look, emotion: s.mood }));
-  const knob = !small && mix === 'pair' ? 'colour' : mix, change = <Words label="What to change" options={small ? ON_PHONE : KNOBS} value={knob} onPick={setMix} />;
+  const film = useFilm(), knob = !small && mix === 'pair' ? 'colour' : mix, change = <Words label="What to change" options={small ? ON_PHONE : KNOBS} value={knob} onPick={setMix} />;
   const pose = <Clock slot="create" state={s.pose} emotion={s.mood} set={v => ui.set({ ...(v.state && { pose: v.state }), ...(v.emotion && { mood: v.emotion }) })} turns={small} />;
   return <>
     <canvas ref={sky} className="sky" aria-hidden="true" />
@@ -74,20 +75,20 @@ function Page() {
       <main>
         <section className="scene home" data-scene aria-label="Home">
           <Speech lips={() => stage?.lips() ?? null} /><i className="slot" data-slot="home" />
-          <div className="foot"><h1 data-in="0">Talking<br />Marble</h1>
+          <div className="foot"><div className="name"><h1 data-in="0">Talking <br />Marble</h1><div data-in="1"><PlayButton film={film} id="marble" /></div></div>
             <div className="home__say"><p data-in="1">A living marble for your voice agent.</p><WayPanel use={use} />
-              <div className="trio" data-in="3"><Slab onClick={e => use.open(e.currentTarget)}>Guide</Slab><Frame href={GITHUB}>GitHub</Frame><Frame href="/docs/">Docs</Frame></div></div></div>
+              <div className="trio" data-in="3"><Slab onClick={e => use.open(e.currentTarget)}>Guide</Slab><Frame icon="github" href={GITHUB} label="GitHub repo">Repo</Frame><Frame href="/docs/">Docs</Frame></div></div></div>
         </section>
         <section className="scene marbles" data-scene aria-label="Marbles">
           <div className="centre" data-in="0"><Clock slot="marbles" state={s.state} emotion={s.emotion} set={ui.set} sweeps={s.scene === MARBLES} turns={small} /></div>
-          <div className="foot"><h2 data-in="1" aria-live="polite">{paletteLabel(s.lead)}</h2>{small ? index : <div data-in="3"><Frame onClick={() => go(CREATE)}>Make it yours</Frame></div>}</div>
+          <div className="foot"><h2 data-in="1" aria-live="polite">{paletteLabel(s.lead)}</h2>{small ? index : <div data-in="3"><Frame onClick={() => go(CREATE)}>Create</Frame></div>}</div>
           {!small && index}
         </section>
         <section className="scene create" data-scene aria-label="Create">
           <div className="create__two" data-in="0">{!small ? pose : knob === 'pair' ? pose : <i className="slot" data-slot="create" />}
             {knob === 'pair' ? null : <div className="make">{knob === 'colour' ? <Disc colors={s.mine} onChange={mine => ui.set({ mine, mixing: true })} /> : <div className="rules">{DIALS.map(([k, name, max, rest]) => <Rule key={k} label={name} max={max} value={s.look[k] ?? rest} onChange={v => ui.set({ look: { ...s.look, [k]: v } })} />)}</div>}{!small && change}</div>}</div>
           {small && <div className="under" data-in="1">{change}</div>}
-          <div className="foot"><h2 data-in="1">Create</h2><div className="pair" data-in="2"><Slab onClick={() => go(GET)}>Use it</Slab><Frame onClick={() => ui.set({ mine: anyColors(), mixing: false })}>Shuffle</Frame></div></div>
+          <div className="foot"><h2 data-in="1">Create</h2><div className="pair" data-in="2"><Slab onClick={() => go(GET)}>Use it</Slab><Frame icon="chance" label="Shuffle" onClick={() => ui.set({ mine: anyColors(), mixing: false })} /></div></div>
         </section>
         <section className="scene get" data-scene aria-label="Install">
           <i className="slot" data-slot="get" /><div className="foot"><h2 data-in="0">Install</h2></div>
@@ -95,11 +96,11 @@ function Page() {
         </section>
         <section className="scene palantir" data-scene aria-label="Palantir">
           <div className="centre" data-in="0"><Clock slot="palantir" state={s.night} emotion={s.nightEmotion} set={v => ui.set({ ...(v.state && { night: v.state }), ...(v.emotion && { nightEmotion: v.emotion }) })} sweeps={s.scene === PALANTIR} turns={small} /></div>
-          <div className="foot"><h2 data-in="1">Palantir</h2><div data-in="3"><Slab href="/palantir/">See it</Slab></div></div>
+          <div className="foot"><div className="name"><h2 data-in="1">Palantir</h2><div data-in="2"><PlayButton film={film} id="palantir" /></div></div><div data-in="3"><Slab href="/palantir/">See it</Slab></div></div>
         </section>
       </main>
     </div>
-    <WaySheet use={use} />
+    <WaySheet use={use} /><Player film={film} />
   </>;
 }
 createRoot(document.getElementById('root')!).render(<StrictMode><Page /></StrictMode>);

@@ -38,8 +38,8 @@ void main(){
     vec4 b = uPanel[i]; if (uPanelIs[i].x < .003) continue;
     vec2 q = (px - b.xy) / b.zw; if (q.x < 0. || q.y < 0. || q.x > 1. || q.y > 1.) continue;
     float f = fract((px.x - b.x) / uRib) * 2. - 1., on = uPanelIs[i].x;
-    p.x += (f * 1.2 + f * f * f * 1.3) * uRib / uRes.x * on; blur += 3.4 * on; inside = on;
-    shine += on * (.055 * smoothstep(.2, 1., f) - .07 * smoothstep(.35, 1., -f));
+    p.x += (f * 1.2 + f * f * f * 1.3) * uRib / uRes.x * on; blur += 4.2 * on; inside = on;
+    shine += on * (.04 * smoothstep(.1, 1., f) - .04 * smoothstep(.2, 1., -f));
   }
   vec3 a = k < 1. ? shot(uA, uFitA, uFlowA, uSpanA, uShadeA, p, blur) : vec3(0), b = k > 0. ? shot(uB, uFitB, uFlowB, uSpanB, uShadeB, p, blur) : vec3(0);
   float sw = smoothstep(.2, .8, k), d = distance(px, uLamp.xy) / uLamp.z;
@@ -111,7 +111,7 @@ export function createSky(canvas: HTMLCanvasElement) {
       time += dt; gl.viewport(0, 0, w, h);
       frame('A', 0, a, mix, hand); frame('B', 1, mix > 0 ? b : a, 1 - mix, hand);
       gl.uniform2f(u('uRes'), innerWidth, innerHeight); gl.uniform1f(u('uMix'), mix); gl.uniform1f(u('uWay'), way); gl.uniform1f(u('uTime'), time);
-      gl.uniform1f(u('uRibs'), Math.max(9, Math.round(innerWidth / 58))); gl.uniform1f(u('uRib'), 14);
+      gl.uniform1f(u('uRibs'), Math.max(9, Math.round(innerWidth / 58))); gl.uniform1f(u('uRib'), 24);
       gl.uniform4f(u('uLamp'), lamp.x, lamp.y, Math.max(40, lamp.r), lamp.strength); gl.uniform3f(u('uLampA'), lamp.a[0]!, lamp.a[1]!, lamp.a[2]!); gl.uniform3f(u('uLampB'), lamp.b[0]!, lamp.b[1]!, lamp.b[2]!);
       const box = new Float32Array(8), is = new Float32Array(4); panels.slice(0, 2).forEach((q, i) => { box.set([q.x, q.y, q.w, q.h], i * 4); is.set([q.on, q.dim], i * 2); });
       gl.uniform4fv(u('uPanel'), box); gl.uniform2fv(u('uPanelIs'), is);

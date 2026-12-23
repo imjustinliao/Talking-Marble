@@ -36,3 +36,5 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   .centre, .stone .centre { left: 50%; top: calc(50% + var(--nav) / 2 - 4px); width: min(30vw, 100vh - var(--nav) - 128px); } .dial button { padding: 6px; } .dial button::before { inset: 0; } .under { left: var(--edge); top: calc(var(--nav) + 16px); bottom: auto; translate: none; } .foot { bottom: 24px; }
   .rows button { padding-block: 12px; } .get .flute { top: calc(50% + var(--nav) / 2); } .get .slot { top: 42%; }
 }
+@media (min-width: 38.01rem) and (max-width: 44rem) and (max-height: 34rem) { .dial button { font-size: 11px; letter-spacing: .05em; padding: 0 4px; min-height: 26px; } }
+@media (min-width: 38.01rem) and (max-height: 23rem) { .rows button { padding-block: 8px; } }

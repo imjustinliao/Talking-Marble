@@ -1,5 +1,5 @@
 .speech { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.home__say { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; width: 384px; } .home__say > p { font-size: 20px; line-height: 1.35; }
+.home__say { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; width: 384px; flex: none; } .home__say > p { font-size: 20px; line-height: 1.35; }
 .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; } .trio > * { padding: 0; }
 /* The marble with its circle, between the names at the top and the panel. */
 .home .slot { --m: min(26vw, (100vh - 444px) * .82); position: absolute; left: 69%; top: calc(var(--nav) + 26px + .61 * var(--m)); width: var(--m); aspect-ratio: 1; translate: -50% -50%; }
@@ -23,14 +23,18 @@
 @media (max-width: 38rem) and (max-height: 42rem) { .create__two .dial { width: min(66vw, 100cqh - 190px); } }
 @media (max-width: 38rem) and (max-height: 40rem) { h1 { font-size: 14.2vw; line-height: 1; } h1 br { display: none; } .home .slot { --m: min(38vw, 24vh); left: 66%; top: min(44%, 100% - 14.2vw - 270px - .66 * var(--m)); } }
 @media (min-width: 38.01rem) and (max-width: 52rem) and (min-height: 34.01rem) {
-  .home .foot { align-items: flex-end; } .home__say { width: 360px; } .home .slot { left: 72%; top: 36%; }
+  .home .foot { align-items: flex-end; } .home h1 { font-size: min(12.5vh, (100vw - 420px) / 2.75); } .home__say { width: 316px; } .home .slot { left: 72%; top: 36%; }
   .create__two { grid-template: auto / 1fr 1fr; } .create__two > .dial { grid-column: 1 / -1; width: min(46vw, 100cqh - 214px); } .create__two .slot, .make > .disc, .make > .rules { width: min(38vw, 80cqh); } .create h2 { display: block; } .create .under { justify-self: center; }
   .marbles .foot { flex-direction: column; align-items: flex-start; }
 }
 @media (min-width: 38.01rem) and (max-height: 34rem) {
-  h1 { font-size: 20vh; } h2 { font-size: min(15vh, 7vw); } .home__say { width: 316px; gap: 12px; } .way p { display: none; } .home .slot { --m: min(15vw, 36vh); left: 44.5%; }
+  h1 { font-size: 20vh; } h2 { font-size: min(15vh, 7vw); } .home__say { width: 316px; gap: 12px; } .home .slot { --m: min(15vw, 36vh); left: 44.5%; }
   .marbles .foot > div { display: none; } .scene > .index { top: calc(50% + var(--nav) / 2); } .index button { padding: 7px 0; }
   /* The switch stands over what it switches; the title gives its place to the clock. */
   .create h2 { display: none; } .create .foot { justify-content: flex-end; } .create__two { top: calc(50% + var(--nav) / 2 - 4px); grid-template-columns: 1.6fr 1fr; justify-items: end; } .create__two .dial { width: min(24vw, 100vh - var(--nav) - 128px); justify-self: center; }
   .make { align-self: start; display: grid; justify-items: center; gap: 14px; margin-top: -52px; width: 232px; } .make .words { position: relative; left: 0; top: 0; translate: none; order: -1; } .make > .disc { width: min(24vw, 100vh - 240px); } .make > .rules { width: 100%; gap: 3px; } .make > .disc { margin-top: 18px; width: min(24vw, 100vh - 252px); } .disc button::after { inset: 0; }
 }
+@media (min-width: 52.01rem) and (max-width: 64rem) and (min-height: 34.01rem) { .create__two { grid-template-columns: 1.5fr 1fr; } .make > .disc { width: min(23vw, 42vh); } }
+/* The smallest phone on its side. */
+@media (min-width: 38.01rem) and (max-width: 44rem) and (max-height: 34rem) { .home .slot { left: 40.5%; } .home .foot { gap: 20px; } .home .name { gap: 16px; } .home .play { width: 48px; height: 48px; } .home__say { width: 290px; } .home__say .way { padding-inline: 22px; } }
+@media (min-width: 38.01rem) and (max-height: 23rem), (min-width: 38.01rem) and (max-width: 44rem) and (max-height: 34rem) { .make { width: 204px; } .make > .rules { margin-top: -6px; } .make > .disc { width: min(22vw, 100vh - 262px); } .make :is(.rule__line, .rule__line canvas) { height: 34px; } }

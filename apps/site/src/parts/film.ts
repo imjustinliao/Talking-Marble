@@ -87,7 +87,7 @@ export function createFilm(root: HTMLElement, canvas: HTMLCanvasElement, script:
     if (root.dataset.ink !== place.ink) root.dataset.ink = place.ink;
     if (!sky) { if (document.body.dataset.place !== shown) { document.body.dataset.place = shown; document.body.style.background = plain(shown); } return; }
     if (calm() && !moving && performance.now() - drawnAt < 200) return; drawnAt = performance.now();
-    const panels: Panel[] = [...root.querySelectorAll<HTMLElement>('[data-flute]')].map(el => { const r = el.getBoundingClientRect(), on = el.closest<HTMLElement>('.scene')?.style.visibility === 'visible' ? +(el.style.opacity || 1) : 0; return { x: r.left, y: r.top, w: r.width, h: r.height, on, dim: 1 }; });
+    const seen = +getComputedStyle(root).opacity, panels: Panel[] = [...root.querySelectorAll<HTMLElement>('[data-flute]')].map(el => { const r = el.getBoundingClientRect(), on = el.closest<HTMLElement>('.scene')?.style.visibility === 'visible' ? +(el.style.opacity || 1) * seen : 0; return { x: r.left, y: r.top, w: r.width, h: r.height, on, dim: 1 }; });
     sky.draw(calm() ? 0 : dt, mix < 1 ? was : shown, shown, mix < 1 ? mix : 0, way, lamp, panels, hand);
   }, true)];
   const soon = setTimeout(() => script.soon?.forEach(n => sky?.ready(n)), 1200);

@@ -37,7 +37,8 @@ Key facts:
 - [Create your own](https://talking-marble.vercel.app/#create): four colours and four motion settings, then copy the code
 - [Install](https://talking-marble.vercel.app/#install): install and usage with your marble, for React or the Web Component, and a prompt for your AI coding agent
 - [Palantir Marble](https://talking-marble.vercel.app/palantir/): the special edition; try its states and emotions, copy the code
-- [Launch film](https://cdn.jsdelivr.net/gh/imjustinliao/Talking-Marble@main/apps/site/public/film/launch.mp4): 35 s, with sound, the marble through all seven states
+- [Marble Weather](https://cdn.jsdelivr.net/gh/imjustinliao/Talking-Marble@main/apps/site/public/film/launch.mp4): the launch film, 35 s, with sound
+- [Palantir Awakens](https://cdn.jsdelivr.net/gh/imjustinliao/Talking-Marble@main/apps/site/public/film/palantir.mp4): the film of the special edition, 36 s, with sound
 
 ## Source
 

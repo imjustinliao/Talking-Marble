@@ -50,7 +50,7 @@ const faults = (page: Page) => page.evaluate(() => {
       for (const q of range.getClientRects()) texts.push({ name: n.data.trim().slice(0, 24), el: e, l: q.left, t: q.top + (big ? q.height * 0.14 : 0), r: q.right, b: q.bottom - (big ? q.height * 0.1 : 0) });
     }
   }
-  for (const e of here.querySelectorAll('.index button, .slab, .frame, .disc, .rule__line, .flute')) if (seen(e)) { const q = e.getBoundingClientRect(); things.push({ name: `<${e.className || 'bead'}>`, el: e, l: q.left, t: q.top, r: q.right, b: q.bottom }); }
+  for (const e of here.querySelectorAll('.index button, .slab, .frame, .play, .disc, .rule__line, .flute')) if (seen(e)) { const q = e.getBoundingClientRect(); things.push({ name: `<${e.className || 'bead'}>`, el: e, l: q.left, t: q.top, r: q.right, b: q.bottom }); }
   for (const e of here.querySelectorAll('[data-slot]')) { const q = e.getBoundingClientRect(); things.push({ name: 'the marble', el: e, l: q.left, t: q.top, r: q.right, b: q.bottom, round: [q.left + q.width / 2, q.top + q.height / 2, q.width / 2 - 3] }); }
   const all = [...texts, ...things];
   for (const a of all) if (a.l < -0.5 || a.t < -0.5 || a.r > innerWidth + 0.5 || a.b > innerHeight + 0.5) out.add(`cut off: ${a.name}`);

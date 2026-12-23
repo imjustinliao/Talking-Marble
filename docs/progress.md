@@ -6,8 +6,8 @@ The handoff note for the next session, agent or account. Keep it short; newest e
 ## Now
 
 - **Phase**: Live <!-- Setup · Building · Shipping · Live · Paused -->
-- **Milestone**: the ways to use it up front, the sheet and the two-handed clock (F-138 to F-141) are live since 2026-12-22 (0.31.0, https://talking-marble.vercel.app/), checked there on a laptop and a phone size: the pair holds, all three ways copy, no errors. `talking-marble@0.2.0` is on npm since 2026-12-22 (21:50 PST), installed fresh from there and tried in React 19, Next.js 16 and the HTML copied from the live site, Palantir included: all draw, no errors
-- **Next action**: the owner tries the site on a real phone; then the owner picks what is next (a new launch film with the new marbles is the open idea)
+- **Milestone**: both films in one player, buttons with signs, a calmer first screen (F-142, F-143), 0.32.0. The owner asked for it to go live (2026-12-22). `talking-marble@0.2.0` is on npm; this milestone changes only the site
+- **Next action**: the owner tries the site and both films on a real phone, then picks what is next
 - **In flight**: nothing
 
 ## Milestones
@@ -35,6 +35,8 @@ Statuses: proposed · approved · in progress · in review · done
 
 | ID | Owner's request (short) | Status | Commit |
 |----|-------------------------|--------|--------|
+| F-143 | The first screen's panel has too much text; buttons should be icons, a word or both; GitHub is its icon with "Repo", and the icon alone in the bar | built 0.32.0: one set of signs, the panel is a switch and one line, wider glass ribs behind it | |
+| F-142 | Put both launch films on the site, switched in the same player, in some sort of pop-up | built 0.32.0: a play circle beside each name opens one player for both | |
 | F-141 | State and emotion were separate views, so a pair was hard to choose; Create needs them too | built 0.31.0: one clock with two hands, both always in sight; the same clock in Create, and an emotion chosen there goes into the code | |
 | F-140 | The clock should move without a stop like a real one, and be easier to spot | built 0.31.0: a hand that sweeps 6 degrees a second, 60 marks, a bold crescent behind it, the word it is at grows | |
 | F-139 | Pressing one of the three in Install should open a pop-up with the whole prompt or code | built 0.31.0: the sheet, opening like a row of columns | |
@@ -74,6 +76,7 @@ F-13 to F-109 (done, about earlier versions of the site) are in git: `git show 5
 ## Decisions
 
 <!-- - **YYYY-MM-DD** (owner): Decision. Why. Rejected: alternatives. Keep the ~15 most recent. -->
+- **2026-12-22** (agent, for the owner to confirm, F-142): One player for both films, opened from a circle beside each name; the page behind stops drawing while it is open. The new film keeps the old one's file name, as the npm README links to it. Rejected: a scene of its own for the films (a sixth step before anything useful), a film playing behind the title (it would fight the living marble).
 - **2026-12-22** (agent, for the owner to confirm, F-140, F-141): State and emotion share one clock, states right and emotions left; a hand sweeps a true minute until touched, then the pair holds. Rejected: a switch between two dials (never a pair), two rings one inside the other (the marble would shrink by a third), a hand that goes on after you choose (it would undo the choice).
 - **2026-12-22** (owner, F-133): The website is drawn from six parts of Greek geometry (point, line, circle, slab, frame, flute) over real photographs of nature, after a prototype. Rejected: the liquid-colour site with pills, dots and rounded letters (0.26). Replaces F-132's look; the one-gesture pager stays.
 - **2026-12-22** (owner, F-135): The marble's material may change in the package. New: folded ribbons mixed in OKLab, no grain. Rejected: the original fBm pigment ("dirty teeth"), a 3D globe (F-121). `talking-marble@0.2.0` will look different from 0.1.0; its API is the same.
@@ -98,7 +101,7 @@ F-13 to F-109 (done, about earlier versions of the site) are in git: `git show 5
 
 ## Blockers and waiting on the owner
 
-- The launch film (`public/film`) still shows the first version's look; only the README links to it, and says so.
+- F-142: play both films on a real phone, with sound and in full screen (tried here on a simulated iPhone 16).
 - F-133: try the home page on a real phone and with a real trackpad (only tested on this Mac with recorded-style flicks and emulated devices).
 - F-119: open `/palantir/` on a real low-end phone (only tested on this Mac and emulated phones): the stone should move smoothly in every state.
 
@@ -106,6 +109,7 @@ F-13 to F-109 (done, about earlier versions of the site) are in git: `git show 5
 ## Session log
 
 <!-- - **YYYY-MM-DD** (agent, tool): one line. Keep the last ~10. -->
+- **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Built F-142 and F-143 (0.32.0): one player for both films, one set of signs, the calmer panel; fixed Create on small tablets, the smallest phone on its side, and the title's lost space on the smallest phones, which the older checks did not cover.
 - **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Built F-138 to F-141 (0.31.0): the ways to use it in the first screen, the sheet, the two-handed clock, the clock in Create; Pearl's place is now light to its foot. All site specs pass; checked in Safari on a simulated iPhone 16.
 - **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Tried the 0.2.0 package as a stranger would. Found and fixed: it broke a Next.js build when used straight in a page (no "use client" on the component files; the build now checks it), the copied HTML stopped at a placeholder and lost the visitor's own motion, and a flick reported as one move was lost on a busy phone.
 - **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Built the owner's approved prototype into the whole site (F-133, F-134, F-137; 0.28.0), a new marble material (F-135, 0.29.0), a more real Palantir (F-136, 0.30.0), then every picture, card, the README and docs (0.30.1). The owner said go live: pushed to `main`, CI and Vercel green, live site checked.

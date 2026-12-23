@@ -16,7 +16,7 @@ test('it opens on its name with the marble in its place, and every scene is one 
   const errors = trackErrors(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('TalkingMarble');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Talking Marble');
   await expect(marble(page)).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
   expect(await page.locator('main > section').evaluateAll(els => els.map(e => e.getAttribute('aria-label')))).toEqual(SCENES);
   for (const [i, name] of SCENES.entries()) {
@@ -135,7 +135,8 @@ test.describe('by finger', () => {
     await open(page);
     const menu = page.getByRole('dialog', { name: 'Menu' });
     await page.getByRole('button', { name: 'Menu' }).click();
-    await expect(menu.getByRole('link')).toHaveText(['Marbles', 'Create', 'Install', 'Palantir', 'Docs', 'GitHub', 'X']);
+    await expect(menu.getByRole('link')).toHaveText(['Marbles', 'Create', 'Install', 'Palantir', 'Docs', 'Repo', '']);
+    await expect(menu.getByRole('link', { name: 'GitHub repo' })).toBeVisible(); await expect(menu.getByRole('link', { name: 'X', exact: true })).toBeVisible();
     await menu.getByRole('link', { name: 'Create' }).click();
     await expect(menu).toBeHidden();
     await resting(page, 'Create');
@@ -158,7 +159,7 @@ test('choosing a marble takes you to its place: its name, its colours, its photo
     await page.waitForTimeout(900); seen.add(await bar.getAttribute('content'));
   }
   expect(seen.size, 'every marble has a place of its own').toBe(6);
-  await scene(page, 'Marbles').getByRole('button', { name: 'Make it yours' }).click();
+  await scene(page, 'Marbles').getByRole('button', { name: 'Create' }).click();
   await resting(page, 'Create');
 });
 
@@ -260,7 +261,7 @@ test('by keyboard: arrows turn a dial or move a colour without leaving the scene
   await page.keyboard.press('ArrowDown'); await page.waitForTimeout(300);
   await resting(page, 'Marbles');
   const stops: string[] = []; for (let i = 0; i < 3; i++) { await page.keyboard.press('Tab'); stops.push(await page.evaluate(() => document.activeElement!.textContent!)); }
-  expect(stops).toEqual(['None', 'Make it yours', 'Pearl']);
+  expect(stops).toEqual(['None', 'Create', 'Pearl']);
   await pages(page).getByRole('link', { name: 'Create' }).click(); await resting(page, 'Create');
   const first = page.getByRole('slider', { name: 'First colour' }), was = await first.getAttribute('aria-valuetext');
   await first.focus(); await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowRight');

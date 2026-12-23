@@ -4,7 +4,7 @@ import type { PaletteName } from 'talking-marble';
 import { preset, props } from 'virtual:docs-data';
 import { colorsOf } from '../palettes';
 import { Code } from '../parts/Snippet';
-import { GITHUB, Nav, X } from '../parts/Nav';
+import { Follow, Nav } from '../parts/Nav';
 import { Slab, useCopy } from '../parts/parts';
 import { INSTALL } from '../parts/code';
 import { DEVICES } from '../platforms';
@@ -140,7 +140,7 @@ export function Docs() {
         <div className="docs__side"><Contents sections={SECTIONS} /></div>
         <article className="prose">
           <h2 id="install">Install</h2>
-          <div className="get-it"><code>{INSTALL}</code><Slab onClick={() => copy('i', INSTALL)} label="Copy the install command">{done === 'i' ? 'Copied' : 'Copy'}</Slab></div>
+          <div className="get-it"><code>{INSTALL}</code><Slab icon={done === 'i' ? 'done' : 'copy'} onClick={() => copy('i', INSTALL)} label="Copy the install command" /></div>
           <p>
             One package, two ways in: the React component (React 18 or newer), and <code>&lt;talking-marble&gt;</code>, a Web
             Component for any web framework or plain HTML (<a href="#web-component">below</a>). No other dependencies: the marble is one
@@ -266,7 +266,7 @@ export function Docs() {
           <h2 id="recipes">Recipes</h2>
           <Recipes />
         </article>
-        <footer className="docs__foot"><p>Open source, MIT © Justin Liao</p><nav aria-label="Follow"><a href={GITHUB}>GitHub</a><a href={X}>X</a></nav></footer>
+        <footer className="docs__foot"><p>Open source, MIT © Justin Liao</p><nav aria-label="Follow"><Follow /></nav></footer>
       </main>
     </>
   );

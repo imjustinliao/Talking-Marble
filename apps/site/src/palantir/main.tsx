@@ -8,6 +8,7 @@ import { Nav } from '../parts/Nav';
 import { Clock } from '../parts/Clock';
 import { Slab, useSmall } from '../parts/parts';
 import { createStore } from '../parts/store';
+import { PlayButton, Player, useFilm } from '../parts/Player';
 import { useWays, WayRows, WaySheet } from '../parts/Ways';
 import { PALANTIR_LINES } from '../presets';
 import { useSimulatedLevel } from '../simulated';
@@ -23,13 +24,13 @@ function Stone() {
 }
 
 function Page() {
-  const root = useRef<HTMLDivElement>(null), sky = useRef<HTMLCanvasElement>(null), [film, setFilm] = useState<Film | null>(null), s = stone.use(), small = useSmall(), use = useWays(PALANTIR_WAYS);
+  const root = useRef<HTMLDivElement>(null), sky = useRef<HTMLCanvasElement>(null), [stage, setStage] = useState<Film | null>(null), s = stone.use(), small = useSmall(), use = useWays(PALANTIR_WAYS), film = useFilm();
   useLayoutEffect(() => {
     const f = createFilm(root.current!, sky.current!, {
       hash: ['', 'install'], place: () => 'palantir', marbles: { palantir: n => slotIn(root.current!, n ? 'get' : 'stone') },
       lamp: () => ({ id: 'palantir', colors: ['#ff5a1e', '#ff2a08'] }), state: () => stone.get().state, enter: scene => stone.set({ scene }),
     });
-    setFilm(f); return () => f.stop();
+    setStage(f); return () => f.stop();
   }, []);
   return <>
     <canvas ref={sky} className="sky" aria-hidden="true" />
@@ -40,7 +41,7 @@ function Page() {
         <Stone />
         <section className="scene stone" data-scene aria-label="Palantir">
           <div className="centre" data-in="0"><Clock slot="stone" state={s.state} emotion={s.emotion} set={stone.set} sweeps={s.scene === 0} turns={small} /></div>
-          <div className="foot"><h1 data-in="1">Palantir</h1><div className="stone__say" data-in="3"><p key={s.state} aria-live="polite">{PALANTIR_LINES[s.state]}</p><Slab onClick={() => film?.pager.go(1)}>Install</Slab></div></div>
+          <div className="foot"><div className="name"><h1 data-in="1">Palantir</h1><div data-in="2"><PlayButton film={film} id="palantir" /></div></div><div className="stone__say" data-in="3"><p key={s.state} aria-live="polite">{PALANTIR_LINES[s.state]}</p><Slab onClick={() => stage?.pager.go(1)}>Install</Slab></div></div>
         </section>
         <section className="scene get" data-scene aria-label="Install">
           <i className="slot" data-slot="get" /><div className="foot"><h2 data-in="0">Install</h2></div>
@@ -49,7 +50,7 @@ function Page() {
         </section>
       </main>
     </div>
-    <WaySheet use={use} />
+    <WaySheet use={use} /><Player film={film} />
   </>;
 }
 createRoot(document.getElementById('root')!).render(<StrictMode><Page /></StrictMode>);

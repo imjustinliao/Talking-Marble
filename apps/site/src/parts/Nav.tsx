@@ -1,9 +1,13 @@
 // The way round, the same on every page: names on the photograph, and the point under the one you are at.
 import { useRef, type MouseEvent } from 'react';
+import { Icon } from './Icon';
 import { Bead } from './parts';
 
 export const GITHUB = 'https://github.com/imjustinliao/Talking-Marble', X = 'https://x.com/imjustinliao';
 const PAGES = [['marbles', 'Marbles'], ['create', 'Create'], ['install', 'Install'], ['palantir', 'Palantir'], ['docs', 'Docs']] as const;
+
+/** Where the code is, and who made it. */
+export const Follow = () => <><a className="follow" href={GITHUB} aria-label="GitHub repo"><Icon name="github" />Repo</a><a className="follow" href={X} aria-label="X"><Icon name="x" /></a></>;
 
 /** `at`: where you are (a name from PAGES, or '' at the top of the home page). `onGo`: on the home page, how to get to one of its scenes. */
 export function Nav({ at, onGo }: { at: string; onGo?: (scene: number) => void }) {
@@ -14,9 +18,9 @@ export function Nav({ at, onGo }: { at: string; onGo?: (scene: number) => void }
   });
   const home = { href: '/', onClick: (e: MouseEvent) => { menu.current?.close(); if (onGo && !e.metaKey && !e.ctrlKey) { e.preventDefault(); onGo(0); } } };
   return <header className="nav"><a className="nav__name" {...home}>Talking Marble</a>
-    <nav aria-label="Pages">{PAGES.map(([id, name], i) => <a key={id} {...link(id, i)}>{name}<Bead /></a>)}<a href={GITHUB}>GitHub</a></nav>
-    <button type="button" className="nav__menu" onClick={() => menu.current?.showModal()}>Menu</button>
-    <dialog ref={menu} className="menu" aria-label="Menu"><button type="button" className="menu__x" onClick={() => menu.current?.close()}>Close</button>
-      <nav aria-label="Menu">{PAGES.map(([id, name], i) => <a key={id} {...link(id, i)}>{name}</a>)}</nav><p><a href={GITHUB}>GitHub</a><a href={X}>X</a></p></dialog>
+    <nav aria-label="Pages">{PAGES.map(([id, name], i) => <a key={id} {...link(id, i)}>{name}<Bead /></a>)}<a className="sign" href={GITHUB} aria-label="GitHub" title="GitHub"><Icon name="github" /></a></nav>
+    <button type="button" className="sign nav__menu" aria-label="Menu" onClick={() => menu.current?.showModal()}><Icon name="menu" /></button>
+    <dialog ref={menu} className="menu" aria-label="Menu"><button type="button" className="sign menu__x" aria-label="Close" onClick={() => menu.current?.close()}><Icon name="close" /></button>
+      <nav aria-label="Menu">{PAGES.map(([id, name], i) => <a key={id} {...link(id, i)}>{name}</a>)}</nav><p><Follow /></p></dialog>
   </header>;
 }

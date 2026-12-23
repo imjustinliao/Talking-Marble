@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Way } from './code';
 import { highlight } from './highlight';
+import { Icon } from './Icon';
 import { Frame, Slab, useCopy, Words } from './parts';
 import { calm } from './tick';
 
@@ -19,8 +20,7 @@ const Switch = ({ use }: { use: Use }) => <Words label="How to use it" options={
 export function WayPanel({ use }: { use: Use }) {
   const { done, copy } = useCopy(), way = use.ways.find(w => w.id === use.at)!;
   return <div className="flute way" data-flute data-in="2"><Switch use={use} />
-    <button type="button" className="way__line" onClick={() => copy(way.id, way.steps[0]![1])}><code>{way.line}</code><b aria-live="polite">{done === way.id ? 'Copied' : 'Copy'}</b></button>
-    <p>{way.hint}</p></div>;
+    <button type="button" className="way__line" onClick={() => copy(way.id, way.steps[0]![1])}><code>{way.line}</code><Icon name={done === way.id ? 'done' : 'copy'} /><b className="unseen" aria-live="polite">{done === way.id ? 'Copied' : 'Copy'}</b></button></div>;
 }
 /** The flute as a list. */
 export function WayRows({ use }: { use: Use }) {
@@ -38,9 +38,9 @@ export function WaySheet({ use }: { use: Use }) {
   // Another way is longer or shorter: the sheet grows to it.
   useLayoutEffect(() => { const el = body.current!, was = tall.current, h = el.offsetHeight; tall.current = h; if (was && h && was !== h && !calm()) el.animate([{ height: `${was}px` }, { height: `${h}px` }], { duration: 480, easing: 'cubic-bezier(.22, .8, .24, 1)' }); }, [use.at, use.from]);
   return <dialog ref={box} className="how" aria-label="How to use it" onCancel={e => { e.preventDefault(); use.close(); }} onClick={e => { if (e.target === e.currentTarget) use.close(); }}>
-    <div className="how__sheet" data-ink="dark" tabIndex={-1}><header><Switch use={use} /><button type="button" className="how__x" onClick={use.close}>Close</button></header>
+    <div className="how__sheet" data-ink="dark" tabIndex={-1}><header><Switch use={use} /><button type="button" className="sign how__x" aria-label="Close" onClick={use.close}><Icon name="close" /></button></header>
       <div ref={body} className="how__body"><div key={way.id}><h2>{way.title}</h2>
-        {way.steps.map(([say, text], i) => <section key={say}><p>{way.steps.length > 1 && <b>{i + 1}</b>}{say}</p>{i === way.steps.length - 1 ? <Slab onClick={() => copy(say, text)} label={`Copy: ${say}`}>{done === say ? 'Copied' : 'Copy'}</Slab> : <Frame onClick={() => copy(say, text)} label={`Copy: ${say}`}>{done === say ? 'Copied' : 'Copy'}</Frame>}
+        {way.steps.map(([say, text], i) => <section key={say}><p>{way.steps.length > 1 && <b>{i + 1}</b>}{say}</p>{i === way.steps.length - 1 ? <Slab icon={done === say ? 'done' : 'copy'} onClick={() => copy(say, text)} label={`Copy: ${say}`}>{done === say ? 'Copied' : 'Copy'}</Slab> : <Frame icon={done === say ? 'done' : 'copy'} onClick={() => copy(say, text)} label={`Copy: ${say}`} />}
           <pre><code>{way.id === 'prompt' ? text : highlight(text)}</code></pre></section>)}
       </div></div>
     </div></dialog>;
