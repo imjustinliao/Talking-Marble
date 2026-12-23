@@ -1,7 +1,7 @@
 // The Palantir special edition (F-119): the element beside the marble on one engine, and its page.
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../packages/react/test/page/fixture';
-import { axe, fits, open, pick, resting, scene, SIZES, trackErrors, weakWords } from './site-helpers';
+import { axe, fits, open, pasted, pick, resting, scene, SIZES, trackErrors, weakWords } from './site-helpers';
 
 const SITE = '/palantir/';
 /** Mean brightness (0–255) of the middle of an element, as painted. */
@@ -93,6 +93,7 @@ test('its page: the stone tells its own story, then obeys the dial; one press co
     await scene(page, 'Install').getByRole('button', { name: new RegExp(`^${name}`) }).click();
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain(has);
   }
+  expect(pasted(await page.evaluate(() => navigator.clipboard.readText())).state).toBe('listening'); // the HTML, the last one copied, runs as it is
   await expect(page.getByText(/Not affiliated/)).toBeVisible();
   expect(errors).toEqual([]);
 });

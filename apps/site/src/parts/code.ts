@@ -13,15 +13,17 @@ const hasLook = (m: Made) => Object.keys(m.look).length > 0;
 const STATES = ['idle', 'listening', 'thinking', 'searching', 'speaking'];
 
 export function reactCode(m: Made): string {
-  const props = ['state={agentState}', 'audio={agentStream}', m.colors ? `palette={[${m.colors.map(c => `'${c}'`).join(', ')}]}` : `palette="${m.palette}"`];
+  const props = ['state={agentState}', 'audio={agentStream}', m.colors ? `palette={[${m.colors.map(c => `'${c}'`).join(', ')}]}` : `palette="${m.palette}"`, 'size={160}'];
   if (hasLook(m)) props.push('presets={presets}');
   const look = hasLook(m) ? `const mine = ${lookJs(m.look)};\nconst presets = { ${STATES.map(s => `${s}: mine`).join(', ')} };\n\n` : '';
   return `import { TalkingMarble } from 'talking-marble';\n\n${look}<TalkingMarble\n${props.map(p => `  ${p}`).join('\n')}\n/>`;
 }
+/** Pasted as it is, it runs: the voice is a comment until there is one, or its missing name would stop the lines after it. */
+const LIVE = (name: string) => [`${name}.state = 'listening';   // whatever your agent is doing`, `// ${name}.audio = agentStream;   // its voice, once you have it`];
 export function htmlCode(m: Made): string {
-  const sets = ["marble.state = 'listening';   // whatever your agent is doing", 'marble.audio = agentStream;    // its voice'];
-  if (hasLook(m)) sets.push(`const mine = ${lookJs(m.look)};`, `marble.presets = { ${STATES.map(s => `${s}: mine`).join(', ')} };`);
-  return `<talking-marble palette="${m.colors ? m.colors.join(', ') : m.palette}"></talking-marble>\n\n<script type="module">\n  import 'https://esm.sh/talking-marble/element';\n  const marble = document.querySelector('talking-marble');\n${sets.map(s => `  ${s}`).join('\n')}\n</script>`;
+  const sets = LIVE('marble');
+  if (hasLook(m)) sets.unshift(`const mine = ${lookJs(m.look)};`, `marble.presets = { ${STATES.map(s => `${s}: mine`).join(', ')} };`);
+  return `<talking-marble palette="${m.colors ? m.colors.join(', ') : m.palette}" size="160"></talking-marble>\n\n<script type="module">\n  import 'https://esm.sh/talking-marble/element';\n  const marble = document.querySelector('talking-marble');\n${sets.map(s => `  ${s}`).join('\n')}\n</script>`;
 }
 export function promptText(m: Made): string {
   return [
@@ -42,7 +44,7 @@ export function promptText(m: Made): string {
 /** The same three for the special edition. */
 export const PALANTIR_CODE = {
   react: `import { PalantirMarble } from 'talking-marble/palantir';\n\n<PalantirMarble\n  state={agentState}\n  audio={agentStream}\n  size={320}\n/>`,
-  html: `<palantir-marble size="320"></palantir-marble>\n\n<script type="module">\n  import 'https://esm.sh/talking-marble/palantir/element';\n  const stone = document.querySelector('palantir-marble');\n  stone.state = 'listening';   // whatever your agent is doing\n  stone.audio = agentStream;    // its voice\n</script>`,
+  html: `<palantir-marble size="320"></palantir-marble>\n\n<script type="module">\n  import 'https://esm.sh/talking-marble/palantir/element';\n  const stone = document.querySelector('palantir-marble');\n${LIVE('stone').map(s => `  ${s}`).join('\n')}\n</script>`,
 };
 export const palantirPrompt = [
   'Add the Palantir Marble to my app: a seeing-stone that shows what my voice agent is doing and burns with its voice.',

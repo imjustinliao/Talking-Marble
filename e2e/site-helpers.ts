@@ -122,3 +122,10 @@ export async function finger(page: Page) {
   const cdp = await page.context().newCDPSession(page), touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
   return { async pull(a: readonly [number, number], b: readonly [number, number], steps = 12, lift = true) { await touch('touchStart', ...a); for (let i = 1; i <= steps; i++) { await touch('touchMove', a[0] + ((b[0] - a[0]) * i) / steps, a[1] + ((b[1] - a[1]) * i) / steps); await page.waitForTimeout(16); } if (lift) await touch('touchEnd'); }, lift: () => touch('touchEnd') };
 }
+
+/** Runs copied HTML's script just as it was pasted, on a stand-in for the element, and hands back what it set. It throws if a line does. */
+export function pasted(html: string): Record<string, any> {
+  const script = /<script type="module">([\s\S]*)<\/script>/.exec(html)![1]!, element = {};
+  new Function('document', script.replace(/^\s*import .*$/m, ''))({ querySelector: () => element });
+  return element;
+}

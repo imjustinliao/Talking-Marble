@@ -33,14 +33,13 @@ export function listen(pager: Pager, count: number) {
     if (finger.ours === null) {
       if (Math.hypot(dx, dy) < 8) return;
       if (Math.abs(dx) > Math.abs(dy) || scrolls(e.target, dy > 0) || !pager.grab()) { finger.ours = false; return; }
-      finger.ours = true; finger.y = a.clientY; was = { y: a.clientY, at: e.timeStamp };
-      return;
+      finger.ours = true; finger.y -= Math.sign(dy) * 8; // all the rest of the way counts: a busy phone may report a whole flick as this one move
     }
     if (e.cancelable) e.preventDefault();
     const ms = Math.max(1, e.timeStamp - was.at);
     speed += ((was.y - a.clientY) / reach() / (ms / 1000) - speed) * Math.min(1, ms / 40);
     was = { y: a.clientY, at: e.timeStamp };
-    pager.drag(dy / reach());
+    pager.drag((finger.y - a.clientY) / reach());
   };
   const onLift = (e: TouchEvent) => { if (finger?.ours) pager.release(e.timeStamp - was.at > 90 ? 0 : speed); finger = null; };
 

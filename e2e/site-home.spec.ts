@@ -1,7 +1,7 @@
 // The home page (F-133): five places and one marble going from each to the next, one a gesture. Its words are ordinary
 // HTML, its marbles are the real component, and it holds up without motion, without WebGL and on a phone.
 import { devices, expect, test, type Page } from '@playwright/test';
-import { axe, finger, fits, flick, noWebGL, open as start, pick, radio, resting, scene, SIZES, trackErrors, weakWords } from './site-helpers';
+import { axe, finger, fits, flick, noWebGL, open as start, pasted, pick, radio, resting, scene, SIZES, trackErrors, weakWords } from './site-helpers';
 
 const SCENES = ['Home', 'Marbles', 'Create', 'Install', 'Palantir'], HASH = ['', 'marbles', 'create', 'install', 'palantir'];
 const MARBLES = ['Pearl', 'Ember', 'Lagoon', 'Ink', 'Rose', 'Aurora'];
@@ -110,6 +110,9 @@ test.describe('by finger', () => {
     await resting(page, 'Marbles');
     await hand.pull([370, 200], [370, 520]);
     await resting(page, 'Home');
+    await page.waitForTimeout(300);
+    await hand.pull([370, 600], [370, 330], 1); // a busy phone reports a whole flick as one move
+    await resting(page, 'Marbles');
   });
 
   test('the dial: it turns by itself until you touch it, a sweep across the marble turns it, and up and down still turns the page', async ({ page }) => {
@@ -195,6 +198,7 @@ test('create: colour and motion reach the prompt and the code you copy', async (
     await row.click(); await expect(row).toContainText('Copied');
     const text = await page.evaluate(() => navigator.clipboard.readText());
     for (const part of [has, color, 'speed: 2.5']) expect(text, `${name}: ${part}`).toContain(part);
+    if (name === 'HTML') { const marble = pasted(text); expect(marble.state).toBe('listening'); expect(marble.presets.speaking).toEqual({ speed: 2.5 }); }
   }
   await pages(page).getByRole('link', { name: 'Create' }).click(); await resting(page, 'Create');
   await page.getByRole('button', { name: 'Shuffle' }).click();

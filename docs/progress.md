@@ -7,8 +7,8 @@ The handoff note for the next session, agent or account. Keep it short; newest e
 
 - **Phase**: Live <!-- Setup · Building · Shipping · Live · Paused -->
 - **Milestone**: the new website (F-133), a finer marble (F-135) and a more real Palantir (F-136) are live since 2026-12-22 (0.30.1, https://talking-marble.vercel.app/), checked there on a laptop and a phone size. npm is still `talking-marble@0.1.0`, which has no Palantir and the old marble
-- **Next action**: the owner publishes `talking-marble@0.2.0` (`cd packages/react && pnpm publish --access public`, 2FA); the packed tarball was installed in a clean project, rendered on a server, and passed publint and arethetypeswrong. Until then the Palantir code the site offers does not install
-- **In flight**: nothing; work is on `main`
+- **Next action**: push 0.30.3 (owner's OK), then the owner publishes `talking-marble@0.2.0` (`cd packages/react && pnpm publish --access public`, 2FA). Until then the Palantir code the site offers does not install
+- **In flight**: one commit not pushed. The packed package was tried in new apps: React 19 and 18 (Vite), Next.js 16 (server and client components), plain HTML pasted from the site, and Safari on a simulated iPhone 16
 
 ## Milestones
 
@@ -101,6 +101,7 @@ F-13 to F-109 (done, about earlier versions of the site) are in git: `git show 5
 ## Session log
 
 <!-- - **YYYY-MM-DD** (agent, tool): one line. Keep the last ~10. -->
+- **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Tried the 0.2.0 package as a stranger would. Found and fixed: it broke a Next.js build when used straight in a page (no "use client" on the component files; the build now checks it), the copied HTML stopped at a placeholder and lost the visitor's own motion, and a flick reported as one move was lost on a busy phone.
 - **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Built the owner's approved prototype into the whole site (F-133, F-134, F-137; 0.28.0), a new marble material (F-135, 0.29.0), a more real Palantir (F-136, 0.30.0), then every picture, card, the README and docs (0.30.1). The owner said go live: pushed to `main`, CI and Vercel green, live site checked.
 - **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Rewrote the whole website (F-132), 0.26.0; new specs for `/`, incl. every word's contrast on the real pixels, pills under their words, nothing covered at 8 sizes. Not pushed.
 - **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Rebuilt the site from scratch and made the marble a glass globe (F-120, F-121), 0.21.0; removed the old design and its specs, took the globe back out and steadied the words while scrolling (0.22.0); one flat pill, short buttons, a film camera (0.23.1); one gesture, one scene (0.24.0); not pushed.

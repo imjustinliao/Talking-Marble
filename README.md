@@ -269,7 +269,7 @@ Also exported: `palettes`, `states`, `emotions` and each emotion by name, `resol
 - **Every marble on a page shares one WebGL context**, draws at most 30 frames a second, and stops while off screen or in a background tab.
 - **Smooth on slower devices**: if frames start arriving late, it lowers its drawing resolution in steps, down to half, and sharpens again once there is headroom. Its size on the page never changes.
 - **Sharp at any size**, from a 20 px icon to full screen. Large marbles draw at up to 1.5× pixel density (they look the same) and small ones at up to 2×.
-- **Server rendering** works: on the server, and where WebGL is unavailable, it shows a CSS picture of the marble.
+- **Next.js and server rendering** work: use it straight in a page, no `'use client'` of your own needed. On the server, and where WebGL is unavailable, it shows a CSS picture of the marble.
 
 It runs wherever a modern browser does: phones, tablets, laptops and desktops, and desktop apps built on web technology such as Electron and Tauri. Native versions for iOS, Android, React Native and Flutter are planned.
 
