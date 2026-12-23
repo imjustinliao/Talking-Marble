@@ -130,6 +130,29 @@ test('a film camera (F-126): however hard the flick, one slow move, and the word
   expect(seen.up, 'words wait for the camera').toBeGreaterThan(0.9);
 });
 
+test('a flick past the other scenes makes no detour: the marble stays in the picture all the way (F-126)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await ready(page);
+  await at(page, 'speak');
+  const out = await page.evaluate(async () => {
+    const ball = document.querySelector('.ball')!, start = scrollY, end = document.documentElement.scrollHeight - innerHeight, from = performance.now();
+    let worst = 0;
+    await new Promise<void>(done => {
+      const frame = () => {
+        const t = (performance.now() - from) / 1000, k = Math.min(1, t / 0.9);
+        if (k < 1 || scrollY < end - 1) scrollTo(0, start + (end - start) * k);
+        const b = ball.getBoundingClientRect();
+        worst = Math.max(worst, -b.left / b.width, (b.right - innerWidth) / b.width);
+        if (t < 4) requestAnimationFrame(frame); else done();
+      };
+      requestAnimationFrame(frame);
+    });
+    return worst;
+  });
+  expect(out, 'how much of it left the frame').toBeLessThan(0.05);
+});
+
 test('speak: scrolling tells the four states, and the marble does each', async ({ page }) => {
   await page.goto('/');
   await ready(page);

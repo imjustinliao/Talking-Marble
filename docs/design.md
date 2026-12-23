@@ -95,7 +95,7 @@ Rebuilt from nothing on 2026-12-22 (F-120, owner: "ignore all previous old desig
 | `palantir` | night | The special edition: the Eye, its fire in the veins, a door to its own page |
 | `guide` | dawn | Your marble's code: a prompt for an AI first, then React, then any website; Docs, GitHub |
 
-**A film camera** (F-126, `src/world/film.ts`): the scroll only picks the scene, about one swipe each; the camera then makes one move there in its own time, 1.7 to 2.8 seconds, starting and stopping softly, however fast the page was scrolled. A new destination on the way bends the same move. Within a scene the scroll leans the camera a little. **Words never move** (F-122): they fade as the camera sets off and come into focus as it settles, the great word first; never two scenes' at once. In `speak` a word and its line change together. The nav travels the same path at a calm pace, and any scroll of the visitor's own takes over. The pause button stops all motion.
+**A film camera** (F-126, `src/world/film.ts`): the scroll only picks the scene, about one swipe each; the camera then makes one move there in its own time, 1.7 to 2.8 seconds, starting and stopping softly, however fast the page was scrolled. While the page races past, the camera waits for the scroll to slow, then sets off once. A new destination on the way bends the same move. Within a scene the scroll leans the camera a little. **Words never move** (F-122): they fade as the camera sets off and come into focus as it settles, the great word first; never two scenes' at once. In `speak` a word and its line change together. The nav travels the same path at a calm pace, and any scroll of the visitor's own takes over. The pause button stops all motion.
 
 ### `/docs/`
 

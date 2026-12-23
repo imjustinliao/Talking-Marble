@@ -38,6 +38,7 @@ export function startEngine(refs: { world: HTMLCanvasElement; balls: HTMLElement
   let glass: { el: HTMLElement; r: number; pane: HTMLElement | null }[] = [];
   let scene: Scene | null = null, camera: Camera | null = null;
   let time = 0, last = 0, drawn = 0, spent = 0, raf = 0, dirty = 4, weak = false, rising = false, seenAt = -1, settle = 0;
+  let wasAt = 0, calm = 1, waited = 0, away = false; // how the page is being scrolled; `away`: past this scene already
   let landed: ShotId | null = null; // the scene whose words are up
   let opened = true; // the opening picture has its words from the first frame
   const focus = !low && matchMedia('(pointer: fine)').matches; // words come into focus; a blur is too dear for a phone
@@ -83,6 +84,12 @@ export function startEngine(refs: { world: HTMLCanvasElement; balls: HTMLElement
   function direct(dt: number, still: boolean): View {
     let next = 0;
     while (next < marks.length - 1 && scrollY >= marks[next + 1]!.from) next++;
+    // While the page races past, the words go but the camera waits for the scroll to slow, so it never sets off toward a
+    // scene that is only being passed. Never longer than 0.9 s.
+    const pace = Math.abs(scrollY - wasAt) / H / Math.max(dt, 0.001);
+    wasAt = scrollY; calm = pace > 1.5 ? 0 : calm + dt; waited = next === mark ? 0 : waited + dt;
+    away = mark >= 0 && marks[next]!.shot !== marks[mark]!.shot;
+    if (film && mark >= 0 && !still && next !== mark && calm < 0.09 && waited < 0.9) next = mark;
     const m = marks[next]!;
     const along = still ? 0 : clamp((scrollY - m.from) / (m.to - m.from)) * 2 - 1, k = 1 - Math.exp(-dt / 0.28);
     if (!film || mark < 0 || still) {
@@ -95,7 +102,7 @@ export function startEngine(refs: { world: HTMLCanvasElement; balls: HTMLElement
         film.cut(far); film.go(m.pose, 2.2);
       }
     } else if (next !== mark) film.go(m.pose);
-    mark = next;
+    if (mark !== next) { mark = next; away = false; }
     leaning = leaning.map((v, i) => v + (m.lean[i]! * along - v) * k);
     lean = lean.map((v, i) => v + (leaning[i]! - v) * k);
     const pose = film.step(dt).map((v, i) => v + lean[i]!);
@@ -146,7 +153,8 @@ export function startEngine(refs: { world: HTMLCanvasElement; balls: HTMLElement
     // up as it settles, so there are never words over a moving picture: first the great word, then the rest.
     const live = new Set<HTMLElement>(), arrived = film!.done > 0.6;
     // Between the four of `speak` the frame stays and only the word changes (home.css).
-    if (landed !== at.shot) landed = still || arrived || (opened && at.shot === 'top') ? at.shot : null;
+    if (away) landed = null;
+    else if (landed !== at.shot) landed = still || arrived || (opened && at.shot === 'top') ? at.shot : null;
     rising = false;
     for (const s of shots) {
       const goal = s.id === landed ? 1 : 0, was = shown.get(s.id) ?? goal;
