@@ -19,6 +19,8 @@ export const ui = createStore({
   hero: 'listening', night: 'searching', nightFeeling: null as string | null,
   /** The visitor's own: its colours, its motion, and whether its colour is being mixed right now. */
   mine: CLAY as Colors, look: {} as Record<string, number>, mixing: false,
+  /** Marbles holding their picture while a much larger one is drawn beside them (stage.ts). */
+  hold: '',
 });
 export const indexOf = (p: PaletteName) => BUILT_INS.indexOf(p);
 /** Whether anything has been made on Create. */

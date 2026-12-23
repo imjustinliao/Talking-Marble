@@ -19,27 +19,27 @@ export function useHero() {
   }, [on, hero]);
 }
 
-const Built = memo(function Built({ id, state, emotion, halo }: { id: PaletteName; state: string; emotion: string | null; halo: boolean }) {
+const Built = memo(function Built({ id, state, emotion, halo, hold }: { id: PaletteName; state: string; emotion: string | null; halo: boolean; hold: boolean }) {
   const level = useSimulatedLevel(state === 'speaking' || state === 'listening');
-  return <div className="marble" data-marble={id}><TalkingMarble palette={colorsOf(id)} state={state} emotion={emotion ?? undefined} level={level} halo={halo} decorative /></div>;
+  return <div className="marble" data-marble={id}><TalkingMarble palette={colorsOf(id)} state={state} emotion={emotion ?? undefined} level={level} halo={halo} paused={hold} decorative /></div>;
 });
 const LOOK_STATES = ['idle', 'listening', 'thinking', 'searching', 'speaking'];
 function Mine() {
-  const { mine, look, scene } = ui.use(), on = scene === CREATE || scene === GUIDE, state = on ? 'speaking' : 'idle', level = useSimulatedLevel(on);
+  const { mine, look, scene, hold } = ui.use(), on = scene === CREATE || scene === GUIDE, state = on ? 'speaking' : 'idle', level = useSimulatedLevel(on);
   const presets = Object.fromEntries(LOOK_STATES.map(s => [s, look]));
-  return <div className="marble" data-marble="mine"><TalkingMarble palette={mine} state={state} level={level} presets={presets} decorative /></div>;
+  return <div className="marble" data-marble="mine"><TalkingMarble palette={mine} state={state} level={level} presets={presets} paused={hold.includes('mine')} decorative /></div>;
 }
 function Globe() {
-  const { scene, night, nightFeeling } = ui.use(), [near, setNear] = useState(false), on = scene === PALANTIR;
+  const { scene, night, nightFeeling, hold } = ui.use(), [near, setNear] = useState(false), on = scene === PALANTIR;
   useEffect(() => { if (scene >= GUIDE) setNear(true); }, [scene]); // its shader is heavy: fetched one scene early, never before
   const level = useSimulatedLevel(on && (night === 'speaking' || night === 'listening'));
-  return <div className="marble" data-marble="palantir">{near && <Suspense fallback={null}><Palantir state={night} emotion={nightFeeling ?? undefined} level={level} watch decorative /></Suspense>}</div>;
+  return <div className="marble" data-marble="palantir">{near && <Suspense fallback={null}><Palantir state={night} emotion={nightFeeling ?? undefined} level={level} paused={hold.includes('palantir')} watch decorative /></Suspense>}</div>;
 }
 export function Marbles() {
   const s = ui.use();
   const doing = (id: PaletteName) => (s.scene === CHOOSE ? (s.over === id ? 'speaking' : 'idle') : id !== s.lead ? 'idle' : s.scene === HOME ? s.hero : s.scene === CUSTOMIZE ? s.state : 'idle');
   return <>
-    {BUILT_INS.map(id => <Built key={id} id={id} state={doing(id)} emotion={id === s.lead && s.scene === CUSTOMIZE ? s.emotion : null} halo={s.scene !== CUSTOMIZE || s.halo} />)}
+    {BUILT_INS.map(id => <Built key={id} id={id} state={doing(id)} emotion={id === s.lead && s.scene === CUSTOMIZE ? s.emotion : null} halo={s.scene !== CUSTOMIZE || s.halo} hold={s.hold.includes(id)} />)}
     <Mine /><Globe />
   </>;
 }

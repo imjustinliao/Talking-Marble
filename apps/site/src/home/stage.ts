@@ -59,15 +59,26 @@ export function createStage(root: HTMLElement, canvas: HTMLCanvasElement, first 
     return id === lead ? { ...s, x: s.x + (1 - k) * span * roll.way } : { ...s, x: s.x - k * span * roll.way, alpha: k > 0.98 ? 0 : 1 };
   }
 
-  const width = new Map<string, number>(), size = new Map<string, number>();
-  function put(id: string, el: HTMLElement, s: Spot, most: number) {
-    const on = s.alpha > 0.004;
-    if ((el.style.display !== 'none') !== on) el.style.display = on ? '' : 'none';
-    if (!on) return;
-    // Drawn at the larger of where it was and where it is going, then scaled: it is never redrawn on the way.
-    const w = Math.max(24, Math.round(most)); if (Math.abs((width.get(id) ?? 0) - w) > 1) { width.set(id, w); el.style.width = `${w}px`; }
-    el.style.transform = `translate(${s.x - w / 2}px, ${s.y - w / 2}px) scale(${s.size / w})`; el.style.opacity = s.alpha > 0.996 ? '' : s.alpha.toFixed(3);
-    size.set(id, s.size);
+  // Every marble shares one drawing surface, which is rebuilt whenever its size changes, and that is slow. So all that are
+  // seen are drawn at one size, the largest any of them needs on this move, and then scaled: nothing is redrawn on the way.
+  // One far smaller than that is only fading in or out beside a big one: it holds its picture until the move is over.
+  const NEAR = 1.35, width = new Map<string, number>(), size = new Map<string, number>(); let drawn = 0;
+  interface Put { id: string; el: HTMLElement; spot: Spot; most: number }
+  function putAll(all: Put[]) {
+    const seenNow = all.filter(({ el, spot }) => {
+      const on = spot.alpha > 0.004; if ((el.style.display !== 'none') !== on) el.style.display = on ? '' : 'none';
+      return on;
+    });
+    const need = Math.max(24, ...seenNow.map(p => p.most)); if (need > drawn + 1 || drawn > need * NEAR) drawn = Math.round(need);
+    let hold = '';
+    for (const { id, el, spot, most } of seenNow) {
+      const small = most * NEAR < drawn; if (small) hold += `${id} `;
+      const w = small ? width.get(id) ?? Math.max(24, Math.round(most)) : drawn;
+      if (width.get(id) !== w) { width.set(id, w); el.style.width = `${w}px`; }
+      el.style.transform = `translate(${spot.x - w / 2}px, ${spot.y - w / 2}px) scale(${spot.size / w})`; el.style.opacity = spot.alpha > 0.996 ? '' : spot.alpha.toFixed(3);
+      size.set(id, spot.size);
+    }
+    if (ui.get().hold !== hold) ui.set({ hold });
   }
 
   // The colour of the page: what it is, what is being poured over it, and what is waiting to be.
@@ -108,7 +119,7 @@ export function createStage(root: HTMLElement, canvas: HTMLCanvasElement, first 
       }
     });
 
-    const flight = t; // the pager has eased it
+    const flight = t, puts: Put[] = []; // the pager has eased it
     for (const [id, el] of marbles) {
       const one = where(id, a), two = moving ? where(id, b) : one, s2 = moving ? mixSpot(one, two, flight) : { ...one };
       if (moving) {
@@ -119,12 +130,13 @@ export function createStage(root: HTMLElement, canvas: HTMLCanvasElement, first 
       if (a === HOME && !moving && dawn < 1) { const d = Math.min(1, dawn * 1.5), fall = d < 0.62 ? 1 - (d / 0.62) ** 2 : -Math.sin(((d - 0.62) / 0.38) * Math.PI) * -0.09; s2.y -= fall * (s2.y + s2.size); } // it drops in and bounces
       const bump = s.over === id && a === CHOOSE && !moving ? 1 : 0, was = size.get(`${id}+`) ?? 0, up = ease(was, bump, 9, dt); size.set(`${id}+`, up);
       s2.size *= 1 + up * 0.1;
-      const most = moving ? Math.max(one.alpha ? one.size : 0, two.alpha ? two.size : 0, one.alpha || two.alpha ? 0 : 1) : one.size * (a === CHOOSE ? 1.1 : 1);
-      put(id, el, s2, most);
+      const room = (at: number, spot: Spot) => (spot.alpha ? spot.size * (at === CHOOSE ? 1.1 : 1) : 0);
+      puts.push({ id, el, spot: s2, most: moving ? Math.max(room(a, one), room(b, two)) : room(a, one) });
       // The lamp is whichever marble the page is about.
       const lit = pager.scene === PALANTIR ? 'palantir' : pager.scene >= CREATE ? 'mine' : a === CHOOSE && !moving && s.over ? s.over : s.lead;
       if (id === lit) { const q = atOnce ? 1 : 1 - Math.exp(-(moving ? 14 : 7) * dt); lamp[0] = lerp(lamp[0], s2.x, q); lamp[1] = lerp(lamp[1], s2.y, q); lamp[2] = lerp(lamp[2], s2.size / 2, q); }
     }
+    putAll(puts);
 
     // The pour. A new colour waits for the one before it, which hurries.
     const want = wanted();
