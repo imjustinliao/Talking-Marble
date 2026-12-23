@@ -6,8 +6,8 @@ The handoff note for the next session, agent or account. Keep it short; newest e
 ## Now
 
 - **Phase**: Live <!-- Setup · Building · Shipping · Live · Paused -->
-- **Milestone**: the ways to use it up front, the sheet and the two-handed clock (F-138 to F-141) are live since 2026-12-22 (0.31.0, https://talking-marble.vercel.app/), checked there on a laptop and a phone size: the pair holds, all three ways copy, no errors. npm is still `talking-marble@0.1.0`, which has every state, emotion and palette but no Palantir and the old marble
-- **Next action**: the owner publishes `talking-marble@0.2.0`: `npm login` first (the saved login expired, which npm reports as a 404), then `cd packages/react && pnpm publish --access public`. After it, install it from npm and try the Palantir code the site offers, which does not work until then
+- **Milestone**: the ways to use it up front, the sheet and the two-handed clock (F-138 to F-141) are live since 2026-12-22 (0.31.0, https://talking-marble.vercel.app/), checked there on a laptop and a phone size: the pair holds, all three ways copy, no errors. `talking-marble@0.2.0` is on npm since 2026-12-22 (21:50 PST), installed fresh from there and tried in React 19, Next.js 16 and the HTML copied from the live site, Palantir included: all draw, no errors
+- **Next action**: the owner tries the site on a real phone; then the owner picks what is next (a new launch film with the new marbles is the open idea)
 - **In flight**: nothing
 
 ## Milestones
