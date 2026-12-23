@@ -1,7 +1,7 @@
 /**
  * How much the device can comfortably draw, decided once at start-up (F-54): "low" for devices that would struggle
  * (few cores, little memory, data saver on, or a phone-sized touch screen), "high" otherwise. Effects look right on
- * "low" first; "high" only adds. The home page's world also watches its own pace (world/engine.ts).
+ * "low" first; "high" only adds. The home page's world also watches its own pace (world/stage.ts).
  */
 let tier: 'low' | 'high' | undefined;
 

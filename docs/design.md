@@ -80,27 +80,26 @@ Rebuilt from nothing on 2026-12-22 (F-120, owner: "ignore all previous old desig
 - **Colour**: ink `#1b2229` on stone by day, pale ink on slate by night. No accent colour of its own: every saturated colour comes from a marble, its light, or the veins it lights.
 - **Type**: Marcellus, drawn after Roman letters cut in stone, for the few large words; the system font for everything read or pressed. Sentence case, no kickers, no · separators.
 - **Liquid glass**: controls are lenses lying on the world. The world's shader bends its own stone inside every `[data-glass]` box, so it works in every browser; the hairline rim is CSS, so it stays sharp. The chosen option is a flat bright bead that slides. Chosen looks the same everywhere, in a switch or a chip: flat `--bead`, no shadow, no tint (F-123). **Buttons are short**: an icon, a word or two, or both; never an arrow (F-125).
-- **Layout**: one gutter (`--gutter`), an 8/16/24/40 scale, words at the left and the marble at the right, the marble overlapping at most the edge of a word. Upright screens: marble above, words below, the tube under the thumb.
+- **Composition** (F-131): never crowded, never an awkward hole. One figure (the marble) and one group of words, balanced on the same line across the screen; `styles` alone is symmetrical, everything on the middle line. Three sizes with a clear jump between them: a great word, a sentence, a control. At most four things in a scene; whatever else there is waits behind a press. Inside the group 12 or 24 px; all the rest of the space goes around it. Upright screens: the words stand on the tube, from the thumb up, and the marble has all the rest. After Apple's layout guidance (group what belongs together, give what matters room) and the figure and ground, scale and asymmetrical balance of a first-year design course.
 - **Interaction**: hover changes the light on a thing, never its place. The pointer moves the camera a little; a press on the stone sends a ripple through its veins; the marble itself is a button.
 - **Copy** is for builders, not only developers: plain, short, what it does.
 
-### `/`: nine scenes, one scroll each
+### `/`: six scenes, one day
 
 | Scene | Light | Camera | What it says |
 |-------|-------|--------|--------------|
 | `top` | morning | level | The marble stands between "Talking" and "Marble" |
-| `listening` | day | close | One great word and one line; the marble does it |
-| `thinking` | day | from above | the same, the word below the marble |
-| `searching` | day | far away | the same, the marble small on a wide floor |
-| `speaking` | day | down on the floor | the same; the voice runs through the veins |
-| `styles` | noon | from high above | The six built-in palettes, laid on the stone; press one to choose it, and it comes along with you |
-| `create` | gold | level | Four colour beads, four dials (Flow, Folds, Ribbons, Glow), five feelings |
-| `palantir` | night | low | The special edition: the Eye, its fire in the veins, a door to its own page |
-| `guide` | dawn | level | Your marble's code: a prompt for an AI first, then React, then any website; Docs, GitHub |
+| `talk` | day | its own angle on each state: close, from above, far away, on the floor | It plays through a conversation by itself (listening, thinking, searching, speaking, 3.6 s each) in one great word; State and Feeling let you choose any |
+| `styles` | noon | from high above | The six built-in palettes, laid on the stone. The mouse is a drop of glass that says "Choose one", then the marble's name (`home/Choose.tsx`); choosing one takes you to it, in `create` |
+| `create` | gold | level | Your marble, and one bar: State, Feeling, Colours, Motion |
+| `guide` | evening | level | Your marble's code: a prompt for an AI first, then React, then any website; Docs, GitHub |
+| `palantir` | night | low | The special edition, last: the Eye, its fire in the veins, a door to its own page |
 
-**One gesture, one scene** (F-127, `src/world/steps.ts`): the page itself does not scroll. A wheel turn, a flick, a swipe or a key moves on by exactly one scene, however hard it is; a flick's long tail is ignored. The next one cannot start until this scene's words have been up for 0.6 s, so no scene can be flown past unseen, and a scene asked for in the meantime follows by itself. Why: with a free scroll, any timing of the words fails at some speed (F-122, F-126).
+**A pager** (F-130, `src/world/pager.ts`): the page does not scroll. There is one number, how far from this scene to the next, and camera, light, marbles and words are all drawn from it, so nothing can fall out of step. One gesture moves it to the next scene and no further, and nothing is kept for later. It answers at once; a step takes 1.3 s, a jump across the room 1.7 s, straight there. A scroll that has not stopped may only go on once the scene has been there for 0.6 s and the turning is not dying away, which the tail of a trackpad flick always is. A finger holds the page directly: pull a little and let go, it returns; it can be caught on its way. The pager knows no browser, so `e2e/pager.spec.ts` plays it hundreds of ragged flicks. Why: the earlier versions guessed when a flick had ended and queued the next step, and a real trackpad fooled them.
 
-**A film camera** (F-126, `src/world/film.ts`): one move to each scene, 1.5 to 2.2 s, starting and stopping softly, then a slow push for as long as you stay. A new destination on the way bends the same move. Words never travel: they lose focus as the camera sets off and find it while it is still gliding in, the great word first; never two scenes' at once.
+**Words** hand over: the old drift off with the page while the new ones come, always some on the screen.
+
+**The bar** (F-129, `home/Dock.tsx`): what you can change, each key saying what it is set to; pressing one opens that group alone, always in the same place. Nothing else on the screen moves.
 
 **The run**: instead of a navbar, a glass tube with a marble in it, in your marble's own colours. It rolls to where you are; each dot is a scene, named on hover. At the right edge; on upright phones, under the thumb. Above: the name, pause, and Get it. The pause button stops all motion.
 

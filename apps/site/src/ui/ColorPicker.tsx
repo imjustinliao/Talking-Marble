@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 
 type HSV = { h: number; s: number; v: number };
 const clamp = (n: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
@@ -18,43 +18,35 @@ function hsvToHex({ h, s, v }: HSV): string {
   return `#${[f(5), f(3), f(1)].map(c => Math.round(c * 255).toString(16).padStart(2, '0')).join('')}`;
 }
 
-/**
- * A colour picker in the site's own glass: a saturation/brightness field, a hue slider and a hex field.
- * The trigger is a round swatch. Keyboard: arrows move in the field (Shift for big steps), Esc closes.
- */
-export function ColorPicker({ label, value, onChange }: { label: string; value: string; onChange: (hex: string) => void }) {
-  const [open, setOpen] = useState(false);
+/** Several colours, one at a time: a row of beads, and below it the field, hue and hex of the bead you pressed. */
+export function ColorPicker({ labels, values, onChange }: { labels: string[]; values: readonly string[]; onChange: (i: number, hex: string) => void }) {
+  const [on, setOn] = useState(1);
+  return (
+    <div className="cpick">
+      <div className="cpick__beads">
+        {labels.map((l, i) => (
+          <button key={l} type="button" className="cpick__swatch" style={{ ['--c' as string]: values[i] }} aria-label={`${l}: ${values[i]}`} aria-pressed={i === on} onClick={() => setOn(i)}>
+            <span /><small aria-hidden="true">{l}</small>
+          </button>
+        ))}
+      </div>
+      <Field key={on} value={values[on]!} onChange={hex => onChange(on, hex)} />
+    </div>
+  );
+}
+
+/** Keyboard: arrows move in the field, Shift for big steps. */
+function Field({ value, onChange }: { value: string; onChange: (hex: string) => void }) {
   const [hsv, setHsv] = useState(() => hexToHsv(value));
   const [hex, setHex] = useState(value);
-  const [above, setAbove] = useState(false);
-  const keyed = useRef(false); // opened from the keyboard: only then does focus move into the panel
-  const root = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
   const field = useRef<HTMLDivElement>(null);
-  const id = useId();
-
-  // Follow the value when it changes from outside (Reset, another palette).
+  // Follow the value when it changes from outside (Start over, another palette).
   useEffect(() => {
     if (value.toLowerCase() !== hsvToHex(hsv).toLowerCase()) setHsv(hexToHsv(value));
     setHex(value);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
-
   const commit = (next: HSV) => { setHsv(next); const h = hsvToHex(next); setHex(h); onChange(h); };
-
-  // Open upward when there is no room below (the dials sheet on phones).
-  useLayoutEffect(() => {
-    if (!open || !root.current) return;
-    setAbove(innerHeight - root.current.getBoundingClientRect().bottom < 300);
-    if (keyed.current) field.current?.focus();
-  }, [open]);
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: globalThis.PointerEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
-    addEventListener('pointerdown', away);
-    return () => removeEventListener('pointerdown', away);
-  }, [open]);
-
   const fromPointer = (e: PointerEvent<HTMLDivElement>) => {
     const r = field.current!.getBoundingClientRect();
     commit({ ...hsv, s: clamp((e.clientX - r.left) / r.width), v: clamp(1 - (e.clientY - r.top) / r.height) });
@@ -69,73 +61,28 @@ export function ColorPicker({ label, value, onChange }: { label: string; value: 
     e.preventDefault();
     commit({ ...hsv, ...moves[e.key] });
   };
-  const onPopKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (open && e.key === 'Escape') { e.stopPropagation(); setOpen(false); trigger.current?.focus(); }
-  };
-
   return (
-    <div className="cpick" ref={root} onKeyDown={onPopKey}>
-      <button
-        ref={trigger}
-        type="button"
-        className="cpick__swatch"
-        style={{ ['--c' as string]: value }}
-        aria-label={`${label}: ${value}`}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-controls={open ? `${id}-pop` : undefined}
-        onClick={e => { keyed.current = e.detail === 0; setOpen(o => !o); }}
+    <>
+      <div
+        ref={field} className="cpick__field" role="slider" tabIndex={0} aria-label="Saturation and brightness"
+        aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(hsv.s * 100)}
+        aria-valuetext={`saturation ${Math.round(hsv.s * 100)}%, brightness ${Math.round(hsv.v * 100)}%`}
+        style={{ ['--hue' as string]: `hsl(${hsv.h} 100% 50%)` }}
+        onPointerDown={e => { field.current!.setPointerCapture(e.pointerId); fromPointer(e); }}
+        onPointerMove={e => { if (e.buttons) fromPointer(e); }}
+        onKeyDown={onFieldKey}
       >
-        <span />
-      </button>
-      <span className="cpick__label" aria-hidden="true">{label}</span>
-      {open && (
-        <div id={`${id}-pop`} className={`cpick__pop glass ${above ? 'is-above' : ''}`} role="dialog" aria-label={`${label} color`}>
-          <div
-            ref={field}
-            className="cpick__field"
-            role="slider"
-            tabIndex={0}
-            aria-label="Saturation and brightness"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(hsv.s * 100)}
-            aria-valuetext={`saturation ${Math.round(hsv.s * 100)}%, brightness ${Math.round(hsv.v * 100)}%`}
-            style={{ ['--hue' as string]: `hsl(${hsv.h} 100% 50%)` }}
-            onPointerDown={e => { field.current!.setPointerCapture(e.pointerId); fromPointer(e); }}
-            onPointerMove={e => { if (e.buttons) fromPointer(e); }}
-            onKeyDown={onFieldKey}
-          >
-            <span className="cpick__thumb" style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%`, background: hex }} />
-          </div>
-          <input
-            className="cpick__hue"
-            type="range"
-            min={0}
-            max={359}
-            value={Math.round(hsv.h)}
-            aria-label="Hue"
-            onChange={e => commit({ ...hsv, h: +e.target.value })}
-          />
-          <label className="cpick__hex">
-            <span className="cpick__dot" style={{ background: hex }} aria-hidden="true" />
-            <span className="sr-only">Hex</span>
-            <input
-              className="mono"
-              value={hex}
-              spellCheck={false}
-              maxLength={7}
-              aria-label="Hex"
-              onChange={e => {
-                const v = e.target.value.startsWith('#') ? e.target.value : `#${e.target.value}`;
-                setHex(v);
-                if (HEX.test(v)) { setHsv(hexToHsv(v)); onChange(v.toLowerCase()); }
-              }}
-              onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); setOpen(false); trigger.current?.focus(); } }}
-            />
-          </label>
-        </div>
-      )}
-    </div>
+        <span className="cpick__thumb" style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%`, background: hex }} />
+      </div>
+      <div className="cpick__row">
+        <input className="cpick__hue" type="range" min={0} max={359} value={Math.round(hsv.h)} aria-label="Hue" onChange={e => commit({ ...hsv, h: +e.target.value })} />
+        <input className="cpick__hex mono" value={hex} spellCheck={false} maxLength={7} aria-label="Hex"
+          onChange={e => {
+            const v = e.target.value.startsWith('#') ? e.target.value : `#${e.target.value}`;
+            setHex(v);
+            if (HEX.test(v)) { setHsv(hexToHsv(v)); onChange(v.toLowerCase()); }
+          }} />
+      </div>
+    </>
   );
 }

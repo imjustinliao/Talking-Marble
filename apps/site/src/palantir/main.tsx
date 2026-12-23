@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { PalantirMarble } from 'talking-marble/palantir';
 import { CopyButton } from '../components/CopyButton';
 import { deviceTier } from '../perf';
-import { EMOTION_PICKS, STATE_PICKS } from '../presets';
+import { EMOTION_PICKS, PALANTIR_LINES, STATE_PICKS } from '../presets';
 import { useSimulatedLevel } from '../simulated';
 import { CodeBlock } from '../ui/CodeBlock';
 import { Bar, Foot, GITHUB, Slab } from '../ui/Frame';
@@ -13,16 +13,6 @@ import '../styles/palantir.css';
 
 deviceTier();
 
-/** What the stone does in each state, in a line. */
-const LINES: Record<string, string> = {
-  idle: 'Black crystal, asleep. Pale veins drift inside.',
-  connecting: 'A haze gathers and an ember wakes in its heart.',
-  listening: 'Fire winds inward through the smoke, drawn to your voice.',
-  thinking: 'The whole globe storms, and its light slips through the glass.',
-  searching: 'The Eye opens and looks about. Move your pointer: it sees you.',
-  speaking: 'The Eye is on you. The voice drives its flames.',
-  error: 'The slit snaps thin. Lightning, and a shudder.',
-};
 /** The story it tells by itself until you choose: a voice agent's turn, from sleep to speech. */
 const TOUR = ['idle', 'connecting', 'listening', 'thinking', 'searching', 'speaking'];
 const BEAT_MS = 5200;
@@ -83,7 +73,7 @@ function Page() {
           <div className="palantir__words">
             <p className="palantir__kind">Special edition</p>
             <h1 id="palantir-title" className="palantir__title">Palantir Marble</h1>
-            <p className="palantir__does" aria-live="polite">{LINES[state]}</p>
+            <p className="palantir__does" aria-live="polite">{PALANTIR_LINES[state]}</p>
             <Choices label="State" options={STATE_PICKS} value={state} onPick={s => { setTouring(false); setState(s); }} />
             <Choices label="Emotion" options={EMOTION_PICKS} value={emotion} onPick={setEmotion} />
           </div>

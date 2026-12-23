@@ -1,6 +1,6 @@
-// The path: where the camera stands, what it looks at and what the light is doing, at each stop on the page.
-// Units: the marble's radius is 1 and it rests on the floor at the origin. The day runs with the scroll: morning at the
-// top, noon over the six, a low gold sun over your own, night for the Palantir, then a new dawn.
+// The pictures: where the camera stands, what it looks at and what the light is doing in each scene.
+// Units: the marble's radius is 1 and it rests on the floor at the origin. The scenes are one day: morning at the
+// start, noon over the six, a low gold sun over your own, a rose evening, and night for the Palantir.
 
 type V3 = [number, number, number];
 export interface View {
@@ -18,7 +18,7 @@ const LIGHT = {
   noon: { sun: [-0.56, 0.62, -0.46], sunC: [0.98, 0.9, 0.78], sky: [0.44, 0.6, 0.8], haze: [0.84, 0.84, 0.84], shade: [0.31, 0.36, 0.45], night: 0 },
   gold: { sun: [-0.55, 0.32, -0.72], sunC: [1.32, 0.84, 0.5], sky: [0.42, 0.43, 0.58], haze: [0.97, 0.76, 0.58], shade: [0.37, 0.36, 0.43], night: 0 },
   night: { sun: [0.5, 0.42, -0.62], sunC: [0.1, 0.13, 0.2], sky: [0.006, 0.009, 0.018], haze: [0.03, 0.036, 0.055], shade: [0.028, 0.034, 0.05], night: 1 },
-  dawn: { sun: [0.62, 0.36, -0.6], sunC: [1.18, 0.86, 0.76], sky: [0.47, 0.5, 0.72], haze: [0.97, 0.84, 0.82], shade: [0.41, 0.41, 0.5], night: 0 },
+  evening: { sun: [0.62, 0.36, -0.6], sunC: [1.18, 0.86, 0.76], sky: [0.47, 0.5, 0.72], haze: [0.97, 0.84, 0.82], shade: [0.41, 0.41, 0.5], night: 0 },
 } satisfies Record<string, Pick<View, 'sun' | 'sunC' | 'sky' | 'haze' | 'shade' | 'night'>>;
 
 /** Where the Palantir rests, and its size. */
@@ -42,52 +42,53 @@ const around = (deg: number, dist: number, y: number, at: V3 = [0, 1, 0]): V3 =>
   const a = (deg * Math.PI) / 180;
   return [at[0] + Math.sin(a) * dist, y, at[2] + Math.cos(a) * dist];
 };
-type Stop = { shot: string; /** 0–1 along the shot's hold */ at: number; view: View };
-const view = (light: keyof typeof LIGHT, v: Partial<View> & Pick<View, 'eye' | 'at' | 'fov' | 'shift'>): View =>
-  ({ spread: 0, veins: 1, source: 0, ...(LIGHT[light] as Pick<View, 'sun' | 'sunC' | 'sky' | 'haze' | 'shade' | 'night'>), ...v });
+const view = (light: keyof typeof LIGHT, eye: V3, shift: [number, number], v: Partial<View> = {}): View =>
+  ({ eye, shift, at: [0, 1, 0], fov: 27, spread: 0, veins: 1, source: 0, ...(LIGHT[light] as Pick<View, 'sun' | 'sunC' | 'sky' | 'haze' | 'shade' | 'night'>), ...v });
 
-/** Every stop, top to bottom. `tall` is a phone held upright: the marble above, the words below. */
-export function stopsFor(tall: boolean): Stop[] {
-  const P = PALANTIR;
-  if (tall) return [
-    { shot: 'top', at: 0, view: view('morning', { eye: [0, 1.5, 13.4], at: [0, 1, 0], fov: 30, shift: [0, -0.14] }) },
-    { shot: 'top', at: 1, view: view('morning', { eye: [0, 1.7, 12.6], at: [0, 1, 0], fov: 30, shift: [0, -0.15] }) },
-    { shot: 'listening', at: 0, view: view('day', { eye: around(-26, 10.6, 1.7), at: [0, 1, 0], fov: 30, shift: [0, -0.3] }) },
-    { shot: 'listening', at: 1, view: view('day', { eye: around(-20, 9.6, 1.6), at: [0, 1, 0], fov: 30, shift: [0, -0.3] }) },
-    { shot: 'thinking', at: 0, view: view('day', { eye: around(18, 7.6, 8.4), at: [0, 1, 0], fov: 30, shift: [0, -0.3] }) },
-    { shot: 'thinking', at: 1, view: view('day', { eye: around(34, 7.2, 8), at: [0, 1, 0], fov: 30, shift: [0, -0.3] }) },
-    { shot: 'searching', at: 0, view: view('day', { eye: around(44, 19, 4.2), at: [0, 1, 0], fov: 30, shift: [0, -0.3] }) },
-    { shot: 'searching', at: 1, view: view('day', { eye: around(54, 18, 4), at: [0, 1, 0], fov: 30, shift: [0, -0.3] }) },
-    { shot: 'speaking', at: 0, view: view('day', { eye: around(10, 11, 0.7), at: [0, 1, 0], fov: 30, shift: [0, -0.3] }) },
-    { shot: 'speaking', at: 1, view: view('day', { eye: around(4, 10.2, 0.6), at: [0, 1, 0], fov: 30, shift: [0, -0.3] }) },
-    { shot: 'styles', at: 0, view: view('noon', { eye: [0, 24, 9], at: [0, 0.4, 0], fov: 33, shift: [0, 0.07], spread: 1, veins: 0.5 }) },
-    { shot: 'styles', at: 1, view: view('noon', { eye: [0, 23.4, 8.4], at: [0, 0.4, 0], fov: 33, shift: [0, 0.07], spread: 1, veins: 0.5 }) },
-    { shot: 'create', at: 0, view: view('gold', { eye: around(-18, 15, 2.6), at: [0, 1, 0], fov: 30, shift: [0, -0.65] }) },
-    { shot: 'create', at: 1, view: view('gold', { eye: around(-10, 14.6, 2.4), at: [0, 1, 0], fov: 30, shift: [0, -0.65] }) },
-    { shot: 'palantir', at: 0, view: view('night', { eye: around(16, 16.4, 1.9, P), at: P, fov: 30, shift: [0, -0.38], source: 1 }) },
-    { shot: 'palantir', at: 1, view: view('night', { eye: around(4, 14.6, 1.7, P), at: P, fov: 30, shift: [0, -0.38], source: 1 }) },
-    { shot: 'guide', at: 0, view: view('dawn', { eye: around(26, 22, 2.8), at: [0, 1, 0], fov: 30, shift: [0, -0.79] }) },
-    { shot: 'guide', at: 1, view: view('dawn', { eye: around(22, 22, 2.6), at: [0, 1, 0], fov: 30, shift: [0, -0.79] }) },
-  ];
-  return [
-    { shot: 'top', at: 0, view: view('morning', { eye: [0, 1.35, 9.6], at: [0, 1.02, 0], fov: 27, shift: [0, 0.02] }) },
-    { shot: 'top', at: 1, view: view('morning', { eye: [0.4, 1.5, 8.9], at: [0, 1.02, 0], fov: 27, shift: [0, 0.02] }) },
-    // Close, from above, far away, and down on the floor: four moments, four kinds of shot.
-    { shot: 'listening', at: 0, view: view('day', { eye: around(-30, 6.2, 1.5), at: [0, 1, 0], fov: 27, shift: [0.43, 0.02] }) },
-    { shot: 'listening', at: 1, view: view('day', { eye: around(-23, 5.6, 1.4), at: [0, 1, 0], fov: 27, shift: [0.43, 0.02] }) },
-    { shot: 'thinking', at: 0, view: view('day', { eye: around(12, 5.4, 6.6), at: [0, 1, 0], fov: 27, shift: [0, -0.24] }) },
-    { shot: 'thinking', at: 1, view: view('day', { eye: around(30, 5.1, 6.2), at: [0, 1, 0], fov: 27, shift: [0, -0.24] }) },
-    { shot: 'searching', at: 0, view: view('day', { eye: around(44, 17, 3.4), at: [0, 1, 0], fov: 27, shift: [0.42, 0.16] }) },
-    { shot: 'searching', at: 1, view: view('day', { eye: around(52, 15.6, 3.1), at: [0, 1, 0], fov: 27, shift: [0.42, 0.16] }) },
-    { shot: 'speaking', at: 0, view: view('day', { eye: around(12, 7.2, 0.62), at: [0, 1, 0], fov: 27, shift: [-0.46, 0.06] }) },
-    { shot: 'speaking', at: 1, view: view('day', { eye: around(4, 6.6, 0.55), at: [0, 1, 0], fov: 27, shift: [-0.46, 0.06] }) },
-    { shot: 'styles', at: 0, view: view('noon', { eye: [0.6, 16.4, 9.4], at: [0, 0.4, 0], fov: 32, shift: [0, 0.16], spread: 1, veins: 0.55 }) },
-    { shot: 'styles', at: 1, view: view('noon', { eye: [-0.6, 15.8, 8.6], at: [0, 0.4, 0], fov: 32, shift: [0, 0.16], spread: 1, veins: 0.55 }) },
-    { shot: 'create', at: 0, view: view('gold', { eye: around(-24, 7.8, 2.0), at: [0, 1, 0], fov: 27, shift: [-0.42, 0.02] }) },
-    { shot: 'create', at: 1, view: view('gold', { eye: around(-14, 7.4, 1.8), at: [0, 1, 0], fov: 27, shift: [-0.42, 0.02] }) },
-    { shot: 'palantir', at: 0, view: view('night', { eye: around(20, 10, 1.9, P), at: P, fov: 27, shift: [0.45, 0], source: 1 }) },
-    { shot: 'palantir', at: 1, view: view('night', { eye: around(4, 8.6, 1.6, P), at: P, fov: 27, shift: [0.45, 0], source: 1 }) },
-    { shot: 'guide', at: 0, view: view('dawn', { eye: around(30, 11.5, 2.2), at: [0, 1, 0], fov: 27, shift: [0.5, 0.04] }) },
-    { shot: 'guide', at: 1, view: view('dawn', { eye: around(24, 11, 2.0), at: [0, 1, 0], fov: 27, shift: [0.5, 0.04] }) },
-  ];
+export type SceneId = 'top' | 'talk' | 'styles' | 'create' | 'guide' | 'palantir';
+export const SCENES: SceneId[] = ['top', 'talk', 'styles', 'create', 'guide', 'palantir'];
+/** In `talk` the camera takes its own angle on each state: [round the marble in degrees, distance, height]. */
+const ANGLE: Record<string, [number, number, number]> = {
+  idle: [-10, 8.6, 1.6], listening: [-32, 6.7, 1.5], thinking: [10, 6.2, 5.4], searching: [38, 11, 2.6], speaking: [2, 7, 0.6], connecting: [-52, 9, 3.4], error: [22, 7.6, 1.3],
+};
+/** `tall` is a phone held upright: the marble above, the words below. `short`: one with little room above them. */
+export function frameOf(scene: SceneId, tall: boolean, state: string, short = false): View {
+  const v = pictureOf(scene, tall, state);
+  if (!short || scene === 'top' || scene === 'styles') return v;
+  const back = scene === 'palantir' ? 1.42 : 1.2, up = scene === 'palantir' ? 0.16 : 0.06;
+  return { ...v, eye: [v.at[0] + (v.eye[0] - v.at[0]) * back, v.eye[1] * 1.1, v.at[2] + (v.eye[2] - v.at[2]) * back], shift: [0, v.shift[1] - up] };
 }
+function pictureOf(scene: SceneId, tall: boolean, state: string): View {
+  const P = PALANTIR, [deg, dist, y] = ANGLE[state] ?? ANGLE.idle!, t = { fov: 30 };
+  if (tall) switch (scene) {
+    case 'top': return view('morning', [0, 1.6, 13], [0, -0.14], t);
+    case 'talk': return view('day', around(deg, dist * 1.5, y * 1.35), [0, -0.3], t);
+    case 'styles': return view('noon', [0, 23.7, 8.7], [0, 0.07], { at: [0, 0.4, 0], fov: 33, spread: 1, veins: 0.5 });
+    case 'create': return view('gold', around(-14, 9.6, 2.1), [0, -0.2], t);
+    case 'guide': return view('evening', around(24, 16, 2.4), [0, -0.6], t);
+    case 'palantir': return view('night', around(10, 14.6, 1.8, P), [0, -0.32], { ...t, at: P, source: 1 });
+  }
+  switch (scene) {
+    case 'top': return view('morning', [0.2, 1.42, 9.2], [0, 0.02], { at: [0, 1.02, 0] });
+    case 'talk': return view('day', around(deg, dist, y), [0.43, 0.02]);
+    case 'styles': return view('noon', [0, 14.4, 7.2], [0, 0.13], { at: [0, 0.4, 0], fov: 32, spread: 1, veins: 0.55 });
+    case 'create': return view('gold', around(-19, 7, 1.8), [-0.44, 0.02]);
+    case 'guide': return view('evening', around(27, 7.6, 1.8), [0.48, 0.02]);
+    case 'palantir': return view('night', around(12, 9.3, 1.75, P), [0.45, 0], { at: P, source: 1 });
+  }
+}
+
+/** A view as a flat list, to be mixed. The eye is an angle, distance and height around what it looks at, so moves are arcs. */
+export type Pose = number[];
+export const poseOf = (v: View): Pose => {
+  const x = v.eye[0] - v.at[0], z = v.eye[2] - v.at[2];
+  return [Math.atan2(x, z), Math.hypot(x, z), v.eye[1], ...v.at, v.fov, ...v.shift, v.spread, v.veins, v.source, v.night, ...v.sun, ...v.sunC, ...v.sky, ...v.haze, ...v.shade];
+};
+export const viewOf = (p: Pose): View => {
+  const three = (i: number) => [p[i]!, p[i + 1]!, p[i + 2]!] as V3, at = three(3);
+  return {
+    eye: [at[0] + Math.sin(p[0]!) * p[1]!, p[2]!, at[2] + Math.cos(p[0]!) * p[1]!], at, fov: p[6]!, shift: [p[7]!, p[8]!],
+    spread: p[9]!, veins: p[10]!, source: p[11]!, night: p[12]!, sun: three(13), sunC: three(16), sky: three(19), haze: three(22), shade: three(25),
+  };
+};
+export const mix = (a: Pose, b: Pose, t: number): Pose => a.map((v, i) => v + (b[i]! - v) * t);

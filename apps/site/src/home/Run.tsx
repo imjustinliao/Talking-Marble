@@ -1,13 +1,14 @@
 import type { CSSProperties } from 'react';
-import { travel, type ShotId } from '../world/engine';
+import { travel } from '../world/stage';
+import type { SceneId } from '../world/views';
 
-export const STOPS: { id: ShotId; label: string }[] = [
-  { id: 'top', label: 'Start' }, { id: 'listening', label: 'Listening' }, { id: 'thinking', label: 'Thinking' }, { id: 'searching', label: 'Searching' },
-  { id: 'speaking', label: 'Speaking' }, { id: 'styles', label: 'Styles' }, { id: 'create', label: 'Create' }, { id: 'palantir', label: 'Palantir' }, { id: 'guide', label: 'Guide' },
+const STOPS: { id: SceneId; label: string }[] = [
+  { id: 'top', label: 'Start' }, { id: 'talk', label: 'States' }, { id: 'styles', label: 'Styles' },
+  { id: 'create', label: 'Create' }, { id: 'guide', label: 'Guide' }, { id: 'palantir', label: 'Palantir' },
 ];
 
 /** The way through the page: a glass tube with a marble in it, in your marble's colours. It rolls to where you are. */
-export function Run({ shot }: { shot: ShotId }) {
+export function Run({ shot }: { shot: SceneId }) {
   const at = STOPS.findIndex(s => s.id === shot);
   return (
     <nav className="run" data-glass="" aria-label="Page" style={{ '--at': at } as CSSProperties}>

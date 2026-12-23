@@ -6,7 +6,7 @@ The handoff note for the next session, agent or account. Keep it short; newest e
 ## Now
 
 - **Phase**: Building <!-- Setup · Building · Shipping · Live · Paused -->
-- **Milestone**: 0.24.0, the redesign (F-120), the Palantir (F-119) and one scene a scroll (F-127), in owner review. Live site: still 0.19.6, the dark one. npm: `talking-marble@0.1.0`
+- **Milestone**: 0.25.0, the redesign (F-120) with its motion written again from nothing (F-130), and the Palantir (F-119), in owner review. Live site: still 0.19.6, the dark one. npm: `talking-marble@0.1.0`
 - **Next action**: the owner tries scrolling at http://localhost:5173, then says go live: merge `redesign/light` into `main` and push. Then the owner publishes `talking-marble@0.2.0` (adds the Palantir) from `packages/react`: `pnpm publish --access public`, npm 2FA
 - **In flight**: branch `redesign/light`, local only
 
@@ -35,6 +35,10 @@ Statuses: proposed · approved · in progress · in review · done
 
 | ID | Owner's request (short) | Status | Commit |
 |----|-------------------------|--------|--------|
+| F-131 | Never too condensed, never awkward empty space: study the theory (RISD, Apple) and apply it | built 0.25.0: rules in design.md › Composition; every scene recomposed, the guide cut to half its parts | |
+| F-130 | Choosing a marble should go straight to it; scrolling too fast still goes past; rethink from scratch, not from the old code | built 0.25.0: `world/pager.ts`, `gestures.ts`, `stage.ts` written new, the old engine deleted; six scenes instead of nine | |
+| F-129 | There are more states: show them in Create and the Palantir; the earlier pop-ups were better than everything on the screen | built 0.25.0: one bar, one group open at a time, all 7 states and 8 feelings | |
+| F-128 | Instead of "touch one to choose", the cursor becomes a liquid glass button | built 0.25.0 | |
 | F-127 | Scroll too fast and nothing shows up; fix it fundamentally. One should see the scenes one by one; the navbar and anything else may change, be creative | built 0.24.0: one gesture, one scene (`world/steps.ts`); a marble in a glass tube instead of the navbar; a camera shot of its own for each moment | |
 | F-126 | Scrolling still throws everything at you, too quick and sudden; redo the motion: animated, with camera angles, but smooth like a movie | built 0.23.1: the scroll picks the scene, a film camera moves there in its own time (`world/film.ts`) | |
 | F-125 | No arrows in buttons, they look ugly; never much text in a button: an icon, a word, or both | built 0.23.1: Get it, Styles, Use it, Copy, Look (an eye); start over is an icon | |
@@ -151,24 +155,13 @@ Statuses: proposed · approved · in progress · in review · done
 | F-15 | Restore the earlier `ffcbb19` experience (intro, camera tracking along the palette gallery of "parallel universe" marbles, pick carried through) first in the scroll, then the sections as later shots | built, merged 0.10.5; owner review pending | |
 | F-14 | The lines at the left edge while scrolling become a soft edge light with real-world falloff | built (0.10.2), then withdrawn by the owner (F-16) | |
 | F-13 | "Everything concentrated and disorganized, too much info": an information hierarchy per shot; show the necessary thing, the rest only on request | in docs/design.md › `/`; Site session (M12) | |
-| F-12 | "This styling is horrible" (States shot: scene marble + framed panel with a second marble, boxed card grid, inner scrollbar): one marble, no boxes, states as words, small sizes as one line, balanced shots | in docs/design.md › `/`; Site session (M12) | |
-| F-11 | "Bring camera back": the site felt like a flat marketing site; restore the scroll camera over the sections | M12, Site session | |
-| F-10 | Dark by default for every visitor (the site followed the system), light mode by toggle | done, merged 0.8.3 | |
-| F-9 | Overall spec (2026-11-23): libraries.dev-like structure for voice; one material, states change energy/motion/brightness from audio; emotions layer on states; full customization via presets; sharp from 20 px to full screen; per-state labels, SSR; `packages/core`; site in `apps/site` with hero, states grid, in context, playground, install tabs, docs, footer; dark + light, plain copy; gap list and plan first | plan approved with defaults (2026-11-23); M6 in progress (Main) | |
-| F-8 | Centre each shot with great padding and spacing (the hero leans left now); transitions start on the marble in its colour and zoom into it smoothly, never into empty space and back | in docs/design.md › Pages; Site session | |
-| F-7 | Customization as simple as the colours panel (name, arrows, four swatches, Reset) everywhere, game-like, little text; type: the current font mixed with a slightly cursive, painting/art-feel display face | in docs/design.md › Language; Site session | |
-| F-6 | Palette customization on the site (edit any built-in palette with Reset, make your own), flow: intro → palettes → pick → demo with the pick → install code with the pick; buttons: short text, short text + icon, or icon only, never long text + icon; no repeated labels | relayed by the Site session; in docs/design.md and SITE-07; Site session building | |
-| F-5 | Make the site an experience: one continuous background with textures, a scroll-driven camera moving like B-roll (wide hero → directional push-ins), adjustable dials for states/emotions/values, install in the hero and again later, an intro animation on every load | design in docs/design.md › The site › Pages; build → Site session (amends F-4) | |
-| F-4 | Complete site redesign (earlier work and reference images as inspiration only, owner 2026-11-23; minimal, contrast, animation, transitions, texture, info only when needed), with a gallery and a demo; reference images are inspiration for depth and focus on the marble only | design written in docs/design.md › The site; build → Site session | |
-| F-3 | Site: real icon (not the default), rich link cards on every platform incl. iMessage video, SEO and AI-SEO metadata (research how) | in progress (Site session, branch milestone/site) | |
-| F-2 | Let users customize: colors in any state, and add their own states and emotions | proposed as CUST-01 in docs/product.md, awaiting approval | |
-| F-1 | States and emotions barely differ besides overall color; error doesn't feel urgent. Idle stays as is; every other state/emotion must differ in colors, textures (cymatics: like water on a drum when you hit it) and forms (the pattern inside) | in progress: v1 overlays rejected ("Temu cheap"); v3 Siri-like luminous glass rejected ("do NOT copy Siri": inspiration only). v4 = the owner's own marble (the original pigment), one look in every state; states change energy and motion only (flow, folds, vein size, haze, turn, inner light, breath/beat, voice swell); springs. Awaiting owner review in `prototype/` | |
 
 Statuses: open · in progress · done · won't do (why). Remove done rows once the milestone is signed off.
 
 ## Decisions
 
 <!-- - **YYYY-MM-DD** (owner): Decision. Why. Rejected: alternatives. Keep the ~15 most recent. -->
+- **2026-12-22** (owner, F-130): The page's motion is one position that everything is drawn from, written new. Why: patches on the old engine kept failing on a real trackpad. Rejected: another tuning pass; free scrolling. Cost: each scene is seen for at least 0.6 s, even by someone in a hurry (the tube goes anywhere at once).
 - **2026-12-22** (owner, F-127): The home page moves scene by scene, not freely. Why: with a free scroll, any timing of the words fails at some speed. Rejected: words that scroll with the page. Cost: no free scroll or browser find across scenes; keys, links and the tube reach every scene.
 - **2026-12-22** (owner, F-121): The marble stays the flat, painted one; the refracting glass globe (0.21.0, in git at `2561d02`) looked weird in 3D. Glass is for the controls only.
 - **2026-12-22** (owner, F-120): The site is rebuilt from scratch around glass, marble and light, for builders. This replaces dark only (F-77), the Franklin Gothic (F-73), the walk and Create's steps. Agent's choices to confirm: Marcellus as the display face; the night kept for the Palantir only; raw WebGL2, no new dependency.

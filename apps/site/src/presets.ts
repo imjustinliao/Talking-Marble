@@ -25,3 +25,14 @@ export const STATES: StateInfo[] = [
  */
 export const STATE_PICKS = ['idle', 'listening', 'thinking', 'searching', 'speaking', 'connecting', 'error'];
 export const EMOTION_PICKS: (string | null)[] = [null, ...STATES.filter(s => s.kind === 'emotion').map(s => s.name)];
+
+/** What the Palantir does in each state, in a line. */
+export const PALANTIR_LINES: Record<string, string> = {
+  idle: 'Black crystal, asleep. Pale veins drift inside.',
+  connecting: 'A haze gathers and an ember wakes in its heart.',
+  listening: 'Fire winds inward through the smoke, drawn to your voice.',
+  thinking: 'The whole globe storms, and its light slips through the glass.',
+  searching: 'The Eye opens and looks about. Move your pointer: it sees you.',
+  speaking: 'The Eye is on you. The voice drives its flames.',
+  error: 'The slit snaps thin. Lightning, and a shudder.',
+};
