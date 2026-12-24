@@ -7,7 +7,7 @@ The handoff note for the next session, agent or account. Keep it short; newest e
 
 - **Phase**: Live <!-- Setup · Building · Shipping · Live · Paused -->
 - **Milestone**: the docs ruler fixed (F-144) and the Palantir hidden, with its film, until its launch (F-145), 0.33.2, live since 2026-12-23 and checked there: `/palantir/` and its film are 404, no page or crawler file names it, the ruler stops above the footer at three window sizes. Before it, both films in one player (0.32.0) went live 2026-12-22. `talking-marble@0.2.0` on npm includes the Palantir and was not touched
-- **Next action**: Friday 2026-12-25, 08:00: bring the Palantir back (the scheduled task `palantir-launch-day` on the owner's Mac does it, if the Claude app is open and the Mac awake). By hand: set `PALANTIR_OUT = true` in `apps/site/src/release.ts`, `git revert` the commit named "0.33.1 - README without the Palantir until its launch", run the checks, push
+- **Next action**: Friday 2026-12-25, 08:00: bring the Palantir back (the scheduled task `palantir-launch` on the owner's Mac does it, if the Claude app is open and the Mac awake). By hand: set `PALANTIR_OUT = true` in `apps/site/src/release.ts`, `git revert` the commit named "0.33.1 - README without the Palantir until its launch", run the checks, push
 - **In flight**: nothing
 
 ## Milestones
