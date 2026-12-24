@@ -13,7 +13,7 @@
   <a href="https://talking-marble.vercel.app/"><strong>Website</strong></a> ·
   <a href="https://talking-marble.vercel.app/docs/"><strong>Docs</strong></a> ·
   <a href="https://talking-marble.vercel.app/#create"><strong>Create your own</strong></a> ·
-  <a href="https://cdn.jsdelivr.net/gh/imjustinliao/Talking-Marble@main/apps/site/public/film/launch.mp4"><strong>Film</strong></a>
+  <a href="https://cdn.jsdelivr.net/gh/imjustinliao/Talking-Marble@main/apps/site/public/film/launch.mp4"><strong>Films</strong></a>
 </p>
 
 <p align="center">
@@ -38,13 +38,14 @@ It is only the visual. You bring your own voice AI (OpenAI Realtime, ElevenLabs,
 - **Yours to style.** Six palettes, or any four colours; eight emotions; your own states.
 - **Light and careful.** About 15 kB gzipped, no dependencies, one shared WebGL context for every marble on the page, paused when off screen, accessible by default.
 
-## Watch the film
+## Watch the films
 
 <p align="center">
-  <a href="https://cdn.jsdelivr.net/gh/imjustinliao/Talking-Marble@main/apps/site/public/film/launch.mp4"><img src="apps/site/public/film/launch-poster.jpg" alt="Marble Weather, the film of the marble: its title beside a statue and a living marble" width="640" /></a>
+  <a href="https://cdn.jsdelivr.net/gh/imjustinliao/Talking-Marble@main/apps/site/public/film/launch.mp4"><img src="apps/site/public/film/launch-poster.jpg" alt="Marble Weather, the film of the marble: its title beside a statue and a living marble" width="49%" /></a>
+  <a href="https://cdn.jsdelivr.net/gh/imjustinliao/Talking-Marble@main/apps/site/public/film/palantir.mp4"><img src="apps/site/public/film/palantir-poster.jpg" alt="Palantir Awakens, the film of the special edition: its title beside a burning eye in dark glass" width="49%" /></a>
 </p>
 
-**Marble Weather**, about 35 seconds, with sound. It also plays on [the website](https://talking-marble.vercel.app/).
+**Marble Weather** and **Palantir Awakens**, about 35 seconds each, with sound. They also play on [the website](https://talking-marble.vercel.app/), in one player.
 
 ## Install
 
@@ -221,6 +222,27 @@ const presets = {
 ```
 
 Every setting, with its range, is listed under [Preset format](https://talking-marble.vercel.app/docs/#presets).
+
+## Special edition: Palantir Marble
+
+<p align="center"><a href="https://talking-marble.vercel.app/palantir/"><img src="apps/site/public/og-palantir.jpg" alt="A globe of black crystal with a burning eye open inside it, over a volcano at night, and the word Palantir" width="640" /></a></p>
+
+A seeing-stone of polished black crystal, drawn in 3D: dark at rest, fire when it listens and thinks, and an Eye that opens to search and to speak. Same props, states and emotions, in its own import, so the marble's bundle stays as small as it was.
+
+```tsx
+import { PalantirMarble } from 'talking-marble/palantir';
+
+<PalantirMarble state={state} audio={stream} size={320} watch />
+```
+
+```html
+<script type="module">import 'talking-marble/palantir/element';</script>
+<palantir-marble state="listening" size="320" watch></palantir-marble>
+```
+
+`watch` lets the Eye follow the pointer. Presets may also set the stone's own parameters (`haze`, `heart`, `fire`, `heat`, `swirl`, `eye`, `pupil`, `ragged`, `bolt`, `rove`), listed in the [core spec](https://github.com/imjustinliao/Talking-Marble/blob/main/packages/core/spec.md#palantir). [See it live](https://talking-marble.vercel.app/palantir/).
+
+A fan-made tribute, drawn from scratch in code. Not affiliated with or endorsed by the Tolkien Estate, Middle-earth Enterprises, Warner Bros. or Palantir Technologies.
 
 ## Props
 
