@@ -6,8 +6,8 @@ The handoff note for the next session, agent or account. Keep it short; newest e
 ## Now
 
 - **Phase**: Live <!-- Setup · Building · Shipping · Live · Paused -->
-- **Milestone**: the docs ruler fixed (F-144) and the Palantir hidden, with its film, until its launch (F-145), 0.33.2, live since 2026-12-23 and checked there: `/palantir/` and its film are 404, no page or crawler file names it, the ruler stops above the footer at three window sizes. Before it, both films in one player (0.32.0) went live 2026-12-22. `talking-marble@0.2.0` on npm includes the Palantir and was not touched
-- **Next action**: Friday 2026-12-25, 08:00: bring the Palantir back (the scheduled task `palantir-launch` on the owner's Mac does it, if the Claude app is open and the Mac awake). By hand: set `PALANTIR_OUT = true` in `apps/site/src/release.ts`, `git revert` the commit named "0.33.1 - README without the Palantir until its launch", run the checks, push
+- **Milestone**: the Palantir and its film are back on the site and in the README (F-145), 0.34.x, live since 2026-12-24, a day before launch day at the owner's request. The docs ruler (F-144) is fixed. `talking-marble@0.2.0` on npm includes the Palantir and was not touched
+- **Next action**: launch day, Friday 2026-12-25: the owner posts on X. The scheduled task `palantir-launch` runs at 08:00 on the owner's Mac; it finds the Palantir already out, so it only checks the live site and reminds them
 - **In flight**: nothing
 
 ## Milestones
@@ -35,7 +35,7 @@ Statuses: proposed · approved · in progress · in review · done
 
 | ID | Owner's request (short) | Status | Commit |
 |----|-------------------------|--------|--------|
-| F-145 | Hide the Palantir and the video about it for now; bring both back on Friday, launch day | built 0.33.0: one switch, `apps/site/src/release.ts`, for the scene, page, film, links and crawler files; README in 0.33.1 | |
+| F-145 | Hide the Palantir and the video about it for now; then (2026-12-24) bring both back at once | hidden 0.33.0, back 0.34.0: one switch, `apps/site/src/release.ts`, for the scene, page, film, links and crawler files; README back in 0.34.1 | |
 | F-144 | The ruler beside the docs index runs down through the footer | built 0.32.2: on sharp screens it was drawn at twice its size; now it is as long as the index, with a test on such a screen | |
 | F-143 | The first screen's panel has too much text; buttons should be icons, a word or both; GitHub is its icon with "Repo", and the icon alone in the bar | built 0.32.0: one set of signs, the panel is a switch and one line, wider glass ribs behind it | 88e2951 |
 | F-142 | Put both launch films on the site, switched in the same player, in some sort of pop-up | built 0.32.0: a play circle beside each name opens one player for both | 88e2951 |
@@ -78,7 +78,7 @@ F-13 to F-109 (done, about earlier versions of the site) are in git: `git show 5
 ## Decisions
 
 <!-- - **YYYY-MM-DD** (owner): Decision. Why. Rejected: alternatives. Keep the ~15 most recent. -->
-- **2026-12-23** (owner, F-145): The Palantir and its film are hidden until Friday 2026-12-25, launch day. Hidden, not deleted: one switch. It stays in the npm package and in the public repo's code.
+- **2026-12-24** (owner, F-145): The Palantir and its film, hidden on 2026-12-23 until launch day, are back a day early. The switch stays, for the next time something must wait.
 - **2026-12-22** (agent, for the owner to confirm, F-142): One player for both films, opened from a circle beside each name; the page behind stops drawing while it is open. The new film keeps the old one's file name, as the npm README links to it. Rejected: a scene of its own for the films (a sixth step before anything useful), a film playing behind the title (it would fight the living marble).
 - **2026-12-22** (agent, for the owner to confirm, F-140, F-141): State and emotion share one clock, states right and emotions left; a hand sweeps a true minute until touched, then the pair holds. Rejected: a switch between two dials (never a pair), two rings one inside the other (the marble would shrink by a third), a hand that goes on after you choose (it would undo the choice).
 - **2026-12-22** (owner, F-133): The website is drawn from six parts of Greek geometry (point, line, circle, slab, frame, flute) over real photographs of nature, after a prototype. Rejected: the liquid-colour site with pills, dots and rounded letters (0.26). Replaces F-132's look; the one-gesture pager stays.
@@ -112,6 +112,7 @@ F-13 to F-109 (done, about earlier versions of the site) are in git: `git show 5
 ## Session log
 
 <!-- - **YYYY-MM-DD** (agent, tool): one line. Keep the last ~10. -->
+- **2026-12-24** (Claude Opus 5.6, Claude Code desktop): The owner moved the project to `CS Projects/Code/`; reconnected its tools, worktrees and scheduled task. Then brought the Palantir and its film back (0.34.0).
 - **2026-12-23** (Claude Opus 5.6, Claude Code desktop): Fixed the docs ruler (F-144), hid the Palantir and its film behind one switch (F-145), and scheduled its return for Friday 08:00.
 - **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Built F-142 and F-143 (0.32.0): one player for both films, one set of signs, the calmer panel; fixed Create on small tablets, the smallest phone on its side, and the title's lost space on the smallest phones, which the older checks did not cover.
 - **2026-12-22** (Claude Opus 5.6, Claude Code desktop): Built F-138 to F-141 (0.31.0): the ways to use it in the first screen, the sheet, the two-handed clock, the clock in Create; Pearl's place is now light to its foot. All site specs pass; checked in Safari on a simulated iPhone 16.

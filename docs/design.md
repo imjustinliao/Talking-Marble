@@ -109,8 +109,6 @@ Wide; upright (a phone or a tablet: marble above, controls under the thumb); and
 
 ### `/`: five scenes
 
-Until its launch the fifth, the Palantir, is hidden, with its page and its film (F-145, `apps/site/src/release.ts`): four scenes, and the player shows one film under its title, with no switch.
-
 | Scene | Place | What it says |
 |-------|-------|--------------|
 | Home | a statue | The name. A line leaves the statue's lips and reaches the marble: it is the marble's voice. Its film. A glass panel with the line to copy for a prompt, React or HTML, and nothing else in it (F-143); Guide (the sheet), Repo, Docs (F-138) |
