@@ -8,6 +8,7 @@ const STEP = 1.2, FAR = 1.7; // seconds to the next scene, and straight to one f
 const STAY = 0.6; // seconds a scene is shown before a scroll that has not stopped may leave it
 const MEANT = 12; // px of wheel before it counts
 const QUIET = 0.13; // seconds without a wheel event that end a gesture
+const LULL = 0.5; // but a flick that was dying away may only have stuttered: this long, unless it comes back stronger
 
 export function createPager(count: number, first = 0) {
   let from = first, to = first, t = 0;
@@ -17,7 +18,7 @@ export function createPager(count: number, first = 0) {
   let held = false, caught = 0, almost = false, base = 0;
   let clock = 0, came = -9, then: number | null = null;
   // The wheel: what this gesture has added up to, whether it has had its one scene, and its last second.
-  let sum = 0, spent = false, heard = -9, trail: { at: number; size: number }[] = [];
+  let sum = 0, spent = false, heard = -9, trail: { at: number; size: number; pace: number }[] = [];
 
   const start = (end: 0 | 1, seconds: number, v0 = 0) => { move = { t0: t, v0, end, took: 0, for: seconds }; };
   const arrive = () => { from = to = t >= 0.5 ? to : from; t = 0; move = null; came = clock; if (then !== null) { const n = then; then = null; go(n); } };
@@ -30,9 +31,15 @@ export function createPager(count: number, first = 0) {
   }
   /** Whether the wheel is still being turned: its turns are not dying away, as the tail of a flick always does. */
   function driven() {
-    const mean = (a: number, b: number) => { const s = trail.filter(e => clock - e.at >= a && clock - e.at < b); return s.length < 2 ? 0 : s.reduce((n, e) => n + e.size, 0) / s.length; };
+    const mean = (a: number, b: number) => { const s = trail.filter(e => heard - e.at >= a && heard - e.at < b); return s.length < 2 ? 0 : s.reduce((n, e) => n + e.pace, 0) / s.length; };
     const now = mean(0, 0.5), before = mean(0.5, 1);
     return now > 6 && before > 0 && now > before * 0.8;
+  }
+  /** Whether the last turns were the tail of a flick. A wheel's notches are all alike; a tail's turns get smaller. */
+  function dying() {
+    if (trail.length < 4 || trail.every(e => e.size === trail[0]!.size)) return false;
+    const half = trail.length >> 1, mean = (s: typeof trail) => s.reduce((n, e) => n + e.pace, 0) / s.length;
+    return mean(trail.slice(half)) < mean(trail.slice(0, half)) * 0.8;
   }
 
   return {
@@ -54,12 +61,15 @@ export function createPager(count: number, first = 0) {
     get moving() { return move !== null || held; },
     go,
     by(n: 1 | -1) { if (!move && !held) go(from + n); },
-    wheel(delta: number) {
-      const size = Math.abs(delta), fresh = clock - heard > QUIET;
-      heard = clock;
+    /** `at`: when the hand did it, in seconds. A busy computer tells late, and may tell many turns as one. */
+    wheel(delta: number, at = clock) {
+      const gap = Math.max(0, at - heard), size = Math.abs(delta), pace = size / Math.max(1, gap * 60); // px a frame, however many turns came as one
+      const stronger = pace > 6 && pace > 1.5 * Math.max(...trail.map(e => e.pace));
+      const fresh = stronger || (gap > QUIET && !(gap < LULL && dying()));
+      heard = at;
       if (fresh) { sum = 0; spent = false; trail = []; }
-      trail.push({ at: clock, size });
-      while (clock - trail[0]!.at > 1) trail.shift();
+      trail.push({ at, size, pace });
+      while (at - trail[0]!.at > 1) trail.shift();
       if (move || held || clock - came < STAY) { spent = true; sum = 0; return; } // the page has not finished with the last one
       if (spent && !driven()) return;
       sum = spent ? Math.sign(delta) * MEANT : sum + delta;

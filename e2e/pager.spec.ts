@@ -106,3 +106,31 @@ test('the way is smooth: no jump, no turning back, starting and stopping softly'
   expect(steps[0]).toBeLessThan(0.001);
   expect(steps.at(-1)).toBeLessThan(0.001);
 });
+
+/** A computer that stutters: frames come late, and the turns that waited for one are told as one, as browsers do. */
+function stutter(turns: Turn[], frame: (n: number) => number) {
+  const pager = createPager(6); pager.step(1);
+  let i = 0, n = 0;
+  for (let now = 0; now < 8;) {
+    const took = frame(n++); now += took;
+    let sum = 0; while (i < turns.length && turns[i]![0] <= now) sum += turns[i++]![1];
+    if (sum) pager.wheel(sum, now);
+    pager.step(Math.min(0.1, took)); // tick.ts lets a late frame count for no more
+  }
+  return pager.scene;
+}
+
+test('a flick whose tail stutters is still one flick: a hole in it, or many turns told as one', () => {
+  for (const decay of [0.3, 0.5]) for (let seed = 1; seed <= 40; seed++) for (const peak of [20, 250, 700]) {
+    const turns = flick(peak, { decay, seed }), hole = 1.9 + seed / 100, what = `peak ${peak}, decay ${decay}, seed ${seed}`;
+    expect(stutter(turns.filter(([t]) => t < hole || t > hole + 0.2), () => 1 / 60), `a hole, ${what}`).toBe(1);
+    expect(stutter(turns, n => ((n * 7 + seed) % 11 < 2 ? 0.25 : 1 / 60)), `late frames, ${what}`).toBe(1);
+  }
+});
+
+test('a second flick after a finger has stopped the first is heard, however short the pause', () => {
+  for (const pause of [0.05, 0.15, 0.3, 0.6]) for (const peak of [60, 250]) for (let seed = 1; seed <= 12; seed++) {
+    const again = 2.2, turns = [...flick(250, { decay: 0.5, seed }).filter(([t]) => t < again - pause), ...flick(peak, { at: again, decay: 0.5, seed: seed + 50 })];
+    expect(stutter(turns, () => 1 / 60), `pause ${pause}, peak ${peak}, seed ${seed}`).toBe(2);
+  }
+});

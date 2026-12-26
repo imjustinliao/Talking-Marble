@@ -16,7 +16,7 @@ export function listen(pager: Pager, count: number) {
     if (e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY) || (e.target as Element).closest?.('dialog')) return; // a pinch, sideways, or over the menu
     if (e.timeStamp - last > 130) own = scrolls(e.target, e.deltaY > 0);
     last = e.timeStamp;
-    if (!own) pager.wheel(e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 800 : 1));
+    if (!own) pager.wheel(e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 800 : 1), e.timeStamp / 1000);
   };
 
   let finger: { x: number; y: number; ours: boolean | null } | null = null, speed = 0, was = { y: 0, at: 0 };
