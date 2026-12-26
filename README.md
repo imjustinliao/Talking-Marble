@@ -42,10 +42,10 @@ It is only the visual. You bring your own voice AI (OpenAI Realtime, ElevenLabs,
 
 <p align="center">
   <a href="https://cdn.jsdelivr.net/gh/imjustinliao/Talking-Marble@main/apps/site/public/film/launch.mp4"><img src="apps/site/public/film/launch-poster.jpg" alt="Marble Weather, the film of the marble: its title beside a statue and a living marble" width="49%" /></a>
-  <a href="https://cdn.jsdelivr.net/gh/imjustinliao/Talking-Marble@main/apps/site/public/film/palantir.mp4"><img src="apps/site/public/film/palantir-poster.jpg" alt="Palantir Awakens, the film of the special edition: its title beside a burning eye in dark glass" width="49%" /></a>
+  <a href="https://cdn.jsdelivr.net/gh/imjustinliao/Talking-Marble@main/apps/site/public/film/palantir.mp4"><img src="apps/site/public/film/palantir-poster.jpg" alt="Give It an Eye, the film of the special edition: its title beside a burning eye in dark glass" width="49%" /></a>
 </p>
 
-**Marble Weather** and **Palantir Awakens**, about 35 seconds each, with sound. They also play on [the website](https://talking-marble.vercel.app/), in one player.
+**Marble Weather** (35 seconds) and **Give It an Eye** (20 seconds), with sound. They also play on [the website](https://talking-marble.vercel.app/), in one player.
 
 ## Install
 

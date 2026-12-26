@@ -9,7 +9,7 @@ import './player.css';
 
 const ALL = [
   { id: 'marble', name: 'Marble', title: 'Marble Weather', src: '/film/launch.mp4', poster: '/film/launch-first.jpg' },
-  { id: 'palantir', name: 'Palantir', title: 'Palantir Awakens', src: '/film/palantir.mp4', poster: '/film/palantir-first.jpg' },
+  { id: 'palantir', name: 'Palantir', title: 'Give It an Eye', src: '/film/palantir.mp4', poster: '/film/palantir-first.jpg' },
 ] as const;
 type Id = (typeof ALL)[number]['id'];
 const FILMS = ALL.filter(f => PALANTIR_OUT || f.id !== 'palantir');

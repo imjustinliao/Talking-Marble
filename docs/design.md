@@ -93,7 +93,7 @@ Square corners, one-pixel lines, one ink per place. Never an arrow (F-125).
 
 **What a button says** (F-143): a sign when everyone knows it (copy, close, menu, play, sound, full screen, GitHub, X), one word when no sign says it as well (Guide, Docs, Create, Install, See it), both only for the main copy button and GitHub, which is its mark and "Repo" everywhere but the bar at the top, where the mark is enough. The signs (`parts/Icon.tsx`) are cut like the letters: hairlines, square ends, on a square of twenty. One that has done its work turns into a tick. A sign alone always has a name for a screen reader and a finger's worth of room.
 
-**The films** (F-142): a circle with a play sign stands beside the name of what its film is about: Marble Weather by Talking Marble, Palantir Awakens by Palantir. Under a hand sixty ticks go round it. It opens one player for both, with the same switch as Prompt, React and HTML at its head; one film turns into the other as a row of columns, and each waits where you left it. The time is the line with ticks. The film's own light falls on the room around it. Behind it the page holds still and the marbles are off, so the film has the whole machine. Closing fades the sound, then the picture.
+**The films** (F-142): a circle with a play sign stands beside the name of what its film is about: Marble Weather by Talking Marble, Give It an Eye by Palantir. Under a hand sixty ticks go round it. It opens one player for both, with the same switch as Prompt, React and HTML at its head; one film turns into the other as a row of columns, and each waits where you left it. The time is the line with ticks. The film's own light falls on the room around it. Behind it the page holds still and the marbles are off, so the film has the whole machine. Closing fades the sound, then the picture.
 
 **The clock** (F-137, F-140, F-141): one circle with two hands, so a state and an emotion are set as a pair, like the time. States stand on the right, emotions on the left. It has 60 marks, one a second: a state is four of them, an emotion three, so one lap of exactly a minute passes all 7 states and all 9 choices of emotion. Until it is touched a hand sweeps without a stop, with a crescent behind it, and the marble does what it points at; once you press a word or drag a hand, the pair stays. On a phone the hands stand still at the top (emotion) and the foot (state) and each half turns under the thumb; a flick carries on. Arrow keys too. Up and down still turns the page. In Create it does not run by itself.
 
@@ -117,7 +117,7 @@ Wide; upright (a phone or a tablet: marble above, controls under the thumb); and
 | Install | a stoa | Your marble as a prompt for an AI, React or HTML; each opens the sheet |
 | Palantir | a crater at night | The special edition, with the same clock; its film; See it |
 
-**One gesture, one scene** (F-130, `parts/pager.ts`): the page does not scroll. One number says how far it is from this scene to the next, and the photograph, marbles and words are all drawn from it, so nothing falls out of step. A step takes 1.2 s, a jump further 1.7 s, straight there. A scroll that has not stopped may go on only once the scene has been there for 0.6 s and the turning is not dying away, as the tail of a trackpad flick always is. A finger holds the page: pull a little and let go, and it returns. One place becomes the next through fluted glass, as a row of columns passes; the marble itself travels to where it stands next.
+**One gesture, one scene** (F-130, `parts/pager.ts`): the page does not scroll. One number says how far it is from this scene to the next, and the photograph, marbles and words are all drawn from it, so nothing falls out of step. A step takes 1.2 s, a jump further 1.7 s, straight there. A scroll that has not stopped may go on only once the scene has been there for 0.6 s and the turning is not dying away, as the tail of a trackpad flick always is. On a busy computer that tail can stutter or arrive as one big turn, so turns are timed by when the hand made them, and a dying flick may pause for half a second without counting as a new one. A finger holds the page: pull a little and let go, and it returns. One place becomes the next through fluted glass, as a row of columns passes; the marble itself travels to where it stands next.
 
 ### `/docs/` and `/palantir/`
 
@@ -131,7 +131,7 @@ No WebGL2: the photographs stay, still, and the marbles are their CSS pictures; 
 
 ### Music
 
-In the films, both in the public domain. Marble Weather: Vivaldi, Winter, by the United States Air Force Band. Palantir Awakens: Mussorgsky, Night on Bald Mountain, from Musopen.
+In the films, both in the public domain. Marble Weather: Vivaldi, Winter, by the United States Air Force Band. Give It an Eye: Mussorgsky, Night on Bald Mountain, from Musopen. It opens on the Eye and shows the stone where people would use it: a call in an app, a site's help chat, a search at a desk, a game.
 
 ### Photographs
 

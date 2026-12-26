@@ -17,7 +17,7 @@ test('the films: it plays, the other, once it is out, is one press away in the s
   await expect(page.locator('html')).toHaveAttribute('data-film', 'still'); await expect(page.locator('.marble > *').first()).toBeHidden(); await axe(page, 'player');
   await films(page).getByRole('button', { name: 'Pause' }).click(); await expect.poll(() => still(page)).toBe(true); const left = await at(page);
   if (!PALANTIR_OUT) { await expect(films(page).locator('video')).toHaveCount(1); await expect(films(page).getByRole('radio')).toHaveCount(0); await expect(films(page).getByText('Marble Weather')).toBeVisible(); } else {
-  await films(page).getByRole('radio', { name: 'Palantir' }).click(); await expect(reel(page)).toHaveAttribute('aria-label', 'Palantir Awakens');
+  await films(page).getByRole('radio', { name: 'Palantir' }).click(); await expect(reel(page)).toHaveAttribute('aria-label', 'Give It an Eye');
   await expect.poll(() => at(page), { timeout: 15_000 }).toBeGreaterThan(0.3); expect(await still(page, false), 'never two at once').toBe(true);
   await films(page).getByRole('radio', { name: 'Marble' }).click(); await expect.poll(() => still(page, false)).toBe(true); expect(await at(page), 'it waited where it was').toBeGreaterThanOrEqual(left);
   }
@@ -40,7 +40,7 @@ test('the line under the film: press it, drag it or use the arrows; Space stops 
 test('beside the Palantir it opens on its own film, on both pages, and a press outside closes it', async ({ page }) => {
   test.skip(!PALANTIR_OUT, 'hidden until its launch (F-145)');
   test.setTimeout(60_000);
-  for (const path of ['/#palantir', '/palantir/']) { await open(page, path, 'Palantir'); await watch(page, 'Palantir', 'Palantir Awakens'); await page.waitForTimeout(700); await page.mouse.click(8, 450); await expect(films(page)).toBeHidden(); }
+  for (const path of ['/#palantir', '/palantir/']) { await open(page, path, 'Palantir'); await watch(page, 'Palantir', 'Give It an Eye'); await page.waitForTimeout(700); await page.mouse.click(8, 450); await expect(films(page)).toBeHidden(); }
 });
 
 for (const [w, h] of [[320, 568], [390, 844], [844, 390], [820, 1180], [1440, 900]] as const) test(`the player fits ${w} × ${h}`, async ({ page }) => {
